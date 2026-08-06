@@ -1,0 +1,40 @@
+{
+  "schema": "sycl-agent/run-record",
+  "run_id": "test-gelu_fwd-20260806T145054Z-ff2f38",
+  "class": "test",
+  "subject": "gelu_fwd",
+  "label": "migrate",
+  "phase": "migrate",
+  "ts": "2026-08-06T14:50:56Z",
+  "duration_s": 2.204,
+  "command": "ONEAPI_DEVICE_SELECTOR=level_zero:gpu\\ /tmp/test_gelu_sycl",
+  "via": "run.sh test",
+  "runner": {
+    "mode": "remote",
+    "host": "10.239.98.41",
+    "workdir": "/workspace/deepmd-kit"
+  },
+  "env_fingerprint": "env-88c2a2c1",
+  "commit": "a3195b0c",
+  "dirty": true,
+  "exit_code": 0,
+  "verdict": "pass",
+  "log": "evidence/test/gelu_fwd/test-gelu_fwd-20260806T145054Z-ff2f38.log",
+  "log_sha256": "7ad777f07a43d8cef6673e508d98f3876d1ffe498c21f3957705259adc0c04ee",
+  "log_bytes": 740,
+  "log_truncated": false,
+  "artifacts": [],
+  "measurements": {
+    "reference": "cpu-gelu-implementation (source/lib/src/gelu.cc and source/lib/tests/gelu_sycl_test.cpp)",
+    "tolerance": {
+      "rtol": 1e-05,
+      "atol": 1e-06,
+      "source": "source/lib/src/gelu.cu math"
+    },
+    "shape": "n=100",
+    "dtype": "double",
+    "seed": 1337,
+    "shape_class": "general"
+  },
+  "extracted": {}
+}

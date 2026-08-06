@@ -139,18 +139,53 @@ function(create_gpu_lib _suffix)
 endfunction()
 
 remove_definitions(-D_GLIBCXX_USE_CXX11_ABI=${OP_CXX_ABI})
-create_gpu_lib("")
-target_compile_definitions(
-  ${GPU_LIB_NAME}
-  PUBLIC "$<$<COMPILE_LANGUAGE:CXX>:_GLIBCXX_USE_CXX11_ABI=${OP_CXX_ABI}>"
-         "$<$<COMPILE_LANGUAGE:CUDA>:_GLIBCXX_USE_CXX11_ABI=${OP_CXX_ABI}>"
-         "$<$<COMPILE_LANGUAGE:HIP>:_GLIBCXX_USE_CXX11_ABI=${OP_CXX_ABI}>")
-if(DEEPMD_BUILD_COMPAT_CXXABI)
-  create_gpu_lib("_compat_cxxabi")
+if(NOT DEEPMD_USE_SYCL)
+  create_gpu_lib("")
   target_compile_definitions(
-    ${GPU_LIB_NAME}_compat_cxxabi
-    PUBLIC
-      "$<$<COMPILE_LANGUAGE:CXX>:_GLIBCXX_USE_CXX11_ABI=${OP_CXX_ABI_COMPAT}>"
-      "$<$<COMPILE_LANGUAGE:CUDA>:_GLIBCXX_USE_CXX11_ABI=${OP_CXX_ABI_COMPAT}>"
-      "$<$<COMPILE_LANGUAGE:HIP>:_GLIBCXX_USE_CXX11_ABI=${OP_CXX_ABI_COMPAT}>")
+    ${GPU_LIB_NAME}
+    PUBLIC "$<$<COMPILE_LANGUAGE:CXX>:_GLIBCXX_USE_CXX11_ABI=${OP_CXX_ABI}>"
+           "$<$<COMPILE_LANGUAGE:CUDA>:_GLIBCXX_USE_CXX11_ABI=${OP_CXX_ABI}>"
+           "$<$<COMPILE_LANGUAGE:HIP>:_GLIBCXX_USE_CXX11_ABI=${OP_CXX_ABI}>")
+  if(DEEPMD_BUILD_COMPAT_CXXABI)
+    create_gpu_lib("_compat_cxxabi")
+    target_compile_definitions(
+      ${GPU_LIB_NAME}_compat_cxxabi
+      PUBLIC
+        "$<$<COMPILE_LANGUAGE:CXX>:_GLIBCXX_USE_CXX11_ABI=${OP_CXX_ABI_COMPAT}>"
+        "$<$<COMPILE_LANGUAGE:CUDA>:_GLIBCXX_USE_CXX11_ABI=${OP_CXX_ABI_COMPAT}>"
+        "$<$<COMPILE_LANGUAGE:HIP>:_GLIBCXX_USE_CXX11_ABI=${OP_CXX_ABI_COMPAT}>")
+  endif()
+endif()
+
+if(DEEPMD_USE_SYCL)
+  set(GPU_LIB_NAME deepmd_op_sycl)
+  file(GLOB SYCL_SOURCE_FILES "*.cpp" "*.sycl.cpp")
+  add_library(${GPU_LIB_NAME} SHARED ${SYCL_SOURCE_FILES})
+  target_compile_options(${GPU_LIB_NAME} PRIVATE -fsycl -O3)
+  target_link_options(${GPU_LIB_NAME} PRIVATE -fsycl)
+  target_compile_definitions(${GPU_LIB_NAME} PRIVATE DEEPMD_USE_SYCL)
+  target_include_directories(
+    ${GPU_LIB_NAME}
+    PUBLIC $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/../../include/>
+           $<INSTALL_INTERFACE:include>)
+  target_precompile_headers(${GPU_LIB_NAME} PUBLIC [["device.h"]])
+  if(APPLE)
+    set_target_properties(${GPU_LIB_NAME} PROPERTIES INSTALL_RPATH
+                                                       @loader_path)
+  else()
+    set_target_properties(${GPU_LIB_NAME} PROPERTIES INSTALL_RPATH
+                                                       "$ORIGIN")
+  endif()
+  target_compile_definitions(
+    ${GPU_LIB_NAME}
+    PUBLIC "_GLIBCXX_USE_CXX11_ABI=${OP_CXX_ABI}")
+  if(BUILD_CPP_IF AND NOT BUILD_PY_IF)
+    install(
+      TARGETS ${GPU_LIB_NAME}
+      EXPORT ${CMAKE_PROJECT_NAME}Targets
+      DESTINATION lib/)
+  endif()
+  if(BUILD_PY_IF)
+    install(TARGETS ${GPU_LIB_NAME} DESTINATION deepmd/lib/)
+  endif()
 endif()

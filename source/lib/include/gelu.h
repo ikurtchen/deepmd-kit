@@ -20,7 +20,7 @@ void gelu_grad_grad_cpu(FPTYPE* out,
                         const FPTYPE* dy_2,
                         const int_64 size);
 
-#if GOOGLE_CUDA || TENSORFLOW_USE_ROCM
+#if GOOGLE_CUDA || TENSORFLOW_USE_ROCM || DEEPMD_USE_SYCL
 template <typename FPTYPE>
 void gelu_gpu(FPTYPE* out, const FPTYPE* xx, const int_64 size);
 
@@ -36,5 +36,5 @@ void gelu_grad_grad_gpu(FPTYPE* out,
                         const FPTYPE* dy,
                         const FPTYPE* dy_2,
                         const int_64 size);
-#endif  // GOOGLE_CUDA || TENSORFLOW_USE_ROCM
+#endif  // GOOGLE_CUDA || TENSORFLOW_USE_ROCM || DEEPMD_USE_SYCL
 }  // namespace deepmd

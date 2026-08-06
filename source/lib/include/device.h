@@ -18,3 +18,7 @@ typedef unsigned long long uint_64;
 #if TENSORFLOW_USE_ROCM
 #include "gpu_rocm.h"
 #endif
+
+#if DEEPMD_USE_SYCL
+#include "gpu_sycl.h"
+#endif

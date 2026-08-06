@@ -1,0 +1,44 @@
+{
+  "id": "gelu_fwd",
+  "source": "cuda",
+  "source_path": "source/lib/src/gpu/gelu.cu",
+  "source_lang": "cuda",
+  "status": "migrated",
+  "risk": "low",
+  "cuda_libs": [],
+  "target_style": "plain-sycl",
+  "sycl_impl": "source/lib/src/gpu/gelu_sycl.cpp",
+  "algorithm": {
+    "summary": "Element-wise GELU (Gaussian Error Linear Unit) activation forward pass. Each thread computes one output element using the tanh approximation: out = 0.5 * x * (1 + tanh(sqrt(2/pi) * (x + 0.044715 * x^3))).",
+    "data_layout": "Flat 1D arrays. Input/output indexed by global thread ID.",
+    "parallel_strategy": "1D grid: (size + 1023) / 1024 blocks of 1024 threads. Each thread handles one element; out-of-bounds threads return immediately."
+  },
+  "cuda_constructs": {
+    "shared_memory": false,
+    "warp_shuffles": false,
+    "atomics": false,
+    "intrinsics": ["__tanhf (float)", "tanh (double)"],
+    "dynamic_shared_memory": false
+  },
+  "io_spec": {
+    "inputs": [
+      {"name": "xx", "dtype": "FPTYPE (float or double)", "shape": "size"}
+    ],
+    "outputs": [
+      {"name": "out", "dtype": "FPTYPE", "shape": "size"}
+    ],
+    "template_params": ["FPTYPE"]
+  },
+  "reference": {
+    "cpu_counterpart": "source/lib/src/gelu.cc",
+    "kind": "cpu-oracle",
+    "path": "source/lib/src/gelu.cc, source/lib/tests/gelu_sycl_test.cpp",
+    "notes": "Pure element-wise operation, trivially portable."
+  },
+  "unit_test": {
+    "path": "source/lib/tests/gelu_sycl_test.cpp",
+    "result": "pass",
+    "tolerance": "rtol=1e-5,atol=1e-6",
+    "evidence": "test-gelu_fwd-20260806T145054Z-ff2f38"
+  }
+}

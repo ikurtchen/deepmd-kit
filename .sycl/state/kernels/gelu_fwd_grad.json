@@ -1,0 +1,45 @@
+{
+  "id": "gelu_fwd_grad",
+  "source": "cuda",
+  "source_path": "source/lib/src/gpu/gelu.cu",
+  "source_lang": "cuda",
+  "status": "migrated",
+  "risk": "low",
+  "cuda_libs": [],
+  "target_style": "plain-sycl",
+  "sycl_impl": "source/lib/src/gpu/gelu_sycl.cpp",
+  "algorithm": {
+    "summary": "GELU activation gradient (dy/dx). Applies chain-rule to the tanh-approximation GELU: out = dy * (0.5*sqrt(2/pi)*x*(1-tanh^2(...))*(0.134145*x^2+1) + 0.5*tanh(...) + 0.5).",
+    "data_layout": "Flat 1D arrays. xx is pre-activation, dy is upstream gradient.",
+    "parallel_strategy": "1D grid: (size + 1023) / 1024 blocks of 1024 threads, one element per thread."
+  },
+  "cuda_constructs": {
+    "shared_memory": false,
+    "warp_shuffles": false,
+    "atomics": false,
+    "intrinsics": ["__tanhf/tanh"],
+    "dynamic_shared_memory": false
+  },
+  "io_spec": {
+    "inputs": [
+      {"name": "xx", "dtype": "FPTYPE", "shape": "size"},
+      {"name": "dy", "dtype": "FPTYPE", "shape": "size"}
+    ],
+    "outputs": [
+      {"name": "out", "dtype": "FPTYPE", "shape": "size"}
+    ],
+    "template_params": ["FPTYPE"]
+  },
+  "reference": {
+    "cpu_counterpart": "source/lib/src/gelu.cc",
+    "kind": "cpu-oracle",
+    "path": "source/lib/src/gelu.cc, source/lib/tests/gelu_sycl_test.cpp",
+    "notes": "Element-wise, no synchronization needed."
+  },
+  "unit_test": {
+    "path": "source/lib/tests/gelu_sycl_test.cpp",
+    "result": "pass",
+    "tolerance": "rtol=1e-5,atol=1e-6",
+    "evidence": "test-gelu_fwd-20260806T145054Z-ff2f38"
+  }
+}

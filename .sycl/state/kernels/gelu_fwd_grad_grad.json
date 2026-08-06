@@ -1,0 +1,46 @@
+{
+  "id": "gelu_fwd_grad_grad",
+  "source": "cuda",
+  "source_path": "source/lib/src/gpu/gelu.cu",
+  "source_lang": "cuda",
+  "status": "migrated",
+  "risk": "low",
+  "cuda_libs": [],
+  "target_style": "plain-sycl",
+  "sycl_impl": "source/lib/src/gpu/gelu_sycl.cpp",
+  "algorithm": {
+    "summary": "GELU activation second derivative (d^2y/dx^2). Computes the second derivative of the tanh-approximation GELU with respect to x, multiplied by upstream gradients dy and dy_2.",
+    "data_layout": "Flat 1D arrays.",
+    "parallel_strategy": "1D grid: (size + 1023) / 1024 blocks of 1024 threads."
+  },
+  "cuda_constructs": {
+    "shared_memory": false,
+    "warp_shuffles": false,
+    "atomics": false,
+    "intrinsics": ["__tanhf/tanh"],
+    "dynamic_shared_memory": false
+  },
+  "io_spec": {
+    "inputs": [
+      {"name": "xx", "dtype": "FPTYPE", "shape": "size"},
+      {"name": "dy", "dtype": "FPTYPE", "shape": "size"},
+      {"name": "dy_2", "dtype": "FPTYPE", "shape": "size"}
+    ],
+    "outputs": [
+      {"name": "out", "dtype": "FPTYPE", "shape": "size"}
+    ],
+    "template_params": ["FPTYPE"]
+  },
+  "reference": {
+    "cpu_counterpart": "source/lib/src/gelu.cc",
+    "kind": "cpu-oracle",
+    "path": "source/lib/src/gelu.cc, source/lib/tests/gelu_sycl_test.cpp",
+    "notes": "Element-wise, no synchronization needed."
+  },
+  "unit_test": {
+    "path": "source/lib/tests/gelu_sycl_test.cpp",
+    "result": "pass",
+    "tolerance": "rtol=1e-5,atol=1e-6",
+    "evidence": "test-gelu_fwd-20260806T145054Z-ff2f38"
+  }
+}

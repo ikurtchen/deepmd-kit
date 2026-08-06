@@ -1,0 +1,1143 @@
+{
+  "version": "1.0",
+  "generated": "2026-08-06",
+  "project": "deepmd-kit",
+  "kernels": [
+    {
+      "id": "gelu_fwd",
+      "source": "cuda",
+      "source_path": "source/lib/src/gpu/gelu.cu",
+      "source_lang": "cuda",
+      "status": "migrated",
+      "risk": "low",
+      "cuda_libs": [],
+      "summary": "Element-wise GELU activation forward: out = 0.5*x*(1+tanh(sqrt(2/pi)*(x+0.044715*x^3))). Grid: per-element, thread per element."
+    },
+    {
+      "id": "gelu_fwd_grad",
+      "source": "cuda",
+      "source_path": "source/lib/src/gpu/gelu.cu",
+      "source_lang": "cuda",
+      "status": "migrated",
+      "risk": "low",
+      "cuda_libs": [],
+      "summary": "Element-wise GELU gradient: dGELU/dx. Grid: per-element."
+    },
+    {
+      "id": "gelu_fwd_grad_grad",
+      "source": "cuda",
+      "source_path": "source/lib/src/gpu/gelu.cu",
+      "source_lang": "cuda",
+      "status": "migrated",
+      "risk": "low",
+      "cuda_libs": [],
+      "summary": "Element-wise GELU second derivative: d^2GELU/dx^2. Grid: per-element."
+    },
+    {
+      "id": "coord_norm",
+      "source": "cuda",
+      "source_path": "source/lib/src/gpu/coord.cu",
+      "source_lang": "cuda",
+      "status": "pending",
+      "risk": "medium",
+      "cuda_libs": [],
+      "summary": "Normalize coordinates with periodic boundary conditions: convert to inter, fmod, re-wrap."
+    },
+    {
+      "id": "coord_fill_idx_cellmap",
+      "source": "cuda",
+      "source_path": "source/lib/src/gpu/coord.cu",
+      "source_lang": "cuda",
+      "status": "pending",
+      "risk": "medium",
+      "cuda_libs": [],
+      "summary": "Compute cellmap indices for local atoms: map coordinates to cell grid with PBC handling."
+    },
+    {
+      "id": "coord_fill_loc_cellnum_map",
+      "source": "cuda",
+      "source_path": "source/lib/src/gpu/coord.cu",
+      "source_lang": "cuda",
+      "status": "pending",
+      "risk": "medium",
+      "cuda_libs": [],
+      "summary": "Count atoms per local cell, build local cell number map for neighbor list."
+    },
+    {
+      "id": "coord_fill_total_cellnum_map",
+      "source": "cuda",
+      "source_path": "source/lib/src/gpu/coord.cu",
+      "source_lang": "cuda",
+      "status": "pending",
+      "risk": "medium",
+      "cuda_libs": [],
+      "summary": "Count atoms per total cell (local + ghost), compute PBC shift maps."
+    },
+    {
+      "id": "coord_build_loc_clist",
+      "source": "cuda",
+      "source_path": "source/lib/src/gpu/coord.cu",
+      "source_lang": "cuda",
+      "status": "pending",
+      "risk": "medium",
+      "cuda_libs": [],
+      "summary": "Build local cell list: scatter atoms into per-cell linked lists."
+    },
+    {
+      "id": "coord_copy",
+      "source": "cuda",
+      "source_path": "source/lib/src/gpu/coord.cu",
+      "source_lang": "cuda",
+      "status": "pending",
+      "risk": "medium",
+      "cuda_libs": [],
+      "summary": "Copy and extend coordinates: local atoms pass through, ghost atoms replicate with PBC shift."
+    },
+    {
+      "id": "nlist_prefix_scan",
+      "source": "cuda",
+      "source_path": "source/lib/src/gpu/neighbor_list.cu",
+      "source_lang": "cuda",
+      "status": "pending",
+      "risk": "high",
+      "cuda_libs": ["cub"],
+      "summary": "Parallel prefix scan over neighbor list rows using CUB BlockScan. Aggregates neighbor counts."
+    },
+    {
+      "id": "nlist_build",
+      "source": "cuda",
+      "source_path": "source/lib/src/gpu/neighbor_list.cu",
+      "source_lang": "cuda",
+      "status": "pending",
+      "risk": "medium",
+      "cuda_libs": [],
+      "summary": "Build pair neighbor list: distance check r^2 < rcut^2 with multi-frame indexing."
+    },
+    {
+      "id": "nlist_fill",
+      "source": "cuda",
+      "source_path": "source/lib/src/gpu/neighbor_list.cu",
+      "source_lang": "cuda",
+      "status": "pending",
+      "risk": "medium",
+      "cuda_libs": [],
+      "summary": "Fill per-atom neighbor list from temp sorted buffer using order map."
+    },
+    {
+      "id": "nlist_map",
+      "source": "cuda",
+      "source_path": "source/lib/src/gpu/neighbor_list.cu",
+      "source_lang": "cuda",
+      "status": "pending",
+      "risk": "medium",
+      "cuda_libs": [],
+      "summary": "Reindex neighbor list via nlist_map (global-to-local atom reordering)."
+    },
+    {
+      "id": "nlist_map_nei_info",
+      "source": "cuda",
+      "source_path": "source/lib/src/gpu/neighbor_list.cu",
+      "source_lang": "cuda",
+      "status": "pending",
+      "risk": "medium",
+      "cuda_libs": [],
+      "summary": "Map neighbor info with atom reindex: type, mask, list, using nlist_map."
+    },
+    {
+      "id": "nlist_map_nei_info_nc",
+      "source": "cuda",
+      "source_path": "source/lib/src/gpu/neighbor_list.cu",
+      "source_lang": "cuda",
+      "status": "pending",
+      "risk": "medium",
+      "cuda_libs": [],
+      "summary": "Map neighbor info without atom reindex: type and mask only, no list conversion."
+    },
+    {
+      "id": "nlist_filter_ftype",
+      "source": "cuda",
+      "source_path": "source/lib/src/gpu/neighbor_list.cu",
+      "source_lang": "cuda",
+      "status": "pending",
+      "risk": "low",
+      "cuda_libs": [],
+      "summary": "Filter frame type: mark valid atoms as 0, invalid as -1."
+    },
+    {
+      "id": "env_mat_i_idx",
+      "source": "cuda",
+      "source_path": "source/lib/src/gpu/prod_env_mat.cu",
+      "source_lang": "cuda",
+      "status": "pending",
+      "risk": "low",
+      "cuda_libs": [],
+      "summary": "Build inverse index map: frame-local i_idx from ilist for fast nlist lookup."
+    },
+    {
+      "id": "env_mat_nlist_fill_a",
+      "source": "cuda",
+      "source_path": "source/lib/src/gpu/prod_env_mat.cu",
+      "source_lang": "cuda",
+      "status": "pending",
+      "risk": "high",
+      "cuda_libs": ["cub"],
+      "summary": "Fill and sort neighbor list keys (type|dist|index packed into uint64). Uses CUB BlockLoad + BlockRadixSort for per-atom key sorting."
+    },
+    {
+      "id": "env_mat_fill_nei_iter",
+      "source": "cuda",
+      "source_path": "source/lib/src/gpu/prod_env_mat.cu",
+      "source_lang": "cuda",
+      "status": "pending",
+      "risk": "medium",
+      "cuda_libs": [],
+      "summary": "Fill neighbor type iteration boundaries from sorted key array."
+    },
+    {
+      "id": "env_mat_nlist_fill_b",
+      "source": "cuda",
+      "source_path": "source/lib/src/gpu/prod_env_mat.cu",
+      "source_lang": "cuda",
+      "status": "pending",
+      "risk": "medium",
+      "cuda_libs": [],
+      "summary": "Unpack sorted keys to final sec-segmented neighbor list with type-range offsets."
+    },
+    {
+      "id": "env_mat_enc_dec",
+      "source": "cuda",
+      "source_path": "source/lib/src/gpu/prod_env_mat.cu",
+      "source_lang": "cuda",
+      "status": "pending",
+      "risk": "low",
+      "cuda_libs": [],
+      "summary": "Encode/decode neighbor info (type, dist, index) into/from packed uint64 key. Test utility."
+    },
+    {
+      "id": "env_mat_a",
+      "source": "cuda",
+      "source_path": "source/lib/src/gpu/prod_env_mat.cu",
+      "source_lang": "cuda",
+      "status": "pending",
+      "risk": "high",
+      "cuda_libs": [],
+      "summary": "Compute angular environment matrix: (s/r, s*x/r^2, s*y/r^2, s*z/r^2) with spline smooth switch. Grid: frame*loc blocks, grid-stride loop over neighbors. Normalized with type-wise avg/std."
+    },
+    {
+      "id": "env_mat_r",
+      "source": "cuda",
+      "source_path": "source/lib/src/gpu/prod_env_mat.cu",
+      "source_lang": "cuda",
+      "status": "pending",
+      "risk": "high",
+      "cuda_libs": [],
+      "summary": "Compute radial environment matrix: s/r with spline smooth switch. Normalized with type-wise avg/std. Simpler than env_mat_a (1 channel vs 4)."
+    },
+    {
+      "id": "force_c",
+      "source": "cuda",
+      "source_path": "source/lib/src/gpu/prod_force.cu",
+      "source_lang": "cuda",
+      "status": "pending",
+      "risk": "medium",
+      "cuda_libs": [],
+      "summary": "Force derivative w.r.t. center atom: shared memory reduction of net_deriv * in_deriv over descriptor dimension, then scatter to force array."
+    },
+    {
+      "id": "force_n_a",
+      "source": "cuda",
+      "source_path": "source/lib/src/gpu/prod_force.cu",
+      "source_lang": "cuda",
+      "status": "pending",
+      "risk": "medium",
+      "cuda_libs": [],
+      "summary": "Force derivative w.r.t. neighbors (angular): atomicAdd on per-neighbor force contributions over 4 descriptor channels."
+    },
+    {
+      "id": "force_n_r",
+      "source": "cuda",
+      "source_path": "source/lib/src/gpu/prod_force.cu",
+      "source_lang": "cuda",
+      "status": "pending",
+      "risk": "medium",
+      "cuda_libs": [],
+      "summary": "Force derivative w.r.t. neighbors (radial): atomicAdd, single channel dot product."
+    },
+    {
+      "id": "force_grad_c",
+      "source": "cuda",
+      "source_path": "source/lib/src/gpu/prod_force_grad.cu",
+      "source_lang": "cuda",
+      "status": "pending",
+      "risk": "medium",
+      "cuda_libs": [],
+      "summary": "Force gradient w.r.t. center atom: shared memory dot-product of grad and env_deriv, back-propagated per descriptor element."
+    },
+    {
+      "id": "force_grad_n_a",
+      "source": "cuda",
+      "source_path": "source/lib/src/gpu/prod_force_grad.cu",
+      "source_lang": "cuda",
+      "status": "pending",
+      "risk": "medium",
+      "cuda_libs": [],
+      "summary": "Force gradient w.r.t. neighbors (angular): neighbor-indexed scatter-add with modulo local wrapping."
+    },
+    {
+      "id": "force_grad_n_r",
+      "source": "cuda",
+      "source_path": "source/lib/src/gpu/prod_force_grad.cu",
+      "source_lang": "cuda",
+      "status": "pending",
+      "risk": "medium",
+      "cuda_libs": [],
+      "summary": "Force gradient w.r.t. neighbors (radial): same pattern as angular but with single channel."
+    },
+    {
+      "id": "virial_reduce",
+      "source": "cuda",
+      "source_path": "source/lib/src/gpu/prod_virial.cu",
+      "source_lang": "cuda",
+      "status": "pending",
+      "risk": "medium",
+      "cuda_libs": [],
+      "summary": "Atom virial reduction over all atoms: shared memory reduction per virial component (9 components), grid-stride loop."
+    },
+    {
+      "id": "virial_n_a",
+      "source": "cuda",
+      "source_path": "source/lib/src/gpu/prod_virial.cu",
+      "source_lang": "cuda",
+      "status": "pending",
+      "risk": "medium",
+      "cuda_libs": [],
+      "summary": "Virial derivative w.r.t. neighbors (angular): atomicAdd on atom virial (9 components) from net_deriv * rij * in_deriv."
+    },
+    {
+      "id": "virial_n_r",
+      "source": "cuda",
+      "source_path": "source/lib/src/gpu/prod_virial.cu",
+      "source_lang": "cuda",
+      "status": "pending",
+      "risk": "medium",
+      "cuda_libs": [],
+      "summary": "Virial derivative w.r.t. neighbors (radial): atomicAdd, single channel, 9-component outer product."
+    },
+    {
+      "id": "virial_grad_n_a",
+      "source": "cuda",
+      "source_path": "source/lib/src/gpu/prod_virial_grad.cu",
+      "source_lang": "cuda",
+      "status": "pending",
+      "risk": "medium",
+      "cuda_libs": [],
+      "summary": "Virial gradient w.r.t. neighbors (angular): shared memory 9-component grad, dot-product with rij-outer-product of env_deriv."
+    },
+    {
+      "id": "virial_grad_n_r",
+      "source": "cuda",
+      "source_path": "source/lib/src/gpu/prod_virial_grad.cu",
+      "source_lang": "cuda",
+      "status": "pending",
+      "risk": "medium",
+      "cuda_libs": [],
+      "summary": "Virial gradient w.r.t. neighbors (radial): same 9-component dot-product pattern, single channel env_deriv."
+    },
+    {
+      "id": "region_phys2inter",
+      "source": "cuda",
+      "source_path": "source/lib/src/gpu/region.cu",
+      "source_lang": "cuda",
+      "status": "pending",
+      "risk": "low",
+      "cuda_libs": [],
+      "summary": "Convert physical coordinates to internal (fractional): tensor dot product with reciprocal box matrix. Single thread."
+    },
+    {
+      "id": "region_inter2phys",
+      "source": "cuda",
+      "source_path": "source/lib/src/gpu/region.cu",
+      "source_lang": "cuda",
+      "status": "pending",
+      "risk": "low",
+      "cuda_libs": [],
+      "summary": "Convert internal (fractional) coordinates to physical: tensor transpose dot product with box matrix. Single thread."
+    },
+    {
+      "id": "region_volume",
+      "source": "cuda",
+      "source_path": "source/lib/src/gpu/region.cu",
+      "source_lang": "cuda",
+      "status": "pending",
+      "risk": "low",
+      "cuda_libs": [],
+      "summary": "Compute box volume: determinant of 3x3 box matrix. Single thread."
+    },
+    {
+      "id": "tab_se_a",
+      "source": "cuda",
+      "source_path": "source/lib/src/gpu/tabulate.cu",
+      "source_lang": "cuda",
+      "status": "pending",
+      "risk": "high",
+      "cuda_libs": [],
+      "summary": "Tabulate fusion SE_A forward: fifth-order polynomial table lookup, element-wise FMA over MTILE descriptors per neighbor. Thread per last_layer_size channel, sequential loop over nnei neighbors per atom. Sorted padding early-exit. Optional two-embed support."
+    },
+    {
+      "id": "tab_se_a_grad",
+      "source": "cuda",
+      "source_path": "source/lib/src/gpu/tabulate.cu",
+      "source_lang": "cuda",
+      "status": "pending",
+      "risk": "high",
+      "cuda_libs": [],
+      "summary": "Tabulate fusion SE_A backward: warp-shuffle reduction of neighbor contributions per warp (WARP_SIZE=32, 4 warps per block). Tiled loop over neighbors with sorted-padding fast path. Uses dynamic shared memory for cached dy/dtwo. Optional CUDA opt-in shared memory."
+    },
+    {
+      "id": "tab_se_a_ggrad",
+      "source": "cuda",
+      "source_path": "source/lib/src/gpu/tabulate.cu",
+      "source_lang": "cuda",
+      "status": "pending",
+      "risk": "high",
+      "cuda_libs": [],
+      "summary": "Tabulate fusion SE_A second derivative: product-rule propagation (em * res_grad * dz_xx + dz_dy_dem * res). Thread per channel, sequential neighbor loop."
+    },
+    {
+      "id": "tab_se_t",
+      "source": "cuda",
+      "source_path": "source/lib/src/gpu/tabulate.cu",
+      "source_lang": "cuda",
+      "status": "pending",
+      "risk": "high",
+      "cuda_libs": [],
+      "summary": "Tabulate fusion SE_T forward: nested nnei_i x nnei_j neighbor loop with table lookup cache. Thread per last_layer_size channel. Output: (nloc, last_layer_size)."
+    },
+    {
+      "id": "tab_se_t_grad",
+      "source": "cuda",
+      "source_path": "source/lib/src/gpu/tabulate.cu",
+      "source_lang": "cuda",
+      "status": "pending",
+      "risk": "high",
+      "cuda_libs": [],
+      "summary": "Tabulate fusion SE_T backward: warp-tiled neighbor iteration with warp_reduce. Dynamic shared memory for cached dy. Writes dy_dem_x and dy_dem per pair."
+    },
+    {
+      "id": "tab_se_t_ggrad",
+      "source": "cuda",
+      "source_path": "source/lib/src/gpu/tabulate.cu",
+      "source_lang": "cuda",
+      "status": "pending",
+      "risk": "high",
+      "cuda_libs": [],
+      "summary": "Tabulate fusion SE_T second derivative: nested loop chain-rule (xx * res_grad * dz_xx + dz_em * res). Thread per channel."
+    },
+    {
+      "id": "tab_se_t_tebd",
+      "source": "cuda",
+      "source_path": "source/lib/src/gpu/tabulate.cu",
+      "source_lang": "cuda",
+      "status": "pending",
+      "risk": "high",
+      "cuda_libs": [],
+      "summary": "Tabulate fusion SE_T_TEBD forward: grid-stride loop over all (atom, nnei_i, nnei_j) pairs, serial last_layer_size loop, 4D output (nloc, nnei_i, nnei_j, last_layer_size). Preserves full neighbor tensor structure."
+    },
+    {
+      "id": "tab_se_t_tebd_grad",
+      "source": "cuda",
+      "source_path": "source/lib/src/gpu/tabulate.cu",
+      "source_lang": "cuda",
+      "status": "pending",
+      "risk": "high",
+      "cuda_libs": [],
+      "summary": "Tabulate fusion SE_T_TEBD backward: grid-stride loop, serial feature-sum chain rule. Single output dy_dem_x per pair."
+    },
+    {
+      "id": "tab_se_t_tebd_ggrad",
+      "source": "cuda",
+      "source_path": "source/lib/src/gpu/tabulate.cu",
+      "source_lang": "cuda",
+      "status": "pending",
+      "risk": "high",
+      "cuda_libs": [],
+      "summary": "Tabulate fusion SE_T_TEBD second derivative: grid-stride loop, chain-rule dz_dy[out] = dz_dy_dem_x * dres/dxx."
+    },
+    {
+      "id": "tab_se_r",
+      "source": "cuda",
+      "source_path": "source/lib/src/gpu/tabulate.cu",
+      "source_lang": "cuda",
+      "status": "pending",
+      "risk": "high",
+      "cuda_libs": [],
+      "summary": "Tabulate fusion SE_R forward: per-atom nnei loop with polynomial table lookup per channel. Output: (nloc, nnei, last_layer_size). Cached table index across neighbors."
+    },
+    {
+      "id": "tab_se_r_grad",
+      "source": "cuda",
+      "source_path": "source/lib/src/gpu/tabulate.cu",
+      "source_lang": "cuda",
+      "status": "pending",
+      "risk": "high",
+      "cuda_libs": [],
+      "summary": "Tabulate fusion SE_R backward: warp-tiled neighbor loop with warp_reduce. Single output dy_dem per (atom, neighbor). Uses GpuSyncThreads for ROCm uniformity."
+    },
+    {
+      "id": "tab_se_r_ggrad",
+      "source": "cuda",
+      "source_path": "source/lib/src/gpu/tabulate.cu",
+      "source_lang": "cuda",
+      "status": "pending",
+      "risk": "high",
+      "cuda_libs": [],
+      "summary": "Tabulate fusion SE_R second derivative: chain-rule per (atom, neighbor, channel). Simple thread-per-channel kernel."
+    },
+    {
+      "id": "dpa1_fwd",
+      "source": "cuda",
+      "source_path": "source/op/pt/dpa1_graph_descriptor.cu",
+      "source_lang": "cuda",
+      "status": "pending",
+      "risk": "high",
+      "cuda_libs": [],
+      "summary": "DPA1 descriptor forward mega-kernel: fused 3-layer embedding (pair-table L1, GEMM2/3 micro-tiles), environment matrix, CSR edge streaming, moment reduction with global atomicAdd. Shared memory (96+ KB), persistent CTAs, 8x8 register micro-tiles, float4 shared-memory fragments."
+    },
+    {
+      "id": "dpa1_bwd",
+      "source": "cuda",
+      "source_path": "source/op/pt/dpa1_graph_descriptor.cu",
+      "source_lang": "cuda",
+      "status": "pending",
+      "risk": "high",
+      "cuda_libs": [],
+      "summary": "DPA1 descriptor backward mega-kernel: dgrad GEMM micro-tiles, environment gradient assembly with per-warp shuffle fold on shared-memory banks. Persistent CTAs, streaming spill reads, 8x8 register tiles."
+    },
+    {
+      "id": "dpa1_compress_fwd",
+      "source": "cuda",
+      "source_path": "source/op/pt/dpa1_graph_compress_kernel.cuh",
+      "source_lang": "cuda",
+      "status": "pending",
+      "risk": "high",
+      "cuda_libs": [],
+      "summary": "DPA1 compressed descriptor forward: warp-per-node spline evaluation, Gram matrix contraction in-kernel. Tuned per channel width (c8-c256) with balanced/occupancy launch variants. Uses quartic smooth switch, per-edge spline basis."
+    },
+    {
+      "id": "dpa1_compress_bwd",
+      "source": "cuda",
+      "source_path": "source/op/pt/dpa1_graph_compress_kernel.cuh",
+      "source_lang": "cuda",
+      "status": "pending",
+      "risk": "high",
+      "cuda_libs": [],
+      "summary": "DPA1 compressed descriptor backward: recomputes spline value/derivative, contracts descriptor gradient into 4 environment channels. Tuned launch variants, per-warp edge processing."
+    },
+    {
+      "id": "dpa1_compress_zero",
+      "source": "cuda",
+      "source_path": "source/op/pt/dpa1_graph_compress_kernel.cuh",
+      "source_lang": "cuda",
+      "status": "pending",
+      "risk": "low",
+      "cuda_libs": [],
+      "summary": "Zero-padding utility for compressed descriptor: clears padding edges in output/workspace buffers before computation."
+    },
+    {
+      "id": "eforce_build_order",
+      "source": "cuda",
+      "source_path": "source/op/pt/edge_force_virial.cu",
+      "source_lang": "cuda",
+      "status": "pending",
+      "risk": "low",
+      "cuda_libs": [],
+      "summary": "Build CSR source ordering (prefix sum + scatter): atomicAdd-based per-node counter to construct source_order permutation from edge source indices."
+    },
+    {
+      "id": "eforce_edge",
+      "source": "cuda",
+      "source_path": "source/op/pt/edge_force_virial.cu",
+      "source_lang": "cuda",
+      "status": "pending",
+      "risk": "medium",
+      "cuda_libs": [],
+      "summary": "Edge force/virial assembly: warp-per-node reduction over destination and source CSR views. Warp-level shuffle reduce (__shfl_down_sync) for 3 force components + 9 virial components. No global atomics on hot path."
+    },
+    {
+      "id": "eforce_reduce_node",
+      "source": "cuda",
+      "source_path": "source/op/pt/edge_force_virial.cu",
+      "source_lang": "cuda",
+      "status": "pending",
+      "risk": "medium",
+      "cuda_libs": [],
+      "summary": "Node virial to per-frame partial reduction: shared memory reductions, double-precision accumulators, grid-stride task loop over frames * 9 * partial_count."
+    },
+    {
+      "id": "eforce_finalize",
+      "source": "cuda",
+      "source_path": "source/op/pt/edge_force_virial.cu",
+      "source_lang": "cuda",
+      "status": "pending",
+      "risk": "low",
+      "cuda_libs": [],
+      "summary": "Finalize per-frame virial: shared memory sum of double-precision partials, cast to model scalar. Grid-stride loop over output_count."
+    },
+    {
+      "id": "gram_fwd",
+      "source": "cuda",
+      "source_path": "source/op/pt/dpa1_graph_energy_force.cu",
+      "source_lang": "cuda",
+      "status": "pending",
+      "risk": "medium",
+      "cuda_libs": [],
+      "summary": "Gram matrix forward: per-node (N, 4, NG) contraction into symmetric Gram matrix (N, NC) for rotation-invariant descriptor. Shared memory tiling."
+    },
+    {
+      "id": "gram_bwd",
+      "source": "cuda",
+      "source_path": "source/op/pt/dpa1_graph_energy_force.cu",
+      "source_lang": "cuda",
+      "status": "pending",
+      "risk": "medium",
+      "cuda_libs": [],
+      "summary": "Gram matrix backward: reverse contraction of upstream Gram gradient back to per-node moment gradient (dgr)."
+    },
+    {
+      "id": "fitting_epilogue",
+      "source": "cuda",
+      "source_path": "source/op/pt/graph_fitting.cu",
+      "source_lang": "cuda",
+      "status": "pending",
+      "risk": "medium",
+      "cuda_libs": [],
+      "summary": "Fitting layer epilogue: fused bias-add, activation (tanh/silu), timestep multiply, identity residual, and activation derivative store. float4 lane, row-major (N, width)."
+    },
+    {
+      "id": "fitting_head",
+      "source": "cuda",
+      "source_path": "source/op/pt/graph_fitting.cu",
+      "source_lang": "cuda",
+      "status": "pending",
+      "risk": "medium",
+      "cuda_libs": [],
+      "summary": "Energy head kernel: per-atom dot-product with weight vector + bias + type-dependent bias_atom_e. Output in fp64."
+    },
+    {
+      "id": "fitting_seed",
+      "source": "cuda",
+      "source_path": "source/op/pt/graph_fitting.cu",
+      "source_lang": "cuda",
+      "status": "pending",
+      "risk": "medium",
+      "cuda_libs": [],
+      "summary": "Backward seed kernel: broadcast scalar d_e[n] (fp64 upstream) into dh = d_e * w_head^T. float4 lane."
+    },
+    {
+      "id": "fitting_bwd_epilogue",
+      "source": "cuda",
+      "source_path": "source/op/pt/graph_fitting.cu",
+      "source_lang": "cuda",
+      "status": "pending",
+      "risk": "medium",
+      "cuda_libs": [],
+      "summary": "Backward epilogue: element-wise dh *= adot (activation derivative multiply). float4 lane."
+    },
+    {
+      "id": "pair_table",
+      "source": "cuda",
+      "source_path": "source/op/pt/dpa1_graph_descriptor.cu",
+      "source_lang": "cuda",
+      "status": "pending",
+      "risk": "low",
+      "cuda_libs": [],
+      "summary": "Pair table construction: precompute per-type-pair L1 biases. For 2-side pairs, folds both type embedding rows into (ntypes^2, N1) table."
+    },
+    {
+      "id": "triton_act_fwd",
+      "source": "triton",
+      "source_path": "deepmd/kernels/triton/dpa1/activation.py",
+      "source_lang": "triton",
+      "status": "pending",
+      "risk": "low",
+      "summary": "GELU/SiLU activation forward. Inlined helper: tanh(0) via libdevice.tanh, silu(1) via z * sigmoid(z). ACT constexpr selects mode. No tl.dot."
+    },
+    {
+      "id": "triton_act_bwd",
+      "source": "triton",
+      "source_path": "deepmd/kernels/triton/dpa1/activation.py",
+      "source_lang": "triton",
+      "status": "pending",
+      "risk": "low",
+      "summary": "GELU/SiLU activation backward. Returns (a, ad) tuple. Inlined into se_conv/edge_conv backward. No tl.dot."
+    },
+    {
+      "id": "triton_se_conv_fwd",
+      "source": "triton",
+      "source_path": "deepmd/kernels/triton/dpa1/se_conv.py",
+      "source_lang": "triton",
+      "status": "pending",
+      "risk": "medium",
+      "summary": "SE(3) convolution forward. Node-parallel: streams neighbors, forms gg in registers, accumulates moment rows basis^T @ gg. Channel padding to next_pow2. No tl.dot."
+    },
+    {
+      "id": "triton_se_conv_bwd",
+      "source": "triton",
+      "source_path": "deepmd/kernels/triton/dpa1/se_conv.py",
+      "source_lang": "triton",
+      "status": "pending",
+      "risk": "medium",
+      "summary": "SE(3) convolution backward. Recompute gg, contract moment gradient, emit dz2/dh1/dsw/dbasis. Padded doubling fold for arbitrary H1. No tl.dot."
+    },
+    {
+      "id": "triton_edge_conv_fwd",
+      "source": "triton",
+      "source_path": "deepmd/kernels/triton/dpa1/edge_conv.py",
+      "source_lang": "triton",
+      "status": "pending",
+      "risk": "medium",
+      "summary": "Edge convolution forward. Node-parallel CSR segment reduction over dst-sorted edges. Streams BLOCK_E edges, accumulates 4 moment rows via tl.sum. No tl.dot."
+    },
+    {
+      "id": "triton_edge_conv_bwd",
+      "source": "triton",
+      "source_path": "deepmd/kernels/triton/dpa1/edge_conv.py",
+      "source_lang": "triton",
+      "status": "pending",
+      "risk": "medium",
+      "summary": "Edge convolution backward. Edge-parallel gather grad_gr[dst], recompute gg, emit dz2/dh1/dsw/drr. Padded H1 fold. No atomics. No tl.dot."
+    },
+    {
+      "id": "triton_gemm_fp16x3",
+      "source": "triton",
+      "source_path": "deepmd/kernels/triton/dpa1/gemm_fp16x3.py",
+      "source_lang": "triton",
+      "status": "pending",
+      "risk": "high",
+      "summary": "fp16 split-compensated GEMM via Ootomo split. 3 tl.dot passes (A_hi@B_hi + A_hi@B_lo + A_lo@B_hi). num_stages=1 pinned for numerical safety. sycl-tla candidate."
+    },
+    {
+      "id": "triton_so2_rotate_fwd",
+      "source": "triton",
+      "source_path": "deepmd/kernels/triton/sezm/so2_rotation.py",
+      "source_lang": "triton",
+      "status": "pending",
+      "risk": "medium",
+      "summary": "Rotate to local frame forward. Fused-gather GEMM out = Wrows @ x[src]. tl.dot with autotune over BLOCK_M x BLOCK_K."
+    },
+    {
+      "id": "triton_so2_rotate_fwd_at",
+      "source": "triton",
+      "source_path": "deepmd/kernels/triton/sezm/so2_rotation.py",
+      "source_lang": "triton",
+      "status": "pending",
+      "risk": "medium",
+      "summary": "Rotate to local backward dx. grad_x += W^T @ grad_out via atomicAdd scatter. tl.dot with autotune."
+    },
+    {
+      "id": "triton_so2_rotate_bwd",
+      "source": "triton",
+      "source_path": "deepmd/kernels/triton/sezm/so2_rotation.py",
+      "source_lang": "triton",
+      "status": "pending",
+      "risk": "medium",
+      "summary": "Rotate back forward. Uses inverse index for coalesced Wigner reads. GEMM out = W[d,k] @ x[inv[k],c]. tl.dot with autotune."
+    },
+    {
+      "id": "triton_so2_rotate_bwd_at",
+      "source": "triton",
+      "source_path": "deepmd/kernels/triton/sezm/so2_rotation.py",
+      "source_lang": "triton",
+      "status": "pending",
+      "risk": "medium",
+      "summary": "Rotate back backward dw. grad_W[d,k] = sum_c grad_out[d,c] * x[inv[k],c]. Coalesced Wigner reads. tl.dot with autotune."
+    },
+    {
+      "id": "triton_so2_unrotate_fwd",
+      "source": "triton",
+      "source_path": "deepmd/kernels/triton/sezm/so2_rotation.py",
+      "source_lang": "triton",
+      "status": "pending",
+      "risk": "medium",
+      "summary": "Block-diagonal rotate-back forward. Fully unrolled over l, j. Structural non-zeros only. BLOCK_C vectorized. Autotuned warp/stages."
+    },
+    {
+      "id": "triton_so2_unrotate_bwd",
+      "source": "triton",
+      "source_path": "deepmd/kernels/triton/sezm/so2_rotation.py",
+      "source_lang": "triton",
+      "status": "pending",
+      "risk": "medium",
+      "summary": "Block-diagonal rotate-back backward (fused). grad_x_local and grad_W per edge. tl.sum over channels for Wigner gradient."
+    },
+    {
+      "id": "triton_so2_mix_fwd",
+      "source": "triton",
+      "source_path": "deepmd/kernels/triton/sezm/so2_rotation.py",
+      "source_lang": "triton",
+      "status": "pending",
+      "risk": "medium",
+      "summary": "Block-diagonal rotate-to-local forward (mmax=1). Fully unrolled per l, j. Structural non-zeros only. Autotuned warp/stages."
+    },
+    {
+      "id": "triton_so2_mix_bwd",
+      "source": "triton",
+      "source_path": "deepmd/kernels/triton/sezm/so2_rotation.py",
+      "source_lang": "triton",
+      "status": "pending",
+      "risk": "medium",
+      "summary": "Block-diagonal rotate-to-local backward (fused). grad_x via atomicAdd, grad_W via tl.sum. Structural non-zeros only."
+    },
+    {
+      "id": "triton_so2_mix_fwd_at",
+      "source": "triton",
+      "source_path": "deepmd/kernels/triton/sezm/so2_rotation.py",
+      "source_lang": "triton",
+      "status": "pending",
+      "risk": "medium",
+      "summary": "Block-diagonal rotate-back forward with per-focus layout. Folds (F,Dm,Cf)->(Dm,C_wide) transpose into addressing. FOCUS_DIM constexpr."
+    },
+    {
+      "id": "triton_so2_mix_bwd_at",
+      "source": "triton",
+      "source_path": "deepmd/kernels/triton/sezm/so2_rotation.py",
+      "source_lang": "triton",
+      "status": "pending",
+      "risk": "medium",
+      "summary": "Block-diagonal rotate-back backward with per-focus layout. grad_W accumulated over full channel width. FOCUS_DIM constexpr."
+    },
+    {
+      "id": "triton_so2_expand_fwd",
+      "source": "triton",
+      "source_path": "deepmd/kernels/triton/sezm/so2_rotation.py",
+      "source_lang": "triton",
+      "status": "pending",
+      "risk": "low",
+      "summary": "Expand SO(2) coefficients forward. Element-wise copy from reduced m-major to full packed layout. tl.load/store with masks."
+    },
+    {
+      "id": "triton_so2_expand_bwd",
+      "source": "triton",
+      "source_path": "deepmd/kernels/triton/sezm/so2_rotation.py",
+      "source_lang": "triton",
+      "status": "pending",
+      "risk": "low",
+      "summary": "Expand SO(2) coefficients backward. Gather grad_full rows back to reduced layout via inverse coeff_index. Element-wise masks."
+    },
+    {
+      "id": "triton_block_gemm_fwd",
+      "source": "triton",
+      "source_path": "deepmd/kernels/triton/sezm/so2_block_gemm.py",
+      "source_lang": "triton",
+      "status": "pending",
+      "risk": "high",
+      "summary": "Block-diagonal GEMM forward. One launch per diagonal block, strided operands. BN=64 fixed. KLEN/NLEN constexpr, BM=128/BK=32/8w/3s. tl.dot IEEE fp32. sycl-tla candidate."
+    },
+    {
+      "id": "triton_block_gemm_bwd",
+      "source": "triton",
+      "source_path": "deepmd/kernels/triton/sezm/so2_block_gemm.py",
+      "source_lang": "triton",
+      "status": "pending",
+      "risk": "high",
+      "summary": "Block-diagonal GEMM backward. GX = GO @ W^T per block. Contraction over NLEN. Weight pre-transposed. tl.dot IEEE fp32. sycl-tla candidate."
+    },
+    {
+      "id": "triton_vp_fwd",
+      "source": "triton",
+      "source_path": "deepmd/kernels/triton/sezm/so2_value_path.py",
+      "source_lang": "triton",
+      "status": "pending",
+      "risk": "high",
+      "summary": "Value path forward: fuse block-diagonal rotation + radial degree mixing. Phase 1 rotation in registers, Phase 2 low-rank mix. RANK constexpr. sycl-tla candidate."
+    },
+    {
+      "id": "triton_vp_bwd",
+      "source": "triton",
+      "source_path": "deepmd/kernels/triton/sezm/so2_value_path.py",
+      "source_lang": "triton",
+      "status": "pending",
+      "risk": "high",
+      "summary": "Value path backward (per-edge). Recompute rotation, emit gxe/gw/gkc. Node gradient segment-summed outside kernel. sycl-tla candidate."
+    },
+    {
+      "id": "triton_vp_gate_fwd",
+      "source": "triton",
+      "source_path": "deepmd/kernels/triton/sezm/so2_value_path.py",
+      "source_lang": "triton",
+      "status": "pending",
+      "risk": "high",
+      "summary": "Gate forward m=0 block GEMM. u[:,:M0] @ W0 via tl.dot (IEEE fp32). Per-focus, per-layer. Tiled row-parallel over edges."
+    },
+    {
+      "id": "triton_vp_gate_bwd_in",
+      "source": "triton",
+      "source_path": "deepmd/kernels/triton/sezm/so2_value_path.py",
+      "source_lang": "triton",
+      "status": "pending",
+      "risk": "high",
+      "summary": "Gate backward output. Pointwise gated-layer backward. Gate-logit contraction via CP x CP register tl.dot or external cuBLAS bmm."
+    },
+    {
+      "id": "triton_vp_gate_bwd_lo",
+      "source": "triton",
+      "source_path": "deepmd/kernels/triton/sezm/so2_value_path.py",
+      "source_lang": "triton",
+      "status": "pending",
+      "risk": "high",
+      "summary": "Gate backward logit. Wide-channel regime: emits gl for external cuBLAS bmm. Pointwise kernel with GLOGIT_OUT=true."
+    },
+    {
+      "id": "triton_vp_bwd_dx",
+      "source": "triton",
+      "source_path": "deepmd/kernels/triton/sezm/so2_value_path.py",
+      "source_lang": "triton",
+      "status": "pending",
+      "risk": "high",
+      "summary": "Value path backward segment sum. Reduces per-edge node gradients via CSR segment reduction. Contention-free, no atomics."
+    },
+    {
+      "id": "triton_vp_bwd_dw",
+      "source": "triton",
+      "source_path": "deepmd/kernels/triton/sezm/so2_value_path.py",
+      "source_lang": "triton",
+      "status": "pending",
+      "risk": "high",
+      "summary": "Value path backward wrt weights. Reverse GEMM g_u = residual + gz @ W^T per |m| block. tl.dot IEEE fp32. FOLD_ALPHA/residual add fused."
+    },
+    {
+      "id": "triton_vp_recomp",
+      "source": "triton",
+      "source_path": "deepmd/kernels/triton/sezm/so2_value_path.py",
+      "source_lang": "triton",
+      "status": "pending",
+      "risk": "medium",
+      "summary": "Recompute gate sigmoids from saved pre-activation. sig = sigmoid(z_s @ gw). CP x CP register tl.dot (small CF)."
+    },
+    {
+      "id": "triton_vp_sig_fwd",
+      "source": "triton",
+      "source_path": "deepmd/kernels/triton/sezm/so2_value_path.py",
+      "source_lang": "triton",
+      "status": "pending",
+      "risk": "medium",
+      "summary": "Gate sigmoid projection forward. sig = sigmoid(z_s @ gw) via CP x CP register tl.dot. Wide-channel delegates to cuBLAS."
+    },
+    {
+      "id": "triton_vp_sig_bwd",
+      "source": "triton",
+      "source_path": "deepmd/kernels/triton/sezm/so2_value_path.py",
+      "source_lang": "triton",
+      "status": "pending",
+      "risk": "medium",
+      "summary": "Gate sigmoid backward. grad_alpha = sum(grad_out * x_local) / alpha per edge and focus. Sums over full row."
+    },
+    {
+      "id": "triton_vp_gate_recomp",
+      "source": "triton",
+      "source_path": "deepmd/kernels/triton/sezm/so2_value_path.py",
+      "source_lang": "triton",
+      "status": "pending",
+      "risk": "medium",
+      "summary": "Gate recompute for backward alias. sigmoid(z_scalar @ gw). When CF wide, delegated to cuBLAS and kernel not launched."
+    },
+    {
+      "id": "triton_stack_fwd_m0",
+      "source": "triton",
+      "source_path": "deepmd/kernels/triton/sezm/so2_stack_fp16x3.py",
+      "source_lang": "triton",
+      "status": "pending",
+      "risk": "high",
+      "summary": "fp16x3 m=0 block GEMM forward. 3 tl.dot passes with split-fp16 activation and pre-split fp16 weights. Head/tail accumulators merged after k-loop. sycl-tla candidate."
+    },
+    {
+      "id": "triton_stack_fwd_m1",
+      "source": "triton",
+      "source_path": "deepmd/kernels/triton/sezm/so2_stack_fp16x3.py",
+      "source_lang": "triton",
+      "status": "pending",
+      "risk": "high",
+      "summary": "fp16x3 |m|=1 block GEMM forward with gate/residual/alpha epilogue. Gate sigmoid from sig tensor. SAVE_Z stores raw pre-activation. sycl-tla candidate."
+    },
+    {
+      "id": "triton_stack_bwd_m0",
+      "source": "triton",
+      "source_path": "deepmd/kernels/triton/sezm/so2_stack_fp16x3.py",
+      "source_lang": "triton",
+      "status": "pending",
+      "risk": "high",
+      "summary": "fp16x3 m=0 block backward GEMM. g_u = residual + gz @ W0^T. FOLD_ALPHA multiplies gz by alpha. sycl-tla candidate."
+    },
+    {
+      "id": "triton_stack_bwd_m1",
+      "source": "triton",
+      "source_path": "deepmd/kernels/triton/sezm/so2_stack_fp16x3.py",
+      "source_lang": "triton",
+      "status": "pending",
+      "risk": "high",
+      "summary": "fp16x3 |m|=1 block backward GEMM. g_u = residual + gz @ W1^T. IS_M1=1 selects offset M0. sycl-tla candidate."
+    },
+    {
+      "id": "triton_stack_gate_fwd",
+      "source": "triton",
+      "source_path": "deepmd/kernels/triton/sezm/so2_stack_fp16x3.py",
+      "source_lang": "triton",
+      "status": "pending",
+      "risk": "high",
+      "summary": "fp16x3 gate forward. Reuses _stack_gate_kernel from so2_value_path. Gate sigmoid evaluation shared between fp32 and fp16x3 stacks."
+    },
+    {
+      "id": "triton_radial_fwd_c",
+      "source": "triton",
+      "source_path": "deepmd/kernels/triton/sezm/radial_mix.py",
+      "source_lang": "triton",
+      "status": "pending",
+      "risk": "medium",
+      "summary": "Radial mixing forward (block-diagonal). Per-edge, per-block degree kernel contraction. out = sum_r cb[r] * sum_i K_r[o,i] * x[i]. 3 diagonal blocks."
+    },
+    {
+      "id": "triton_radial_fwd_x",
+      "source": "triton",
+      "source_path": "deepmd/kernels/triton/sezm/radial_mix.py",
+      "source_lang": "triton",
+      "status": "pending",
+      "risk": "medium",
+      "summary": "Radial mixing grad_x block. grad_x[i] = sum_r cb[r] * sum_o K_r[o,i] * grad_out[o]. Three disjoint coeff blocks, plain stores."
+    },
+    {
+      "id": "triton_radial_bwd_c",
+      "source": "triton",
+      "source_path": "deepmd/kernels/triton/sezm/radial_mix.py",
+      "source_lang": "triton",
+      "status": "pending",
+      "risk": "medium",
+      "summary": "Radial mixing backward (full). Step 1: 3 grad_x blocks. Step 2: kernel gradient — m=0 solo, m=+-1 summed in-register (SHARED)."
+    },
+    {
+      "id": "triton_radial_bwd_x",
+      "source": "triton",
+      "source_path": "deepmd/kernels/triton/sezm/radial_mix.py",
+      "source_lang": "triton",
+      "status": "pending",
+      "risk": "medium",
+      "summary": "Radial mixing backward grad_x. Three disjoint blocks per edge. grad_x[i] = sum_r cb[r] * sum_o transposed kernel * grad_out[o]."
+    },
+    {
+      "id": "triton_radial_bwd_w",
+      "source": "triton",
+      "source_path": "deepmd/kernels/triton/sezm/radial_mix.py",
+      "source_lang": "triton",
+      "status": "pending",
+      "risk": "medium",
+      "summary": "Radial mixing backward grad_kernel. grad_K_r[o,i] = sum_c cb[r,c] * x[i,c] * grad_out[o,c]. m=+-1 blocks in-register sum (SHARED)."
+    },
+    {
+      "id": "triton_flash_fwd",
+      "source": "triton",
+      "source_path": "deepmd/kernels/triton/sezm/flash_atten.py",
+      "source_lang": "triton",
+      "status": "pending",
+      "risk": "high",
+      "summary": "Flash attention forward. Per-node CSR segment reduction of block-diagonal rotate-back + softmax weighting. DIM-row accumulator. sycl-tla candidate."
+    },
+    {
+      "id": "triton_flash_bwd",
+      "source": "triton",
+      "source_path": "deepmd/kernels/triton/sezm/flash_atten.py",
+      "source_lang": "triton",
+      "status": "pending",
+      "risk": "high",
+      "summary": "Flash attention backward (per-edge). Reload grad_pre_gate, recompute rotate_back, emit grad_x_local/grad_Dt/grad_alpha. Edge-block variant on wide channels."
+    },
+    {
+      "id": "triton_flash_expand",
+      "source": "triton",
+      "source_path": "deepmd/kernels/triton/sezm/flash_atten.py",
+      "source_lang": "triton",
+      "status": "pending",
+      "risk": "medium",
+      "summary": "Flash attention edge-block backward. Processes BLOCK_E edges per program with channel vectorization. Replaces serialized tl.sum chains with batched axis-1 reductions."
+    },
+    {
+      "id": "triton_wigner_fwd",
+      "source": "triton",
+      "source_path": "deepmd/kernels/triton/sezm/wigner_monomials.py",
+      "source_lang": "triton",
+      "status": "pending",
+      "risk": "medium",
+      "summary": "Wigner monomials forward. Quaternion monomial basis M = prod_i q_i^e_i via register power ladders. EXPS constexpr. No intermediates in DRAM."
+    },
+    {
+      "id": "triton_wigner_bwd",
+      "source": "triton",
+      "source_path": "deepmd/kernels/triton/sezm/wigner_monomials.py",
+      "source_lang": "triton",
+      "status": "pending",
+      "risk": "medium",
+      "summary": "Wigner monomials backward. Analytic leave-one-out derivative per q_i. Register power ladder reuse. Unrolled over M monomials."
+    },
+    {
+      "id": "triton_force_assy",
+      "source": "triton",
+      "source_path": "deepmd/kernels/triton/sezm/force_assembly.py",
+      "source_lang": "triton",
+      "status": "pending",
+      "risk": "low",
+      "summary": "Segmented force/virial assembly. Two CSR passes (dst + src), 12 float64 accumulators, outer product recomputed on the fly. Contention-free."
+    },
+    {
+      "id": "triton_env_mat_fwd",
+      "source": "triton",
+      "source_path": "deepmd/kernels/triton/env_mat.py",
+      "source_lang": "triton",
+      "status": "pending",
+      "risk": "medium",
+      "summary": "Fused environment matrix forward. Per-center, BLOCK_N neighbor lanes. Smooth switch (quintic/exp), env quartet with per-type affine normalization. C=1 or 4."
+    },
+    {
+      "id": "triton_env_mat_bwd",
+      "source": "triton",
+      "source_path": "deepmd/kernels/triton/env_mat.py",
+      "source_lang": "triton",
+      "status": "pending",
+      "risk": "medium",
+      "summary": "Closed-form environment matrix backward. Analytic d env / d d Jacobian. Neighbor atomicAdd (+grad), center atomicAdd (-sum)."
+    },
+    {
+      "id": "triton_env_mat_c_fwd",
+      "source": "triton",
+      "source_path": "deepmd/kernels/triton/env_mat.py",
+      "source_lang": "triton",
+      "status": "pending",
+      "risk": "medium",
+      "summary": "Compact (graph-native) environment matrix forward. Per-edge, edge_vec given directly. Per-type stats by center atom. BLOCK_E=256."
+    },
+    {
+      "id": "triton_env_mat_c_bwd",
+      "source": "triton",
+      "source_path": "deepmd/kernels/triton/env_mat.py",
+      "source_lang": "triton",
+      "status": "pending",
+      "risk": "medium",
+      "summary": "Compact environment matrix backward. Closed-form d env / d edge_vec per edge. Each edge writes its own gradient row. BLOCK_E=256."
+    },
+    {
+      "id": "triton_env_mat_force",
+      "source": "triton",
+      "source_path": "deepmd/kernels/triton/env_mat.py",
+      "source_lang": "triton",
+      "status": "pending",
+      "risk": "medium",
+      "summary": "Closed-form force backward. d env / d d scattered atomically to neighbor (+grad) and center (-sum) coordinates. tl.atomic_add."
+    },
+    {
+      "id": "triton_muon_sym",
+      "source": "triton",
+      "source_path": "deepmd/pt/optimizer/hybrid_muon.py",
+      "source_lang": "triton",
+      "status": "pending",
+      "risk": "high",
+      "summary": "Symmetric matmul y = x @ x^T for Newton-Schulz in Muon optimizer. Upper triangle only, lower mirrored. Autotuned BLOCK_M/BLOCK_K/warps/stages. tl.dot with K-loop. sycl-tla candidate."
+    }
+  ]
+}
