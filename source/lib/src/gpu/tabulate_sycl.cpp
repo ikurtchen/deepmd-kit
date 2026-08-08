@@ -367,7 +367,7 @@ void tabulate_fusion_se_a_grad_grad_sycl(
     const bool is_sorted, const int nloc, sycl::queue& q) {
   bool enable_se_atten = (two_embed != nullptr);
   q.parallel_for(sycl::nd_range<1>(nloc * last_layer_size, last_layer_size),
-                 [=](sycl::nd_item<1> it) {
+                 [=](sycl::nd_item<1> it) [[sycl::reqd_sub_group_size(16)]] {
     const int block_idx = it.get_group(0);
     const int thread_idx = it.get_local_id(0);
     auto sg = it.get_sub_group();
@@ -433,7 +433,7 @@ void tabulate_fusion_se_r_sycl(FPTYPE* out, const FPTYPE* table,
                                 const int nnei, const int last_layer_size,
                                 const int nloc, sycl::queue& q) {
   q.parallel_for(sycl::nd_range<1>(nloc * last_layer_size, last_layer_size),
-                 [=](sycl::nd_item<1> it) {
+                 [=](sycl::nd_item<1> it) [[sycl::reqd_sub_group_size(16)]] {
     const int block_idx = it.get_group(0);
     const int thread_idx = it.get_local_id(0);
     int mark_table_idx = -1;
@@ -513,7 +513,7 @@ void tabulate_fusion_se_r_grad_grad_sycl(
     const int nnei, const int last_layer_size, const int nloc,
     sycl::queue& q) {
   q.parallel_for(sycl::nd_range<1>(nloc * last_layer_size, last_layer_size),
-                 [=](sycl::nd_item<1> it) {
+                 [=](sycl::nd_item<1> it) [[sycl::reqd_sub_group_size(16)]] {
     const int block_idx = it.get_group(0);
     const int thread_idx = it.get_local_id(0);
     int mark_table_idx = -1;
@@ -546,7 +546,7 @@ void tabulate_fusion_se_t_sycl(FPTYPE* out, const FPTYPE* table,
                                 const int nnei_j, const int last_layer_size,
                                 const int nloc, sycl::queue& q) {
   q.parallel_for(sycl::nd_range<1>(nloc * last_layer_size, last_layer_size),
-                 [=](sycl::nd_item<1> it) {
+                 [=](sycl::nd_item<1> it) [[sycl::reqd_sub_group_size(16)]] {
     const int block_idx = it.get_group(0);
     const int thread_idx = it.get_local_id(0);
     FPTYPE sum = (FPTYPE)0.;
@@ -648,7 +648,7 @@ void tabulate_fusion_se_t_grad_grad_sycl(
     const FPTYPE stride1, const int nnei_i, const int nnei_j,
     const int last_layer_size, const int nloc, sycl::queue& q) {
   q.parallel_for(sycl::nd_range<1>(nloc * last_layer_size, last_layer_size),
-                 [=](sycl::nd_item<1> it) {
+                 [=](sycl::nd_item<1> it) [[sycl::reqd_sub_group_size(16)]] {
     const int block_idx = it.get_group(0);
     const int thread_idx = it.get_local_id(0);
     FPTYPE sum = (FPTYPE)0.;
