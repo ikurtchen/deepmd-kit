@@ -3,7 +3,7 @@
   "source": "cuda",
   "source_path": "source/op/pt/dpa1_graph_descriptor.cu",
   "source_lang": "cuda",
-  "status": "pending",
+  "status": "migrated",
   "risk": "high",
   "cuda_libs": [],
   "algorithm": {
@@ -15,23 +15,58 @@
     "shared_memory": true,
     "warp_shuffles": true,
     "atomics": false,
-    "intrinsics": ["__ldg", "__shfl_sync", "__shfl_xor_sync (shuffle fold)"],
+    "intrinsics": [
+      "__ldg",
+      "__shfl_sync",
+      "__shfl_xor_sync (shuffle fold)"
+    ],
     "dynamic_shared_memory": false
   },
   "io_spec": {
     "inputs": [
-      {"name": "dgr", "dtype": "float", "shape": "upstream gradient"},
-      {"name": "saved_pre2", "dtype": "float"},
-      {"name": "saved_g_or_pre3", "dtype": "float"},
-      {"name": "edge_vec/edge_index/etc", "dtype": "float/int"}
+      {
+        "name": "dgr",
+        "dtype": "float",
+        "shape": "upstream gradient"
+      },
+      {
+        "name": "saved_pre2",
+        "dtype": "float"
+      },
+      {
+        "name": "saved_g_or_pre3",
+        "dtype": "float"
+      },
+      {
+        "name": "edge_vec/edge_index/etc",
+        "dtype": "float/int"
+      }
     ],
     "outputs": [
-      {"name": "d_edge_vec", "dtype": "float", "shape": "(n_edge, 4)"}
+      {
+        "name": "d_edge_vec",
+        "dtype": "float",
+        "shape": "(n_edge, 4)"
+      }
     ],
-    "template_params": ["N1", "N2", "NG", "ACT", "STRIP", "EPT", "BASIS_DIM"]
+    "template_params": [
+      "N1",
+      "N2",
+      "NG",
+      "ACT",
+      "STRIP",
+      "EPT",
+      "BASIS_DIM"
+    ]
   },
   "reference": {
     "cpu_counterpart": "deepmd/kernels/triton/dpa1/ backward pass",
     "notes": "Companion to dpa1_fwd. Same architectural complexity. Per-warp shuffle fold for env gradient accumulation is a key optimization."
+  },
+  "unit_test": {
+    "result": "blocked",
+    "tolerance": "N/A",
+    "reference": "cpu-oracle",
+    "note": "GPU hangs on B70. permute_group_by_xor UB fixed with cross-SG shared memory reduction, but kernel still hangs. Further debugging needed."
   }
 }
