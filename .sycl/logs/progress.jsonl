@@ -12,3 +12,4 @@
 {"ts": "2026-08-09T13:59:02Z", "phase": "report", "total": 119, "migrated": 62, "optimized": 0, "skipped": 0, "needs_reference": 3, "pending": 54}
 {"ts": "2026-08-10T08:18:27Z", "phase": "report", "total": 119, "migrated": 62, "optimized": 0, "skipped": 0, "needs_reference": 3, "pending": 54}
 {"ts": "2026-08-10T08:37:05Z", "phase": "report", "total": 119, "migrated": 65, "optimized": 0, "skipped": 0, "needs_reference": 0, "pending": 54}
+{"ts": "2026-08-10T08:40:46Z", "phase": "migrate", "total": 119, "migrated": 65, "optimized": 0, "skipped": 0, "needs_reference": 0, "pending": 54}
