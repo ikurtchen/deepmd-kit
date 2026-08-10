@@ -189,3 +189,22 @@ if(DEEPMD_USE_SYCL)
     install(TARGETS ${GPU_LIB_NAME} DESTINATION deepmd/lib/)
   endif()
 endif()
+
+# ---- SYCL unit tests ----
+if(DEEPMD_USE_SYCL AND BUILD_CPP_IF)
+  set(SYCL_TEST_DIR ${CMAKE_CURRENT_SOURCE_DIR}/../../tests)
+  file(GLOB SYCL_TEST_FILES "${SYCL_TEST_DIR}/*_sycl_test.cpp")
+  foreach(TEST_FILE ${SYCL_TEST_FILES})
+    get_filename_component(TEST_NAME ${TEST_FILE} NAME_WE)
+    add_executable(${TEST_NAME} ${TEST_FILE})
+    target_compile_options(${TEST_NAME} PRIVATE -fsycl -O2)
+    target_link_options(${TEST_NAME} PRIVATE -fsycl)
+    target_compile_definitions(${TEST_NAME} PRIVATE DEEPMD_USE_SYCL)
+    target_link_libraries(${TEST_NAME} PRIVATE ${GPU_LIB_NAME})
+    target_include_directories(
+      ${TEST_NAME}
+      PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/../../include/)
+    add_test(NAME ${TEST_NAME} COMMAND ${TEST_NAME})
+    install(TARGETS ${TEST_NAME} DESTINATION bin/)
+  endforeach()
+endif()

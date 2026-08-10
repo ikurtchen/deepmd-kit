@@ -6,9 +6,9 @@
 - **Benchmark GPU freq pinned**: ?
 - **Build system**: cmake → SYCL build: complete
 - **Phase**: report
-- **Updated**: 2026-08-09T13:59:02Z
+- **Updated**: 2026-08-10T08:37:05Z
 
-**Summary**: 119 kernels — 62 migrated, 0 optimized, 0 skipped, 3 needs-reference, 54 pending.
+**Summary**: 119 kernels — 65 migrated, 0 optimized, 0 skipped, 0 needs-reference, 54 pending.
 
 ## Kernels
 
@@ -63,10 +63,10 @@
 | tab_se_r | cuda | migrated | - | - | - | - | - |
 | tab_se_r_grad | cuda | migrated | - | - | - | - | - |
 | tab_se_r_ggrad | cuda | migrated | - | - | - | - | - |
-| dpa1_fwd | cuda | needs-reference | - | - | - | - | - |
-| dpa1_bwd | cuda | needs-reference | - | - | - | - | - |
+| dpa1_fwd | cuda | migrated | - | - | - | - | - |
+| dpa1_bwd | cuda | migrated | - | - | - | - | - |
 | dpa1_compress_fwd | cuda | migrated | - | - | - | - | - |
-| dpa1_compress_bwd | cuda | needs-reference | - | - | - | - | - |
+| dpa1_compress_bwd | cuda | migrated | - | - | - | - | - |
 | dpa1_compress_zero | cuda | migrated | - | - | - | - | - |
 | eforce_build_order | cuda | migrated | pass (exact (integer match)) | - | - | - | - |
 | eforce_edge | cuda | migrated | pass (rtol=1e-3, atol=1e-6 (warp-level fp32 reduction, non-associative)) | - | - | - | - |
@@ -136,8 +136,8 @@
 
 ## Agent efficiency & cost
 
-- **Elapsed**: 71h40m20s (whole run)  ·  **Active**: 71h36m48s (bracketed)  ·  **Cost**: $0.0  ·  **Tokens**: 107875193 (in 14583900 / out 727581 / cache r 92563712 / cache w 0)  ·  **Premium requests**: 0  ·  **AI credits**: 0.0
-- **Observed (gen-progress heartbeat)**: span 71h40m48s  ·  working ≈ 2h50m52s (idle-capped 30m00s)  ·  12 snapshots — independent of metrics.sh
+- **Elapsed**: 71h40m48s (whole run)  ·  **Active**: 71h36m48s (bracketed)  ·  **Cost**: $0.0  ·  **Tokens**: 107875193 (in 14583900 / out 727581 / cache r 92563712 / cache w 0)  ·  **Premium requests**: 0  ·  **AI credits**: 0.0
+- **Observed (gen-progress heartbeat)**: span 90h18m51s  ·  working ≈ 3h39m30s (idle-capped 30m00s)  ·  14 snapshots — independent of metrics.sh
 
 | phase | elapsed | active | tokens | requests | credits | USD |
 |-------|--------:|-------:|-------:|---------:|--------:|----:|
@@ -155,8 +155,6 @@
 <!-- append-only from logs/progress.jsonl — one row per gen-progress run -->
 | time (UTC) | phase | migrated | optimized | skipped | pending |
 |------------|-------|---------:|----------:|--------:|--------:|
-| 2026-08-06T14:18:14Z | detect | 0/0 | 0 | 0 | 0 |
-| 2026-08-06T14:24:43Z | inventory | 0/0 | 0 | 0 | 0 |
 | 2026-08-06T14:45:39Z | inventory | 0/119 | 0 | 0 | 119 |
 | 2026-08-06T14:52:49Z | migrate | 3/119 | 0 | 0 | 116 |
 | 2026-08-06T15:06:54Z | migrate | 11/119 | 0 | 0 | 108 |
@@ -167,4 +165,6 @@
 | 2026-08-09T13:57:01Z | report | 62/119 | 0 | 0 | 54 |
 | 2026-08-09T13:58:34Z | report | 62/119 | 0 | 0 | 54 |
 | 2026-08-09T13:59:02Z | report | 62/119 | 0 | 0 | 54 |
+| 2026-08-10T08:18:27Z | report | 62/119 | 0 | 0 | 54 |
+| 2026-08-10T08:37:05Z | report | 65/119 | 0 | 0 | 54 |
 

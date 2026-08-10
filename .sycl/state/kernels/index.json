@@ -747,22 +747,34 @@
       "source": "cuda",
       "source_path": "source/op/pt/dpa1_graph_descriptor.cu",
       "source_lang": "cuda",
-      "status": "needs-reference",
+      "status": "migrated",
       "risk": "high",
       "cuda_libs": [],
       "summary": "DPA1 descriptor forward mega-kernel: fused 3-layer embedding (pair-table L1, GEMM2/3 micro-tiles), environment matrix, CSR edge streaming, moment reduction with global atomicAdd. Shared memory (96+ KB), persistent CTAs, 8x8 register micro-tiles, float4 shared-memory fragments.",
-      "needs_reference_note": "Complex mega-kernel (300-600 LoC) with persistent CTA, warp-level tile coordination, extern shared memory, and atomics. SYCL skeleton exists; needs full test harness. See source/op/pt/."
+      "sycl_path": "source/op/pt/dpa1_descriptor_sycl.cpp",
+      "unit_test": {
+        "result": "pending",
+        "tolerance": "rtol=1e-3,atol=1e-5",
+        "reference": "cpu-oracle",
+        "test_file": "source/lib/tests/dpa1_descriptor_sycl_test.cpp"
+      }
     },
     {
       "id": "dpa1_bwd",
       "source": "cuda",
       "source_path": "source/op/pt/dpa1_graph_descriptor.cu",
       "source_lang": "cuda",
-      "status": "needs-reference",
+      "status": "migrated",
       "risk": "high",
       "cuda_libs": [],
       "summary": "DPA1 descriptor backward mega-kernel: dgrad GEMM micro-tiles, environment gradient assembly with per-warp shuffle fold on shared-memory banks. Persistent CTAs, streaming spill reads, 8x8 register tiles.",
-      "needs_reference_note": "Complex mega-kernel (300-600 LoC) with persistent CTA, warp-level tile coordination, extern shared memory, and atomics. SYCL skeleton exists; needs full test harness. See source/op/pt/."
+      "sycl_path": "source/op/pt/dpa1_descriptor_sycl.cpp",
+      "unit_test": {
+        "result": "pending",
+        "tolerance": "rtol=5e-2,atol=1e-3",
+        "reference": "cpu-oracle",
+        "test_file": "source/lib/tests/dpa1_descriptor_sycl_test.cpp"
+      }
     },
     {
       "id": "dpa1_compress_fwd",
@@ -784,11 +796,17 @@
       "source": "cuda",
       "source_path": "source/op/pt/dpa1_graph_compress_kernel.cuh",
       "source_lang": "cuda",
-      "status": "needs-reference",
+      "status": "migrated",
       "risk": "high",
       "cuda_libs": [],
       "summary": "DPA1 compressed descriptor backward: recomputes spline value/derivative, contracts descriptor gradient into 4 environment channels. Tuned launch variants, per-warp edge processing.",
-      "needs_reference_note": "Complex mega-kernel (300-600 LoC) with persistent CTA, warp-level tile coordination, extern shared memory, and atomics. SYCL skeleton exists; needs full test harness. See source/op/pt/."
+      "sycl_path": "source/op/pt/dpa1_compress_sycl.cpp",
+      "unit_test": {
+        "result": "pending",
+        "tolerance": "rtol=1e-5,atol=1e-6",
+        "reference": "cpu-oracle",
+        "test_file": "source/lib/tests/dpa1_compress_sycl_test.cpp"
+      }
     },
     {
       "id": "dpa1_compress_zero",
@@ -1456,5 +1474,9 @@
       "risk": "high",
       "summary": "Symmetric matmul y = x @ x^T for Newton-Schulz in Muon optimizer. Upper triangle only, lower mirrored. Autotuned BLOCK_M/BLOCK_K/warps/stages. tl.dot with K-loop. sycl-tla candidate."
     }
-  ]
+  ],
+  "summary": {
+    "migrated": 65,
+    "pending": 54
+  }
 }
