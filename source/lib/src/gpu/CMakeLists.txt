@@ -158,17 +158,32 @@ if(NOT DEEPMD_USE_SYCL)
 endif()
 
 if(DEEPMD_USE_SYCL)
+  cmake_minimum_required(VERSION 3.25.1)
+  project(deepmd_op_sycl LANGUAGES CXX)
   set(GPU_LIB_NAME deepmd_op_sycl)
   file(GLOB SYCL_SOURCE_FILES "*.cpp" "*.sycl.cpp")
+  # Also collect SYCL sources from op/pt (PyTorch CUDA backend replacement)
+  file(GLOB OP_PT_SYCL_FILES
+       "${CMAKE_CURRENT_SOURCE_DIR}/../../../op/pt/*.cpp")
+  # Only include files that are NOT test files
+  list(FILTER OP_PT_SYCL_FILES EXCLUDE REGEX ".*test_.*")
+  # Only include files that are NOT CUDA .cu
+  list(FILTER SYCL_SOURCE_FILES EXCLUDE REGEX ".*\\.cu$")
+  list(APPEND SYCL_SOURCE_FILES ${OP_PT_SYCL_FILES})
   add_library(${GPU_LIB_NAME} SHARED ${SYCL_SOURCE_FILES})
+  set_target_properties(${GPU_LIB_NAME} PROPERTIES LINKER_LANGUAGE CXX)
   target_compile_options(${GPU_LIB_NAME} PRIVATE -fsycl -O3)
   target_link_options(${GPU_LIB_NAME} PRIVATE -fsycl)
-  target_compile_definitions(${GPU_LIB_NAME} PRIVATE DEEPMD_USE_SYCL)
+  target_compile_definitions(${GPU_LIB_NAME} PRIVATE DEEPMD_USE_SYCL _GLIBCXX_USE_CXX11_ABI=0)
+  # Disable PCH for SYCL -- icpx/icx doesn't handle GCC PCH well
+  set_target_properties(${GPU_LIB_NAME} PROPERTIES DISABLE_PRECOMPILE_HEADERS ON)
   target_include_directories(
     ${GPU_LIB_NAME}
     PUBLIC $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/../../include/>
            $<INSTALL_INTERFACE:include>)
-  target_precompile_headers(${GPU_LIB_NAME} PUBLIC [["device.h"]])
+  if(NOT DEEPMD_USE_SYCL)
+    target_precompile_headers(${GPU_LIB_NAME} PUBLIC [["device.h"]])
+  endif()
   if(APPLE)
     set_target_properties(${GPU_LIB_NAME} PROPERTIES INSTALL_RPATH
                                                        @loader_path)
@@ -197,13 +212,15 @@ if(DEEPMD_USE_SYCL AND BUILD_CPP_IF)
   foreach(TEST_FILE ${SYCL_TEST_FILES})
     get_filename_component(TEST_NAME ${TEST_FILE} NAME_WE)
     add_executable(${TEST_NAME} ${TEST_FILE})
+    set_target_properties(${TEST_NAME} PROPERTIES LINKER_LANGUAGE CXX DISABLE_PRECOMPILE_HEADERS ON)
     target_compile_options(${TEST_NAME} PRIVATE -fsycl -O2)
     target_link_options(${TEST_NAME} PRIVATE -fsycl)
-    target_compile_definitions(${TEST_NAME} PRIVATE DEEPMD_USE_SYCL)
+    target_compile_definitions(${TEST_NAME} PRIVATE DEEPMD_USE_SYCL _GLIBCXX_USE_CXX11_ABI=0)
     target_link_libraries(${TEST_NAME} PRIVATE ${GPU_LIB_NAME})
     target_include_directories(
       ${TEST_NAME}
-      PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/../../include/)
+      PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/../../include/
+      PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/../../../op/pt/)
     add_test(NAME ${TEST_NAME} COMMAND ${TEST_NAME})
     install(TARGETS ${TEST_NAME} DESTINATION bin/)
   endforeach()

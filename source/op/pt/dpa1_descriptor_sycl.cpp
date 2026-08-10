@@ -219,39 +219,55 @@ void moment_basis_edge_gradient(const float (&d_basis)[BASIS_DIM], float d_radia
 template <int NW>
 void scan_runs(const sycl::nd_item<1>& it, int rows, const int* dst,
                unsigned* head_masks, int* run_node, int* run_begin, int* run_of,
-               int* n_runs, sycl::local_accessor<unsigned, 1>& head_masks_loc,
-               sycl::local_accessor<int, 1>& n_runs_loc) {
+               int* n_runs) {
   constexpr int TILE = NW * 32;
-  const int r = it.get_local_id(0);
+  const int tid = it.get_local_id(0);
   auto sg = it.get_sub_group();
-  bool head = (r < TILE) && (r < rows && (r == 0 || dst[r] != dst[r - 1]));
-  unsigned m = sycl::group_ballot(sg, head);
-  if ((r & 31) == 0) head_masks[r >> 5] = m;
+  const unsigned sg_sz = sg.get_local_linear_range();
+  const unsigned sg_id = sg.get_group_linear_id();
+  constexpr int kThreads = NW * 32 > 256 ? NW * 32 : 256;
+
+  // Ballot per sub-group, scratch into run_node
+  for (int t = tid; t < TILE; t += kThreads) {
+    bool head = (t < rows && (t == 0 || dst[t] != dst[t - 1]));
+    unsigned m = 0;
+    sycl::ext::oneapi::group_ballot(sg, head).extract_bits(m);
+    if (sg.get_local_id() == 0)
+      run_node[sg_id] = static_cast<int>(m);
+  }
   sycl::group_barrier(it.get_group());
 
-  if (r < TILE) {
+  // Combine pairs into 32-bit head_masks
+  if (tid < NW) {
+    unsigned lo = static_cast<unsigned>(run_node[2 * tid]);
+    unsigned hi = static_cast<unsigned>(run_node[2 * tid + 1]);
+    head_masks[tid] = lo | (hi << sg_sz);
+  }
+  sycl::group_barrier(it.get_group());
+
+  if (tid < TILE) {
+    const int r = tid;
     const int w = r >> 5, lane = r & 31;
     int idx = 0;
-    for (int i = 0; i < NW; ++i) {
+    for (int i = 0; i < NW; ++i)
       if (i < w) idx += __builtin_popcount(head_masks[i]);
-    }
     idx += __builtin_popcount(head_masks[w] & ((1u << lane) - 1u));
+    bool is_head = (r < rows && (r == 0 || dst[r] != dst[r - 1]));
     if (r < rows) {
-      run_of[r] = head ? idx : idx - 1;
-      if (head) {
+      run_of[r] = is_head ? idx : idx - 1;
+      if (is_head) {
         run_node[idx] = dst[r];
         run_begin[idx] = r;
       }
     } else {
       run_of[r] = 0;
     }
-    if (r == 0) {
-      int total = 0;
-      for (int i = 0; i < NW; ++i) total += __builtin_popcount(head_masks[i]);
-      *n_runs = total;
-      run_begin[total] = rows;
-      n_runs_loc[0] = total;
-    }
+  }
+  if (tid == 0) {
+    int total = 0;
+    for (int i = 0; i < NW; ++i) total += __builtin_popcount(head_masks[i]);
+    *n_runs = total;
+    run_begin[total] = rows;
   }
   sycl::group_barrier(it.get_group());
 }
@@ -278,9 +294,7 @@ void stage_tile(const sycl::nd_item<1>& it, int64_t tile_base, int rows,
                 float rcut_smth, float protection, float inv_nnei,
                 const float* edge_vec, const int64_t* edge_index,
                 const bool* edge_mask, const int64_t* atype, const float* davg,
-                const float* inv_dstd, const int* order, EdgeTablesT<TILE, BASIS_DIM>& T,
-                sycl::local_accessor<unsigned, 1>&  /*head_masks_loc*/,
-                sycl::local_accessor<int, 1>& n_runs_loc) {
+                const float* inv_dstd, const int* order, EdgeTablesT<TILE, BASIS_DIM>& T) {
   const int tid = it.get_local_id(0);
   if (tid < TILE) {
     if (tid < rows) {
@@ -304,8 +318,7 @@ void stage_tile(const sycl::nd_item<1>& it, int64_t tile_base, int rows,
   }
   sycl::group_barrier(it.get_group());
   scan_runs<TILE / 32>(it, rows, T.dst, T.head_masks, T.run_node, T.run_begin,
-                       T.run_of, &T.n_runs, /*head_masks_loc*/ head_masks_loc,
-                       n_runs_loc);
+                       T.run_of, &T.n_runs);
   sycl::group_barrier(it.get_group());
 }
 
@@ -366,19 +379,12 @@ void dpa1_fwd_sycl(
   constexpr int TILE = 16 * EPT;
   constexpr int STRIDE = TILE + 4;
 
-  // Shared memory layout: need ~sizeof(EdgeTablesT<TILE, BASIS_DIM>) + N1*STRIDE + N2*STRIDE
-  constexpr size_t smem_bytes =
-      sizeof(EdgeTablesT<TILE, BASIS_DIM>) + N1 * STRIDE * sizeof(float) +
-      N2 * STRIDE * sizeof(float);
-  // Plus union: h1 overlays with g (g >= N1), so h1 space = NG * STRIDE
-  constexpr size_t smem_bytes_union =
-      sizeof(EdgeTablesT<TILE, BASIS_DIM>) +
-      (N1 > NG ? N1 : NG) * STRIDE * sizeof(float) +
-      N2 * STRIDE * sizeof(float);
+  // Shared memory layout: EdgeTablesT + g[max(N1,NG)][STRIDE] + h2[N2][STRIDE]
+  constexpr int kGspace = (N1 > NG ? N1 : NG);
   constexpr size_t smem_total =
       sizeof(EdgeTablesT<TILE, BASIS_DIM>) +
-      NG * STRIDE * sizeof(float) +  // g tile (max of h1, g)
-      N2 * STRIDE * sizeof(float);   // h2 tile
+      kGspace * STRIDE * sizeof(float) +  // g tile (max of h1, g)
+      N2 * STRIDE * sizeof(float);         // h2 tile
 
   const int64_t n_tiles =
       n_edge <= 0 ? 0 : (n_edge + TILE - 1) / TILE;
@@ -400,7 +406,7 @@ void dpa1_fwd_sycl(
              char* smem_ptr = smem.template get_multi_ptr<sycl::access::decorated::no>().get();
              auto& T = *reinterpret_cast<EdgeTablesT<TILE, BASIS_DIM>*>(smem_ptr);
              float* h1 = reinterpret_cast<float*>(smem_ptr + sizeof(EdgeTablesT<TILE, BASIS_DIM>));
-             float* h2 = h1 + N1 * STRIDE;  // h1 is overlapped with g, so g = h1
+             float* h2 = h1 + kGspace * STRIDE;  // h1 overlaps g; reserve max(N1,NG) rows
 
              for (int64_t tile = it.get_group(0); tile < n_tiles;
                   tile += it.get_group_range(0)) {
@@ -432,15 +438,27 @@ void dpa1_fwd_sycl(
                    }
                  }
                  sycl::group_barrier(it.get_group());
-                 // CSR scan
+                 // CSR scan — ballot per sub-group, combine via local memory staging
+                 const unsigned sg_sz = sg.get_local_linear_range();
+                 const unsigned sg_id_local = sg.get_group_linear_id();
+                 // Stage: each SG leader writes its ballot to run_node[sg_id]
                  for (int t = tid; t < TILE; t += kThreads) {
-                   bool head =
+                   bool is_head =
                        (t < rows && (t == 0 || T.dst[t] != T.dst[t - 1]));
-                   unsigned m = sycl::group_ballot(sg, head);
-                   if ((t & 31) == 0) T.head_masks[t >> 5] = m;
+                   unsigned m = 0;
+                   sycl::ext::oneapi::group_ballot(sg, is_head).extract_bits(m);
+                   if (sg.get_local_id() == 0)
+                     T.run_node[sg_id_local] = static_cast<int>(m);
                  }
                  sycl::group_barrier(it.get_group());
-                 const int NW = TILE / 32;
+                 // Combine pairs into 32-bit head_masks
+                 const int NW = (TILE + 31) / 32;
+                 for (int t = tid; t < NW; t += kThreads) {
+                   unsigned lo = static_cast<unsigned>(T.run_node[2 * t]);
+                   unsigned hi = static_cast<unsigned>(T.run_node[2 * t + 1]);
+                   T.head_masks[t] = lo | (hi << sg_sz);
+                 }
+                 sycl::group_barrier(it.get_group());
                  for (int t = tid; t < TILE; t += kThreads) {
                    const int r = t;
                    if (r < TILE) {
@@ -450,9 +468,11 @@ void dpa1_fwd_sycl(
                        if (i < w) idx += __builtin_popcount(T.head_masks[i]);
                      idx += __builtin_popcount(T.head_masks[w] &
                                                 ((1u << lane) - 1u));
+                     bool is_head =
+                         (r < rows && (r == 0 || T.dst[r] != T.dst[r - 1]));
                      if (r < rows) {
-                       T.run_of[r] = head ? idx : idx - 1;
-                       if (head) {
+                       T.run_of[r] = is_head ? idx : idx - 1;
+                       if (is_head) {
                          T.run_node[idx] = T.dst[r];
                          T.run_begin[idx] = r;
                        }
@@ -532,9 +552,12 @@ void dpa1_fwd_sycl(
                      }
                      for (int i = 0; i < EPT; ++i)
                        h2[c * STRIDE + erow + i] = out[j][i];
-                     for (int i = 0; i < EPT; ++i)
-                       pre2_saved[static_cast<int64_t>(c) * e_pad + tile_base + erow + i] =
-                           pre[j][i];
+                     for (int i = 0; i < EPT; ++i) {
+                       const int edge_idx = erow + i;
+                       if (edge_idx < rows)
+                         pre2_saved[static_cast<int64_t>(c) * e_pad + tile_base + edge_idx] =
+                             pre[j][i];
+                     }
                    }
                  }
                }
@@ -575,11 +598,17 @@ void dpa1_fwd_sycl(
                        out[i] = v;
                      }
                      if constexpr (ACT == 0) {
-                       for (int i = 0; i < EPT; ++i)
-                         g_saved[static_cast<int64_t>(c) * e_pad + tile_base + erow + i] = out[i];
+                       for (int i = 0; i < EPT; ++i) {
+                         const int edge_idx = erow + i;
+                         if (edge_idx < rows)
+                           g_saved[static_cast<int64_t>(c) * e_pad + tile_base + edge_idx] = out[i];
+                       }
                      } else {
-                       for (int i = 0; i < EPT; ++i)
-                         g_saved[static_cast<int64_t>(c) * e_pad + tile_base + erow + i] = pre[i];
+                       for (int i = 0; i < EPT; ++i) {
+                         const int edge_idx = erow + i;
+                         if (edge_idx < rows)
+                           g_saved[static_cast<int64_t>(c) * e_pad + tile_base + edge_idx] = pre[i];
+                       }
                      }
                      if (STRIP) {
                        for (int i = 0; i < EPT; ++i) {
@@ -1072,6 +1101,9 @@ void dpa1_bwd_sycl(
 // Public API
 // ======================================================================
 
+}  // namespace
+extern "C" {
+
 // Pair table entry point (same as pair_table_sycl.cpp)
 __attribute__((visibility("default")))
 void dpa1_graph_pair_table_sycl(sycl::queue& q, int n_pairs, int ntypes,
@@ -1236,4 +1268,4 @@ void dpa1_graph_backward_sycl(
 #undef DISPATCH_BWD
 }
 
-}  // namespace
+}  // extern "C"

@@ -1,0 +1,30 @@
+{
+  "schema": "sycl-agent/run-record",
+  "run_id": "test-dpa1_descriptor_sycl-20260810T093243Z-d55182",
+  "class": "test",
+  "subject": "dpa1_descriptor_sycl",
+  "phase": "migrate",
+  "ts": "2026-08-10T09:32:45Z",
+  "duration_s": 2.708,
+  "command": ".sycl/scripts/run.sh exec cd\\ /workspace/deepmd-kit/build_sycl\\ \\&\\&\\ ./dpa1_descriptor_sycl_test\\ 2\\>\\&1",
+  "via": "run.sh test",
+  "runner": {
+    "mode": "remote",
+    "host": "10.239.98.41",
+    "workdir": "/workspace/deepmd-kit"
+  },
+  "env_fingerprint": "env-15451bd5",
+  "commit": "6395c6e0",
+  "dirty": true,
+  "exit_code": 255,
+  "verdict": "fail",
+  "log": "evidence/test/dpa1_descriptor_sycl/test-dpa1_descriptor_sycl-20260810T093243Z-d55182.log",
+  "log_sha256": "1f53241965753908594bfc959daf011b294a168fee454cc6b2a1ead45d81f343",
+  "log_bytes": 929,
+  "log_truncated": false,
+  "artifacts": [],
+  "measurements": {
+    "reference": "cpu"
+  },
+  "extracted": {}
+}

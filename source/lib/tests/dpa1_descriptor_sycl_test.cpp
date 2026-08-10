@@ -135,7 +135,7 @@ template <int BASIS_DIM>
 static void cpu_stage_edge(int e, int64_t n_edge, int ntypes, int one_side,
                            float rcut, float rcut_smth, float protection,
                            const float* edge_vec, const int64_t* edge_index,
-                           const bool* edge_mask, const int64_t* atype,
+                           const char* edge_mask, const int64_t* atype,
                            const float* davg, const float* inv_dstd,
                            float* basis_out, float& sw_out, int& pair_out,
                            int& dst_out, bool& valid_out) {
@@ -177,7 +177,7 @@ static void cpu_stage_edge(int e, int64_t n_edge, int ntypes, int one_side,
 
 // Simple CSR order: sort edges by destination atom
 static std::vector<int> cpu_build_order(int64_t n_edge, const int64_t* edge_index,
-                                        const bool* edge_mask, int64_t n_node) {
+                                        const char* edge_mask, int64_t n_node) {
   std::vector<int> order(n_edge);
   std::vector<int64_t> counts(n_node + 1, 0);
   for (int64_t e = 0; e < n_edge; ++e) {
@@ -199,7 +199,7 @@ template <int N1, int N2, int NG, int ACT, int STRIP, int BASIS_DIM>
 static void cpu_dpa1_forward(
     int64_t n_edge, int ntypes, int one_side, int resnet2, int resnet3,
     int smooth, float rcut, float rcut_smth, float protection, float inv_nnei,
-    const float* edge_vec, const int64_t* edge_index, const bool* edge_mask,
+    const float* edge_vec, const int64_t* edge_index, const char* edge_mask,
     const int64_t* atype, const float* davg, const float* inv_dstd,
     const float* w1, const float* w2, const float* b2, const float* idt1,
     const float* idt2, const float* w3, const float* b3, const float* idt3,
@@ -284,7 +284,7 @@ template <int N1, int N2, int NG, int ACT, int STRIP, int BASIS_DIM>
 static void cpu_dpa1_backward(
     int64_t n_edge, int ntypes, int one_side, int resnet2, int resnet3,
     int smooth, float rcut, float rcut_smth, float protection, float inv_nnei,
-    const float* edge_vec, const int64_t* edge_index, const bool* edge_mask,
+    const float* edge_vec, const int64_t* edge_index, const char* edge_mask,
     const int64_t* atype, const float* davg, const float* inv_dstd,
     const float* w1, const float* w2, const float* b2, const float* idt1,
     const float* idt2, const float* w3, const float* b3, const float* idt3,
@@ -504,7 +504,7 @@ int main() {
       // Allocate host arrays
       std::vector<float> edge_vec(n_edge * 3);
       std::vector<int64_t> edge_idx(n_edge * 2);
-      std::vector<bool> edge_mask(n_edge, true);
+      std::vector<char> edge_mask(n_edge, 1);  // char instead of bool for data() access
       std::vector<int64_t> atype(n_node);
       std::vector<float> davg(ntypes * 4, 0.f), inv_dstd(ntypes * 4, 1.f);
       std::vector<float> w1(N1), w2(N1 * N2), b2(N2), idt1, idt2, w3(N2 * NG), b3(NG), idt3;
@@ -561,7 +561,7 @@ int main() {
 
         q.memcpy(d_ev, edge_vec.data(), edge_vec.size() * sizeof(float));
         q.memcpy(d_ei, edge_idx.data(), edge_idx.size() * sizeof(int64_t));
-        q.memcpy(d_em, edge_mask.data(), edge_mask.size() * sizeof(bool));
+        q.memcpy(d_em, reinterpret_cast<const bool*>(edge_mask.data()), edge_mask.size() * sizeof(bool));
         q.memcpy(d_at, atype.data(), atype.size() * sizeof(int64_t));
         q.memcpy(d_da, davg.data(), davg.size() * sizeof(float));
         q.memcpy(d_id, inv_dstd.data(), inv_dstd.size() * sizeof(float));
@@ -626,7 +626,7 @@ int main() {
 
       std::vector<float> edge_vec(n_edge * 3);
       std::vector<int64_t> edge_idx(n_edge * 2);
-      std::vector<bool> edge_mask(n_edge, true);
+      std::vector<char> edge_mask(n_edge, 1);  // char instead of bool for data() access
       std::vector<int64_t> atype(n_node);
       std::vector<float> davg(ntypes * 4, 0.f), inv_dstd(ntypes * 4, 1.f);
       std::vector<float> w1(N1), w2(N1 * N2), b2(N2), w3(N2 * NG), b3(NG);
@@ -692,7 +692,7 @@ int main() {
 
         q.memcpy(d_ev, edge_vec.data(), edge_vec.size() * sizeof(float));
         q.memcpy(d_ei, edge_idx.data(), edge_idx.size() * sizeof(int64_t));
-        q.memcpy(d_em, edge_mask.data(), edge_mask.size() * sizeof(bool));
+        q.memcpy(d_em, reinterpret_cast<const bool*>(edge_mask.data()), edge_mask.size() * sizeof(bool));
         q.memcpy(d_at, atype.data(), atype.size() * sizeof(int64_t));
         q.memcpy(d_da, davg.data(), davg.size() * sizeof(float));
         q.memcpy(d_id, inv_dstd.data(), inv_dstd.size() * sizeof(float));
