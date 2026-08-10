@@ -5,8 +5,8 @@
 - **Toolchain**: Intel(R) oneAPI DPC++/C++ Compiler 2025.3.2 (2025.3.2.20260112)  ·  **GPU**: Intel Arc Pro B70 (BMG-G31, 0xe223) (xe2)  ·  **oneAPI**: 2025.3
 - **Benchmark GPU freq pinned**: ?
 - **Build system**: cmake → SYCL build: complete
-- **Phase**: optimize
-- **Updated**: 2026-08-10T12:43:03Z
+- **Phase**: report
+- **Updated**: 2026-08-10T12:48:17Z
 
 **Summary**: 119 kernels — 65 migrated, 0 optimized, 0 skipped, 0 needs-reference, 54 pending.
 
@@ -136,8 +136,8 @@
 
 ## Agent efficiency & cost
 
-- **Elapsed**: 71h40m48s (whole run)  ·  **Active**: 71h36m48s (bracketed)  ·  **Cost**: $0.0  ·  **Tokens**: 107875193 (in 14583900 / out 727581 / cache r 92563712 / cache w 0)  ·  **Premium requests**: 0  ·  **AI credits**: 0.0
-- **Observed (gen-progress heartbeat)**: span 94h24m49s  ·  working ≈ 4h48m19s (idle-capped 30m00s)  ·  19 snapshots — independent of metrics.sh
+- **Elapsed**: 94h29m55s (whole run)  ·  **Active**: 92h38m36s (bracketed)  ·  **Cost**: $0.0  ·  **Tokens**: 211472867 (in 30398752 / out 1316035 / cache r 179758080 / cache w 0)  ·  **Premium requests**: 1001  ·  **AI credits**: 0.0
+- **Observed (gen-progress heartbeat)**: span 94h30m03s  ·  working ≈ 4h53m33s (idle-capped 30m00s)  ·  22 snapshots — independent of metrics.sh
 
 | phase | elapsed | active | tokens | requests | credits | USD |
 |-------|--------:|-------:|-------:|---------:|--------:|----:|
@@ -146,18 +146,15 @@
 | migrate | 36h40m54s | 36h40m54s | 55912391 | 0 | 0.0 | 0.0 |
 | integrate | 33h17m30s | 33h17m30s | 8438120 | 0 | 0.0 | 0.0 |
 | profile-e2e | 18m50s | 18m50s | 5971846 | 0 | 0.0 | 0.0 |
-| optimize | 53m08s | 53m08s | 30971291 | 0 | 0.0 | 0.0 |
-| done | 54s | 54s | 712249 | 0 | 0.0 | 0.0 |
-| report | 1m33s | 1m33s | 0 | 0 | 0.0 | 0.0 |
+| optimize | 21h53m59s | 21h53m59s | 130739001 | 980 | 0.0 | 0.0 |
+| done | 1m51s | 1m51s | 2108228 | 18 | 0.0 | 0.0 |
+| report | 1h46m12s | 1m33s | 2433985 | 3 | 0.0 | 0.0 |
 
 ## Progress history
 
 <!-- append-only from logs/progress.jsonl — one row per gen-progress run -->
 | time (UTC) | phase | migrated | optimized | skipped | pending |
 |------------|-------|---------:|----------:|--------:|--------:|
-| 2026-08-08T03:26:39Z | integrate | 62/119 | 0 | 0 | 54 |
-| 2026-08-08T04:46:54Z | done | 62/119 | 0 | 0 | 54 |
-| 2026-08-09T13:57:01Z | report | 62/119 | 0 | 0 | 54 |
 | 2026-08-09T13:58:34Z | report | 62/119 | 0 | 0 | 54 |
 | 2026-08-09T13:59:02Z | report | 62/119 | 0 | 0 | 54 |
 | 2026-08-10T08:18:27Z | report | 62/119 | 0 | 0 | 54 |
@@ -167,4 +164,7 @@
 | 2026-08-10T12:08:14Z | integrate | 65/119 | 0 | 0 | 54 |
 | 2026-08-10T12:21:24Z | integrate | 65/119 | 0 | 0 | 54 |
 | 2026-08-10T12:43:03Z | optimize | 65/119 | 0 | 0 | 54 |
+| 2026-08-10T12:44:26Z | done | 65/119 | 0 | 0 | 54 |
+| 2026-08-10T12:48:02Z | report | 65/119 | 0 | 0 | 54 |
+| 2026-08-10T12:48:17Z | report | 65/119 | 0 | 0 | 54 |
 
