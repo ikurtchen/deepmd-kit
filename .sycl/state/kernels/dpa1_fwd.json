@@ -109,6 +109,21 @@
     "result": "pass",
     "tolerance": "rtol=1e-3,atol=1e-5",
     "reference": "cpu-oracle",
-    "note": "Forward pass: gr_fwd, pre2_fwd, g_saved_fwd all pass. Tested on Intel Arc B70 (BMG-G31)."
+    "note": "Forward pass: gr_fwd, pre2_fwd, g_saved_fwd all pass. Tested on Intel Arc B70 (BMG-G31).",
+    "evidence": "test-dpa1_fwd-20260810T121615Z-6f51c1",
+    "results": {
+      "gr_fwd": {
+        "max_ae": 2.08616e-07,
+        "max_re": 6.88984e-05
+      },
+      "pre2_fwd": {
+        "max_ae": 3.57628e-07,
+        "max_re": 4.50458e-06
+      },
+      "g_saved_fwd": {
+        "max_ae": 6.85453e-07,
+        "max_re": 4.43493e-05
+      }
+    }
   }
 }

@@ -1,0 +1,34 @@
+{
+  "schema": "sycl-agent/run-record",
+  "run_id": "test-dpa1_fwd-20260810T121448Z-a3ddd4",
+  "class": "test",
+  "subject": "dpa1_fwd",
+  "phase": "integrate",
+  "ts": "2026-08-10T12:14:50Z",
+  "duration_s": 2.705,
+  "command": ".sycl/scripts/run.sh exec cd\\ /workspace/deepmd-kit/build_sycl\\ \\&\\&\\ ./dpa1_descriptor_sycl_test\\ 2\\>\\&1",
+  "via": "run.sh test",
+  "runner": {
+    "mode": "remote",
+    "host": "10.239.98.41",
+    "workdir": "/workspace/deepmd-kit"
+  },
+  "env_fingerprint": "env-15451bd5",
+  "commit": "c49e0306",
+  "dirty": true,
+  "exit_code": 255,
+  "verdict": "fail",
+  "log": "evidence/test/dpa1_fwd/test-dpa1_fwd-20260810T121448Z-a3ddd4.log",
+  "log_sha256": "1f53241965753908594bfc959daf011b294a168fee454cc6b2a1ead45d81f343",
+  "log_bytes": 929,
+  "log_truncated": false,
+  "artifacts": [],
+  "measurements": {
+    "reference": "cpu-oracle",
+    "tolerance": {
+      "rtol": 0.001,
+      "atol": 1e-05
+    }
+  },
+  "extracted": {}
+}

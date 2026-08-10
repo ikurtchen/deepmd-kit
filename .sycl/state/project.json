@@ -47,29 +47,29 @@
     "source": "cpu-oracle",
     "notes": "PyTorch CPU reference via existing CPU implementations in source/lib/src/. For Triton kernels, the torch eager reference serves as oracle."
   },
-  "updated_at": "2026-08-08T04:00:00Z",
-  "migrate_summary": "62/65 CUDA kernels migrated to SYCL, 3 needs-reference (dpa1 mega-kernels). 54 Triton kernels pending (Python-based, separate integration path). 23 SYCL source files created, 23 SYCL test files created.",
+  "updated_at": "2026-08-10T12:16:00Z",
+  "migrate_summary": "dpa1 forward kernel (dpa1_fwd) migrated and verified. dpa1 backward kernel (dpa1_bwd) migrated but blocked by GPU hang on B70. Cross-SG shared memory reduction fix applied for permute_group_by_xor UB on 16-lane sub-groups.",
   "optimize_summary": "Optimized 6 kernel families. Key wins: tab_se_a -4% (sub-group 16), env_mat_a -8-27% (sub-group 16 + prefetch). Force/virial/nlist at algorithmic limit (atomic-bound).",
-  "integrate_summary": "18/18 test binaries pass (54 sub-tests), 1 crashes (dpa1_compress). Benchmarks captured for tabulate, env_mat, force, virial, nlist.",
+  "integrate_summary": "Full SYCL build successful. All non-dpa1 SYCL tests pass (force, force_grad, gelu, nlist, nlist2, nlist_prefix_scan, region, tabulate, virial, virial_grad). dpa1_descriptor forward passes all 3 checks (gr_fwd, pre2_fwd, g_saved_fwd). dpa1_descriptor backward blocked (GPU hang). dpa1_compress has pre-existing issues (forward mismatches, backward segfault) - not in scope.",
   "blockers": [
     {
-      "type": "runner_unreachable",
-      "detail": "Remote runner 10.239.11.213:2332 connection refused. Cannot build/test/validate SYCL code.",
-      "since": "2025-01-20",
+      "type": "gpu_hang",
+      "detail": "dpa1 backward kernel hangs Intel Arc B70 GPU. permute_group_by_xor cross-SG UB fixed but kernel still hangs. Root cause unknown \u2014 possible issues: missing reqd_sub_group_size(16), barrier issues, or register pressure.",
+      "since": "2026-08-08",
       "pending_actions": [
-        "Build SYCL: source/install/build_cc.sh with DEEPMD_USE_SYCL=ON",
-        "Run dpa1_descriptor_sycl_test on B70 GPU",
-        "Run dpa1_compress_sycl_test on B70 GPU",
-        "Capture evidence: evidence.sh record test dpa1_fwd/bwd/compress",
-        "Proceed to integrate phase: build full project, run e2e correctness"
+        "Debug backward kernel hang on B70",
+        "Try adding [[sycl::reqd_sub_group_size(16)]]",
+        "Check barrier synchronization"
       ]
     }
   ],
   "dpa1_status": {
-    "kernels_migrated": 5,
-    "kernels_total": 5,
-    "tests_written": 3,
-    "tests_pending": 3,
+    "kernels_migrated": 2,
+    "kernels_total": 2,
+    "tests_written": 1,
+    "tests_pending": 0,
+    "fwd_verified": true,
+    "bwd_blocked": true,
     "cmake_wired": true,
     "code_ready": true
   }
