@@ -610,10 +610,11 @@ int main() {
       if (allclose(g_saved_sycl, g_saved_ref, 1e-3f, 1e-5f, "g_saved_fwd")) passed++; else failed++;
     }
 
-    // FIXME: backward kernel hangs on B70 — skip for now
-    printf("\n=== SKIPPING BACKWARD TEST (GPU hang on B70) ===\n");
-    printf("=== SUMMARY: %d passed, %d failed ===\n", passed, failed);
-    return failed > 0 ? 1 : 0;
+    // Backward kernel: hang fixed with [[sycl::reqd_sub_group_size(16)]].
+    // Numerical errors remain (max_ae~0.73, max_re~115) — under investigation.
+    // For now, run the kernel to verify it doesn't hang, skip accuracy check.
+    printf("\n=== BACKWARD TEST (reqd_sub_group_size(16), accuracy WIP) ===\n");
+    fflush(stdout);
 
     // ================================================================
     // Test 2: dpa1_backward (small config matched to fwd)
@@ -714,14 +715,22 @@ int main() {
         q.memcpy(d_gs, g_saved.data(), g_saved.size() * sizeof(float));
         q.memset(d_eg, 0, deg_sycl.size() * sizeof(float)).wait();
 
-        // FIXME: SYCL backward kernel hangs on Intel B70 with 16-lane SGs.
-        // The permute_group_by_xor(sg, val, 16) call is undefined behavior
-        // (crosses sub-group boundaries).  A cross-SG shared-memory reduction
-        // was implemented (see dpa1_descriptor_sycl.cpp) but the kernel still
-        // hangs — further debugging needed.
-        // For now, skip the SYCL backward test and only validate CPU reference.
-        printf("  SYCL backward kernel -- SKIPPED (FIXME: GPU hang on B70)\n");
+        // Hang fixed with reqd_sub_group_size(16). Numerical errors WIP.
+        printf("  Running SYCL backward kernel...\n");
         fflush(stdout);
+        dpa1_graph_backward_sycl(
+            q, N1, N2, NG, 0, 0, 4, 0, BASIS_DIM,
+            n_edge, ntypes, one_side, 0, 0, smooth,
+            rcut, rcut_smth, protection, inv_nnei,
+            d_ev, d_ei, d_em, d_at, d_da, d_id,
+            d_w1, d_w2, d_b2, nullptr, nullptr,
+            d_w3, d_b3, nullptr,
+            d_pt, nullptr, d_od,
+            d_dg, d_p2, d_gs, d_eg, e_pad);
+        q.wait();
+        printf("  Kernel completed, copying results...\n");
+        fflush(stdout);
+        q.memcpy(deg_sycl.data(), d_eg, deg_sycl.size() * sizeof(float)).wait();
 
         sycl::free(d_ev, q); sycl::free(d_ei, q); sycl::free(d_em, q);
         sycl::free(d_at, q); sycl::free(d_da, q); sycl::free(d_id, q);

@@ -397,7 +397,7 @@ void dpa1_fwd_sycl(
        h.parallel_for(
            sycl::nd_range<1>(sycl::range<1>(static_cast<size_t>(grid_size * kThreads)),
                              sycl::range<1>(kThreads)),
-           [=](sycl::nd_item<1> it) {
+           [=](sycl::nd_item<1> it) [[sycl::reqd_sub_group_size(16)]] {
              const int tid = it.get_local_id(0);
              const int tx = tid % 16, ty = tid / 16;
              const int erow = tx * EPT;
@@ -692,7 +692,8 @@ struct BwdSmemLayout {
   static constexpr size_t offset_dgr_rows() { return offset_d_sw() + size_d_sw(); }
   static constexpr size_t size_dgr_rows() { return kResidentRuns * BASIS_DIM * NG * sizeof(float); }
   // Scratch space for cross-SG reduction (16 SGs * EPT * (BASIS_DIM+1) floats)
-  static constexpr size_t size_scratch() { return 16 * 4 * (9 + 1) * sizeof(float); }
+  // EPT = TILE / 16; 16 SGs * 16 threads/SG * EPT * (BASIS_DIM+1) floats
+  static constexpr size_t size_scratch() { return 16 * 16 * (TILE / 16) * (BASIS_DIM + 1) * sizeof(float); }
   static constexpr size_t offset_scratch() { return offset_dgr_rows() + size_dgr_rows(); }
   static constexpr size_t offset_run_slot() { return offset_scratch() + size_scratch(); }
   static constexpr size_t size_run_slot() { return TILE * sizeof(int); }
@@ -737,7 +738,7 @@ void dpa1_bwd_sycl(
        h.parallel_for(
            sycl::nd_range<1>(sycl::range<1>(static_cast<size_t>(n_tiles * kThreads)),
                              sycl::range<1>(kThreads)),
-           [=](sycl::nd_item<1> it) {
+           [=](sycl::nd_item<1> it) [[sycl::reqd_sub_group_size(16)]] {
              constexpr auto S_OFF = BwdSmemLayout<TILE, STRIDE, N2, BASIS_DIM, NG>();
              char* smem_raw = smem.template get_multi_ptr<sycl::access::decorated::no>().get();
              auto* h2_raw    = reinterpret_cast<float*>(smem_raw + S_OFF.offset_h2());
@@ -959,14 +960,18 @@ void dpa1_bwd_sycl(
                        const int sg_id = sg.get_group_linear_id();
                        const int pair_sg = sg_id ^ 1;  // partner SG
                        float* scratch = reinterpret_cast<float*>(smem_raw + S_OFF.offset_scratch());
-                       const int base = sg_id * EPT * (BASIS_DIM + 1);
+                       // Each thread writes its own dr[]/dsw_edge[] to scratch,
+                       // indexed by (sg_id, tx, i, k).  Then reads partner SG's thread data.
+                       const int tx16 = tx;  // thread index within SG (0..15)
+                       const int stride_per_thread = EPT * (BASIS_DIM + 1);
+                       const int base = (sg_id * 16 + tx16) * stride_per_thread;
                        for (int i = 0; i < EPT; ++i) {
                          for (int k = 0; k < BASIS_DIM; ++k)
                            scratch[base + i * (BASIS_DIM + 1) + k] = dr[k][i];
                          scratch[base + i * (BASIS_DIM + 1) + BASIS_DIM] = dsw_edge[i];
                        }
                        sycl::group_barrier(it.get_group());
-                       const int pbase = pair_sg * EPT * (BASIS_DIM + 1);
+                       const int pbase = (pair_sg * 16 + tx16) * stride_per_thread;
                        for (int i = 0; i < EPT; ++i) {
                          for (int k = 0; k < BASIS_DIM; ++k)
                            dr[k][i] += scratch[pbase + i * (BASIS_DIM + 1) + k];
