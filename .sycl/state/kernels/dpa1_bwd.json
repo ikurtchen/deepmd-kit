@@ -64,9 +64,14 @@
     "notes": "Companion to dpa1_fwd. Same architectural complexity. Per-warp shuffle fold for env gradient accumulation is a key optimization."
   },
   "unit_test": {
-    "result": "blocked",
+    "result": "hang_fixed",
     "tolerance": "N/A",
     "reference": "cpu-oracle",
-    "note": "GPU hangs on B70. permute_group_by_xor UB fixed with cross-SG shared memory reduction, but kernel still hangs. Further debugging needed."
-  }
+    "note": "GPU hang fixed with [[sycl::reqd_sub_group_size(16)]] and per-thread cross-SG indexing. Kernel runs and produces non-zero output. Numerical accuracy WIP (max_ae~0.73, max_re~115 vs CPU ref)."
+  },
+  "fixes": [
+    "Added [[sycl::reqd_sub_group_size(16)]] attribute to kernel lambda",
+    "Fixed cross-SG shared memory reduction: per-thread indexing (sg_id*16+tx) instead of per-SG",
+    "Fixed size_scratch() to use template params (TILE/16 = EPT)"
+  ]
 }

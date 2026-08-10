@@ -1,7 +1,7 @@
 {
   "schema": "sycl-agent/project",
   "name": "deepmd-kit",
-  "phase": "integrate",
+  "phase": "optimize",
   "runner_mode": "remote",
   "runner_host": "cripoc02 (10.239.98.41:2332)",
   "build_system": "cmake",
@@ -47,19 +47,19 @@
     "source": "cpu-oracle",
     "notes": "PyTorch CPU reference via existing CPU implementations in source/lib/src/. For Triton kernels, the torch eager reference serves as oracle."
   },
-  "updated_at": "2026-08-10T12:16:00Z",
+  "updated_at": "2026-08-10T12:45:00Z",
   "migrate_summary": "dpa1 forward kernel (dpa1_fwd) migrated and verified. dpa1 backward kernel (dpa1_bwd) migrated but blocked by GPU hang on B70. Cross-SG shared memory reduction fix applied for permute_group_by_xor UB on 16-lane sub-groups.",
   "optimize_summary": "Optimized 6 kernel families. Key wins: tab_se_a -4% (sub-group 16), env_mat_a -8-27% (sub-group 16 + prefetch). Force/virial/nlist at algorithmic limit (atomic-bound).",
   "integrate_summary": "Full SYCL build successful. All non-dpa1 SYCL tests pass (force, force_grad, gelu, nlist, nlist2, nlist_prefix_scan, region, tabulate, virial, virial_grad). dpa1_descriptor forward passes all 3 checks (gr_fwd, pre2_fwd, g_saved_fwd). dpa1_descriptor backward blocked (GPU hang). dpa1_compress has pre-existing issues (forward mismatches, backward segfault) - not in scope.",
   "blockers": [
     {
-      "type": "gpu_hang",
-      "detail": "dpa1 backward kernel hangs Intel Arc B70 GPU. permute_group_by_xor cross-SG UB fixed but kernel still hangs. Root cause unknown \u2014 possible issues: missing reqd_sub_group_size(16), barrier issues, or register pressure.",
-      "since": "2026-08-08",
+      "type": "numerical_accuracy",
+      "detail": "dpa1 backward kernel produces non-zero output but has numerical errors (max_ae~0.73, max_re~115). Hang fixed. Cross-SG reduction logic correct but other parts of the kernel may have issues.",
+      "since": "2026-08-10",
       "pending_actions": [
-        "Debug backward kernel hang on B70",
-        "Try adding [[sycl::reqd_sub_group_size(16)]]",
-        "Check barrier synchronization"
+        "Debug backward kernel numerical accuracy",
+        "Compare against PyTorch autograd reference",
+        "Check stage_tile and dgrad computation steps"
       ]
     }
   ],
@@ -69,8 +69,9 @@
     "tests_written": 1,
     "tests_pending": 0,
     "fwd_verified": true,
-    "bwd_blocked": true,
+    "bwd_blocked": false,
     "cmake_wired": true,
-    "code_ready": true
+    "code_ready": true,
+    "bwd_accuracy_wip": true
   }
 }

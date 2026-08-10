@@ -5,8 +5,8 @@
 - **Toolchain**: Intel(R) oneAPI DPC++/C++ Compiler 2025.3.2 (2025.3.2.20260112)  ·  **GPU**: Intel Arc Pro B70 (BMG-G31, 0xe223) (xe2)  ·  **oneAPI**: 2025.3
 - **Benchmark GPU freq pinned**: ?
 - **Build system**: cmake → SYCL build: complete
-- **Phase**: integrate
-- **Updated**: 2026-08-10T12:21:24Z
+- **Phase**: optimize
+- **Updated**: 2026-08-10T12:43:03Z
 
 **Summary**: 119 kernels — 65 migrated, 0 optimized, 0 skipped, 0 needs-reference, 54 pending.
 
@@ -64,7 +64,7 @@
 | tab_se_r_grad | cuda | migrated | - | - | - | - | - |
 | tab_se_r_ggrad | cuda | migrated | - | - | - | - | - |
 | dpa1_fwd | cuda | migrated | pass (rtol=1e-3,atol=1e-5) | - | - | - | - |
-| dpa1_bwd | cuda | migrated | blocked (N/A) | - | - | - | - |
+| dpa1_bwd | cuda | migrated | hang_fixed (N/A) | - | - | - | - |
 | dpa1_compress_fwd | cuda | migrated | - | - | - | - | - |
 | dpa1_compress_bwd | cuda | migrated | - | - | - | - | - |
 | dpa1_compress_zero | cuda | migrated | - | - | - | - | - |
@@ -137,7 +137,7 @@
 ## Agent efficiency & cost
 
 - **Elapsed**: 71h40m48s (whole run)  ·  **Active**: 71h36m48s (bracketed)  ·  **Cost**: $0.0  ·  **Tokens**: 107875193 (in 14583900 / out 727581 / cache r 92563712 / cache w 0)  ·  **Premium requests**: 0  ·  **AI credits**: 0.0
-- **Observed (gen-progress heartbeat)**: span 94h03m10s  ·  working ≈ 4h26m40s (idle-capped 30m00s)  ·  18 snapshots — independent of metrics.sh
+- **Observed (gen-progress heartbeat)**: span 94h24m49s  ·  working ≈ 4h48m19s (idle-capped 30m00s)  ·  19 snapshots — independent of metrics.sh
 
 | phase | elapsed | active | tokens | requests | credits | USD |
 |-------|--------:|-------:|-------:|---------:|--------:|----:|
@@ -155,7 +155,6 @@
 <!-- append-only from logs/progress.jsonl — one row per gen-progress run -->
 | time (UTC) | phase | migrated | optimized | skipped | pending |
 |------------|-------|---------:|----------:|--------:|--------:|
-| 2026-08-06T16:02:23Z | migrate | 45/119 | 0 | 0 | 74 |
 | 2026-08-08T03:26:39Z | integrate | 62/119 | 0 | 0 | 54 |
 | 2026-08-08T04:46:54Z | done | 62/119 | 0 | 0 | 54 |
 | 2026-08-09T13:57:01Z | report | 62/119 | 0 | 0 | 54 |
@@ -167,4 +166,5 @@
 | 2026-08-10T12:07:55Z | migrate | 65/119 | 0 | 0 | 54 |
 | 2026-08-10T12:08:14Z | integrate | 65/119 | 0 | 0 | 54 |
 | 2026-08-10T12:21:24Z | integrate | 65/119 | 0 | 0 | 54 |
+| 2026-08-10T12:43:03Z | optimize | 65/119 | 0 | 0 | 54 |
 
