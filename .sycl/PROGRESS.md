@@ -6,7 +6,7 @@
 - **Benchmark GPU freq pinned**: ?
 - **Build system**: cmake → SYCL build: complete
 - **Phase**: report
-- **Updated**: 2026-08-10T15:52:22Z
+- **Updated**: 2026-08-10T15:59:24Z
 
 **Summary**: 119 kernels — 65 migrated, 0 optimized, 0 skipped, 0 needs-reference, 54 pending.
 
@@ -63,7 +63,7 @@
 | tab_se_r | cuda | migrated | - | - | - | - | - |
 | tab_se_r_grad | cuda | migrated | - | - | - | - | - |
 | tab_se_r_ggrad | cuda | migrated | - | - | - | - | - |
-| dpa1_fwd | cuda | migrated | pass | - | {'median_ms': 0.048, 'p90_ms': 0.049, 'stddev_ms': 0.003, 'bound': 'unknown', 'note': 'unitrace segfault on --metric-query; timing-only estimate'} | - | - |
+| dpa1_fwd | cuda | migrated | partial | - | {'median_ms': 0.048, 'p90_ms': 0.049, 'stddev_ms': 0.003, 'bound': 'unknown', 'note': 'unitrace segfault on --metric-query; timing-only estimate'} | - | - |
 | dpa1_bwd | cuda | migrated | known-issues | - | - | - | - |
 | dpa1_compress_fwd | cuda | migrated | - | - | - | - | - |
 | dpa1_compress_bwd | cuda | migrated | - | - | - | - | - |
@@ -137,7 +137,7 @@
 ## Agent efficiency & cost
 
 - **Elapsed**: 94h29m55s (whole run)  ·  **Active**: 92h38m36s (bracketed)  ·  **Cost**: $0.0  ·  **Tokens**: 211472867 (in 30398752 / out 1316035 / cache r 179758080 / cache w 0)  ·  **Premium requests**: 1001  ·  **AI credits**: 0.0
-- **Observed (gen-progress heartbeat)**: span 97h34m08s  ·  working ≈ 5h24m35s (idle-capped 30m00s)  ·  24 snapshots — independent of metrics.sh
+- **Observed (gen-progress heartbeat)**: span 97h41m10s  ·  working ≈ 5h31m37s (idle-capped 30m00s)  ·  25 snapshots — independent of metrics.sh
 
 | phase | elapsed | active | tokens | requests | credits | USD |
 |-------|--------:|-------:|-------:|---------:|--------:|----:|
@@ -155,7 +155,6 @@
 <!-- append-only from logs/progress.jsonl — one row per gen-progress run -->
 | time (UTC) | phase | migrated | optimized | skipped | pending |
 |------------|-------|---------:|----------:|--------:|--------:|
-| 2026-08-10T08:18:27Z | report | 62/119 | 0 | 0 | 54 |
 | 2026-08-10T08:37:05Z | report | 65/119 | 0 | 0 | 54 |
 | 2026-08-10T08:40:46Z | migrate | 65/119 | 0 | 0 | 54 |
 | 2026-08-10T12:07:55Z | migrate | 65/119 | 0 | 0 | 54 |
@@ -167,4 +166,5 @@
 | 2026-08-10T12:48:17Z | report | 65/119 | 0 | 0 | 54 |
 | 2026-08-10T15:51:20Z | report | 65/119 | 0 | 0 | 54 |
 | 2026-08-10T15:52:22Z | report | 65/119 | 0 | 0 | 54 |
+| 2026-08-10T15:59:24Z | report | 65/119 | 0 | 0 | 54 |
 
