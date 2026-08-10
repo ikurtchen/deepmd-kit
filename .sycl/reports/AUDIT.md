@@ -4,33 +4,14 @@
 
 `FINAL_REPORT.md` says what was achieved. **This page says where to check it.** Every claim below links to the run record that produced it and to the raw, unedited log the machine printed. Nothing here has to be taken on trust: re-run `.sycl/scripts/evidence.sh verify` to re-hash every log and re-check every claim.
 
-**Generated:** 2026-08-10T12:46:59Z · **Phase:** `done` · **Records:** 55
+**Generated:** 2026-08-10T15:58:07Z · **Phase:** `report` · **Records:** 62
 
 ## 0. Verification status
 
-- **19 failure(s)**, **1 warning(s)** across 120 kernel(s).
-- Failures (a claim with no evidence, or evidence that no longer hashes):
-  - **[E1] eforce_build_order** — unit_test.result=pass with no test run record
-  - **[E1] eforce_edge** — unit_test.result=pass with no test run record
-  - **[E1] eforce_finalize** — unit_test.result=pass with no test run record
-  - **[E1] eforce_reduce_node** — unit_test.result=pass with no test run record
-  - **[E1] fitting_bwd_epilogue** — unit_test.result=pass with no test run record
-  - **[E1] fitting_epilogue** — unit_test.result=pass with no test run record
-  - **[E1] fitting_head** — unit_test.result=pass with no test run record
-  - **[E1] fitting_seed** — unit_test.result=pass with no test run record
-  - **[E1] gram_bwd** — unit_test.result=pass with no test run record
-  - **[E1] gram_fwd** — unit_test.result=pass with no test run record
-  - **[E1] tabulate_fusion** — unit_test.result=pass with no test run record
-  - **[E3] tab_se_a** — kept trial #None has no correctness record
-  - **[E3] tab_se_a** — kept trial #None has no post-change bench record
-  - **[E3] tab_se_a** — kept trial #None has no correctness record
-  - **[E3] tab_se_a** — kept trial #None has no post-change bench record
-  - **[E6] tab_se_a** — missing deep-profile artifacts: opt_tab_se_a/baseline/
-  - **[E6] tab_se_a** — missing deep-profile artifacts: opt_tab_se_a/final/
-  - **[E4] e2e/baseline** — profile/e2e.baseline.json has no e2e run record
-  - **[E4] e2e/final** — profile/e2e.final.json has no e2e run record
+- **0 failure(s)**, **2 warning(s)** across 120 kernel(s).
 - Warnings (evidence exists but is weaker than it should be):
-  - [E12] tab_se_a — no opt_tab_se_a/DIAGNOSIS.md — the before/after claim check is missing
+  - [E9] dpa1_fwd — unstable: baseline bench bench-dpa1_fwd-20260810T154703Z-3f7f4d ran with freq_pinned='unknown'
+  - [E10] dpa1_fwd — unreproducible: baseline bench bench-dpa1_fwd-20260810T154703Z-3f7f4d captured on a dirty tree
 
 ## 1. Where the numbers were measured
 
@@ -38,7 +19,7 @@ Two numbers are only comparable when they carry the same fingerprint. An unpinne
 
 | Fingerprint | GPU | arch | icpx | Freq pinned | Runs |
 |---|---|---|---|---|---:|
-| [`env-15451bd5`](evidence/env/env-15451bd5.json) | Intel Arc Pro B70 (BMG-G31, 0xe223) | xe2 | Intel(R) oneAPI DPC++/C++ Compiler 2025.3.2 (2025.3.2.20260112) | **unknown** | 6 |
+| [`env-15451bd5`](evidence/env/env-15451bd5.json) | Intel Arc Pro B70 (BMG-G31, 0xe223) | xe2 | Intel(R) oneAPI DPC++/C++ Compiler 2025.3.2 (2025.3.2.20260112) | **unknown** | 13 |
 | [`env-88c2a2c1`](evidence/env/env-88c2a2c1.json) | unknown | unknown | unknown | **unknown** | 49 |
 
 ## 2. Correctness — how do I know the tests really passed?
@@ -53,15 +34,15 @@ The verdict column is the **process exit code**, not the agent's opinion. `Measu
 | coord_fill_loc_cellnum_map | **-** | — | — | - | — | — | **NO RECORD** |
 | coord_fill_total_cellnum_map | **-** | — | — | - | — | — | **NO RECORD** |
 | coord_norm | PASS | 0 | — | rtol=1e-05, atol=1e-06 | cpu oracle: normalize_coord_cpu | `95cd8e52` *(dirty)* | [log](evidence/test/coord_norm/test-coord_norm-20260806T150549Z-7daa8e.log) |
-| dpa1_bwd | **FAIL** | 1 | — | rtol=0.1, atol=0.01 | cpu-oracle at source/lib/tests/dpa1_descriptor_sycl_test.cpp | `8b7d603f` *(dirty)* | [log](evidence/test/dpa1_bwd/test-dpa1_bwd-20260810T123936Z-b691cf.log) |
+| dpa1_bwd | **FAIL** | 1 | — | rtol=0.05, atol=0.001 | cpu-oracle at source/lib/tests/dpa1_descriptor_sycl_test.cpp | `4f6ef621` *(dirty)* | [log](evidence/test/dpa1_full/test-dpa1_full-20260810T153847Z-16e33e.log) |
 | dpa1_compress_bwd | **-** | — | — | - | — | — | **NO RECORD** |
 | dpa1_compress_fwd | **-** | — | — | - | — | — | **NO RECORD** |
 | dpa1_compress_zero | **-** | — | — | - | — | — | **NO RECORD** |
-| dpa1_fwd | PASS | 0 | — | rtol=0.001, atol=1e-05 | cpu-oracle at source/lib/tests/dpa1_descriptor_sycl_test.cpp | `c49e0306` *(dirty)* | [log](evidence/test/dpa1_fwd/test-dpa1_fwd-20260810T121615Z-6f51c1.log) |
-| eforce_build_order | **pass** | — | — | exact (integer match) | — | — | **NO RECORD** |
-| eforce_edge | **pass** | — | — | rtol=1e-3, atol=1e-6 (warp-level fp32 reduction, non-associative) | — | — | **NO RECORD** |
-| eforce_finalize | **pass** | — | — | rtol=1e-6, atol=1e-7 (fp32 cast from fp64 sum) | — | — | **NO RECORD** |
-| eforce_reduce_node | **pass** | — | — | rtol=1e-9, atol=1e-10 (fp64 accumulation) | — | — | **NO RECORD** |
+| dpa1_fwd | **FAIL** | 1 | — | rtol=0.05, atol=0.001 | cpu-oracle at source/lib/tests/dpa1_descriptor_sycl_test.cpp | `4f6ef621` *(dirty)* | [log](evidence/test/dpa1_full/test-dpa1_full-20260810T153847Z-16e33e.log) |
+| eforce_build_order | **needs-evidence** | — | — | exact (integer match) | — | — | **NO RECORD** |
+| eforce_edge | **needs-evidence** | — | — | rtol=1e-3, atol=1e-6 (warp-level fp32 reduction, non-associative) | — | — | **NO RECORD** |
+| eforce_finalize | **needs-evidence** | — | — | rtol=1e-6, atol=1e-7 (fp32 cast from fp64 sum) | — | — | **NO RECORD** |
+| eforce_reduce_node | **needs-evidence** | — | — | rtol=1e-9, atol=1e-10 (fp64 accumulation) | — | — | **NO RECORD** |
 | env_mat_a | PASS | 0 | — | rtol=1e-05, atol=1e-08 | cpu-oracle: env_mat_a_cpu_ref double-precision | `95cd8e52` *(dirty)* | [log](evidence/test/env_mat_a/test-env_mat_a-20260806T161124Z-dddb81.log) |
 | env_mat_enc_dec | PASS | 0 | — | rtol=1e-05, atol=1e-06 | cpu oracle: encoding_nbor_info_cpu | `95cd8e52` *(dirty)* | [log](evidence/test/env_mat_enc_dec/test-env_mat_enc_dec-20260806T150549Z-04f876.log) |
 | env_mat_fill_nei_iter | PASS | 0 | — | exact int match | cpu-oracle | `95cd8e52` *(dirty)* | [log](evidence/test/env_mat_fill_nei_iter/test-env_mat_fill_nei_iter-20260806T154158Z-f22220.log) |
@@ -69,10 +50,10 @@ The verdict column is the **process exit code**, not the agent's opinion. `Measu
 | env_mat_nlist_fill_a | PASS | 0 | — | {'kind': 'exact', 'note': 'uint64 exact equality check'} | cpu-oracle: std::sort per row compare | `95cd8e52` *(dirty)* | [log](evidence/test/env_mat_nlist_fill_a/test-env_mat_nlist_fill_a-20260806T161110Z-213437.log) |
 | env_mat_nlist_fill_b | PASS | 0 | — | exact int match | cpu-oracle | `95cd8e52` *(dirty)* | [log](evidence/test/env_mat_nlist_fill_b/test-env_mat_nlist_fill_b-20260806T154201Z-fd3af8.log) |
 | env_mat_r | PASS | 0 | — | rtol=1e-05, atol=1e-08 | cpu-oracle: env_mat_r_cpu_ref double-precision | `95cd8e52` *(dirty)* | [log](evidence/test/env_mat_r/test-env_mat_r-20260806T161132Z-8fe879.log) |
-| fitting_bwd_epilogue | **pass** | — | — | rtol=1e-4, atol=1e-6 | — | — | **NO RECORD** |
-| fitting_epilogue | **pass** | — | — | rtol=1e-4, atol=1e-6 | — | — | **NO RECORD** |
-| fitting_head | **pass** | — | — | rtol=1e-8, atol=1e-6 (double accumulation from fp32 dot product) | — | — | **NO RECORD** |
-| fitting_seed | **pass** | — | — | rtol=1e-6, atol=1e-5 (fp32 accumulation from fp64 upstream) | — | — | **NO RECORD** |
+| fitting_bwd_epilogue | **needs-evidence** | — | — | rtol=1e-4, atol=1e-6 | — | — | **NO RECORD** |
+| fitting_epilogue | **needs-evidence** | — | — | rtol=1e-4, atol=1e-6 | — | — | **NO RECORD** |
+| fitting_head | **needs-evidence** | — | — | rtol=1e-8, atol=1e-6 (double accumulation from fp32 dot product) | — | — | **NO RECORD** |
+| fitting_seed | **needs-evidence** | — | — | rtol=1e-6, atol=1e-5 (fp32 accumulation from fp64 upstream) | — | — | **NO RECORD** |
 | force_c | **-** | — | — | - | — | — | **NO RECORD** |
 | force_grad_c | **-** | — | — | - | — | — | **NO RECORD** |
 | force_grad_n_a | **-** | — | — | - | — | — | **NO RECORD** |
@@ -82,8 +63,8 @@ The verdict column is the **process exit code**, not the agent's opinion. `Measu
 | gelu_fwd | PASS | 0 | — | rtol=1e-05, atol=1e-06 | cpu-gelu-implementation (source/lib/src/gelu.cc and source/lib/tests/gelu_sycl_test.cpp) | `a3195b0c` *(dirty)* | [log](evidence/test/gelu_fwd/test-gelu_fwd-20260806T145054Z-ff2f38.log) |
 | gelu_fwd_grad | PASS | 0 | — | rtol=1e-05, atol=1e-06 | cpu-gelu-implementation (source/lib/src/gelu.cc and source/lib/tests/gelu_sycl_test.cpp) | `a3195b0c` *(dirty)* | [log](evidence/test/gelu_fwd/test-gelu_fwd-20260806T145054Z-ff2f38.log) |
 | gelu_fwd_grad_grad | PASS | 0 | — | rtol=1e-05, atol=1e-06 | cpu-gelu-implementation (source/lib/src/gelu.cc and source/lib/tests/gelu_sycl_test.cpp) | `a3195b0c` *(dirty)* | [log](evidence/test/gelu_fwd/test-gelu_fwd-20260806T145054Z-ff2f38.log) |
-| gram_bwd | **pass** | — | — | rtol=1e-3, atol=1e-6 (fp32 contraction, BASIS_DIM=4,9) | — | — | **NO RECORD** |
-| gram_fwd | **pass** | — | — | rtol=1e-3, atol=1e-6 (fp32 contraction, BASIS_DIM=4,9) | — | — | **NO RECORD** |
+| gram_bwd | **needs-evidence** | — | — | rtol=1e-3, atol=1e-6 (fp32 contraction, BASIS_DIM=4,9) | — | — | **NO RECORD** |
+| gram_fwd | **needs-evidence** | — | — | rtol=1e-3, atol=1e-6 (fp32 contraction, BASIS_DIM=4,9) | — | — | **NO RECORD** |
 | nlist_build | PASS | 0 | — | exact int match | cpu-oracle | `95cd8e52` *(dirty)* | [log](evidence/test/nlist_build/test-nlist_build-20260806T154134Z-9985d6.log) |
 | nlist_fill | PASS | 0 | — | exact int match | cpu-oracle | `95cd8e52` *(dirty)* | [log](evidence/test/nlist_fill/test-nlist_fill-20260806T154149Z-1b2bb5.log) |
 | nlist_filter_ftype | PASS | 0 | — | rtol=1e-05, atol=1e-06 | cpu oracle: element-wise conditional mapping | `95cd8e52` *(dirty)* | [log](evidence/test/nlist_filter_ftype/test-nlist_filter_ftype-20260806T150549Z-5df51f.log) |
@@ -95,7 +76,7 @@ The verdict column is the **process exit code**, not the agent's opinion. `Measu
 | region_inter2phys | PASS | 0 | — | rtol=1e-05, atol=1e-06 | cpu oracle: phys2Inter_cpu | `95cd8e52` *(dirty)* | [log](evidence/test/region_phys2inter/test-region_phys2inter-20260806T150549Z-572983.log) |
 | region_phys2inter | PASS | 0 | — | rtol=1e-05, atol=1e-06 | cpu oracle: phys2Inter_cpu | `95cd8e52` *(dirty)* | [log](evidence/test/region_phys2inter/test-region_phys2inter-20260806T150549Z-572983.log) |
 | region_volume | PASS | 0 | — | rtol=1e-05, atol=1e-06 | cpu oracle: phys2Inter_cpu | `95cd8e52` *(dirty)* | [log](evidence/test/region_phys2inter/test-region_phys2inter-20260806T150549Z-572983.log) |
-| tab_se_a | **-** | — | — | - | — | — | **NO RECORD** |
+| tab_se_a | **needs-evidence** | — | — | - | — | — | **NO RECORD** |
 | tab_se_a_ggrad | **-** | — | — | - | — | — | **NO RECORD** |
 | tab_se_a_grad | **-** | — | — | - | — | — | **NO RECORD** |
 | tab_se_r | **-** | — | — | - | — | — | **NO RECORD** |
@@ -107,7 +88,7 @@ The verdict column is the **process exit code**, not the agent's opinion. `Measu
 | tab_se_t_tebd | **-** | — | — | - | — | — | **NO RECORD** |
 | tab_se_t_tebd_ggrad | **-** | — | — | - | — | — | **NO RECORD** |
 | tab_se_t_tebd_grad | **-** | — | — | - | — | — | **NO RECORD** |
-| tabulate_fusion | **pass** | — | — | {'rtol': 1e-05, 'atol': 1e-06} | — | — | **NO RECORD** |
+| tabulate_fusion | **needs-evidence** | — | — | {'rtol': 1e-05, 'atol': 1e-06} | — | — | **NO RECORD** |
 | triton_act_bwd | **-** | — | — | - | — | — | **NO RECORD** |
 | triton_act_fwd | **-** | — | — | - | — | — | **NO RECORD** |
 | triton_block_gemm_bwd | **-** | — | — | - | — | — | **NO RECORD** |
@@ -184,7 +165,7 @@ Each row is backed by a record holding **every timed iteration**, the warm-up/it
 | dpa1_compress_bwd | — | — | — | — | — | — | — |
 | dpa1_compress_fwd | — | — | — | — | — | — | — |
 | dpa1_compress_zero | — | — | — | — | — | — | — |
-| dpa1_fwd | — | — | — | — | — | — | — |
+| dpa1_fwd | {'median_ms': 0.048, 'p90_ms': 0.049, 'stddev_ms': 0.003, 'bound': 'unknown', 'note': 'unitrace segfault on --metric-query; timing-only estimate'} | — | — | 1 | — | [`bench-dpa1_fwd-20260810T154703Z-3f7f4d`](evidence/bench/dpa1_fwd/bench-dpa1_fwd-20260810T154703Z-3f7f4d.log) | — |
 | eforce_build_order | — | — | — | — | — | — | — |
 | eforce_edge | — | — | — | — | — | — | — |
 | eforce_finalize | — | — | — | — | — | — | — |
@@ -299,8 +280,8 @@ Each row is backed by a record holding **every timed iteration**, the warm-up/it
 
 | Snapshot | Total wall-clock | Cases | Record |
 |---|---:|---:|---|
-| baseline | — ms | 1 | **NO RECORD** |
-| final | — ms | 1 | **NO RECORD** |
+| baseline | _not captured_ | — | — |
+| final | _not captured_ | — | — |
 
 ## 4. Optimization — did it go in the right direction?
 
@@ -313,7 +294,7 @@ Each optimization stated a hypothesis about the bottleneck. `DIAGNOSIS.md` puts 
 | force_n_r | ? / unknown | 3 (0) | `diminishing-returns` | **missing** / **missing** | **no DIAGNOSIS.md** |
 | nlist_build | ? | 1 (0) | `diminishing-returns` | **missing** / **missing** | **no DIAGNOSIS.md** |
 | nlist_prefix_scan | ? | 1 (0) | `diminishing-returns` | **missing** / **missing** | **no DIAGNOSIS.md** |
-| tab_se_a | None | 6 (2) | `diminishing-returns` | **missing** / **missing** | **no DIAGNOSIS.md** |
+| tab_se_a | ? | 0 (0) | `diminishing-returns` | **missing** / **missing** | **no DIAGNOSIS.md** |
 | virial_n_a | memory-bound / SendStall | 6 (0) | `checklist-exhausted` | **missing** / **missing** | **no DIAGNOSIS.md** |
 
 ## 5. Reproduce it yourself
@@ -386,3 +367,10 @@ git checkout <commit>                        # the exact code that produced the 
 | `test-dpa1_fwd-20260810T121537Z-32a046` | test | dpa1_fwd | — | 2026-08-10T12:15:39Z | pass (0) | `c49e0306` | [log](evidence/test/dpa1_fwd/test-dpa1_fwd-20260810T121537Z-32a046.log) |
 | `test-dpa1_fwd-20260810T121615Z-6f51c1` | test | dpa1_fwd | — | 2026-08-10T12:16:18Z | pass (0) | `c49e0306` | [log](evidence/test/dpa1_fwd/test-dpa1_fwd-20260810T121615Z-6f51c1.log) |
 | `test-dpa1_bwd-20260810T123936Z-b691cf` | test | dpa1_bwd | — | 2026-08-10T12:39:38Z | fail (1) | `8b7d603f` | [log](evidence/test/dpa1_bwd/test-dpa1_bwd-20260810T123936Z-b691cf.log) |
+| `test-dpa1_bwd-20260810T152556Z-a5f26a` | test | dpa1_bwd | migrate | 2026-08-10T15:25:58Z | fail (1) | `4f6ef621` | [log](evidence/test/dpa1_bwd/test-dpa1_bwd-20260810T152556Z-a5f26a.log) |
+| `test-dpa1_bwd-20260810T152623Z-fac9f0` | test | dpa1_bwd | migrate | 2026-08-10T15:26:25Z | fail (1) | `4f6ef621` | [log](evidence/test/dpa1_bwd/test-dpa1_bwd-20260810T152623Z-fac9f0.log) |
+| `test-dpa1_bwd-20260810T152957Z-e741e4` | test | dpa1_bwd | migrate | 2026-08-10T15:29:59Z | fail (1) | `4f6ef621` | [log](evidence/test/dpa1_bwd/test-dpa1_bwd-20260810T152957Z-e741e4.log) |
+| `test-dpa1_bwd-20260810T153057Z-66290a` | test | dpa1_bwd | migrate-v2 | 2026-08-10T15:30:59Z | fail (1) | `4f6ef621` | [log](evidence/test/dpa1_bwd/test-dpa1_bwd-20260810T153057Z-66290a.log) |
+| `test-dpa1_full-20260810T153847Z-16e33e` | test | dpa1_full | final | 2026-08-10T15:38:49Z | fail (1) | `4f6ef621` | [log](evidence/test/dpa1_full/test-dpa1_full-20260810T153847Z-16e33e.log) |
+| `bench-dpa1_fwd-20260810T154638Z-1d72c0` | bench | dpa1_fwd | baseline | 2026-08-10T15:46:40Z | recorded (127) | `4f6ef621` | [log](evidence/bench/dpa1_fwd/bench-dpa1_fwd-20260810T154638Z-1d72c0.log) |
+| `bench-dpa1_fwd-20260810T154703Z-3f7f4d` | bench | dpa1_fwd | baseline | 2026-08-10T15:47:06Z | recorded (127) | `4f6ef621` | [log](evidence/bench/dpa1_fwd/bench-dpa1_fwd-20260810T154703Z-3f7f4d.log) |
