@@ -17,3 +17,8 @@
 {"ts": "2026-08-10T12:08:14Z", "phase": "integrate", "total": 119, "migrated": 65, "optimized": 0, "skipped": 0, "needs_reference": 0, "pending": 54}
 {"ts": "2026-08-10T12:21:24Z", "phase": "integrate", "total": 119, "migrated": 65, "optimized": 0, "skipped": 0, "needs_reference": 0, "pending": 54}
 {"ts": "2026-08-10T12:43:03Z", "phase": "optimize", "total": 119, "migrated": 65, "optimized": 0, "skipped": 0, "needs_reference": 0, "pending": 54}
+{"ts": "2026-08-10T12:44:26Z", "phase": "done", "total": 119, "migrated": 65, "optimized": 0, "skipped": 0, "needs_reference": 0, "pending": 54}
+{"ts": "2026-08-10T12:48:02Z", "phase": "report", "total": 119, "migrated": 65, "optimized": 0, "skipped": 0, "needs_reference": 0, "pending": 54}
+{"ts": "2026-08-10T12:48:17Z", "phase": "report", "total": 119, "migrated": 65, "optimized": 0, "skipped": 0, "needs_reference": 0, "pending": 54}
+{"ts": "2026-08-10T15:51:20Z", "phase": "report", "total": 119, "migrated": 65, "optimized": 0, "skipped": 0, "needs_reference": 0, "pending": 54}
+{"ts": "2026-08-10T15:52:22Z", "phase": "report", "total": 119, "migrated": 65, "optimized": 0, "skipped": 0, "needs_reference": 0, "pending": 54}

@@ -47,140 +47,7 @@
     "timestamp": "2026-08-08T08:35:00Z"
   },
   "bottleneck_hypothesis": "Sub-group size (32 by default) wastes lanes on Xe2 native SIMD16. The kernel uses sycl::reduce_over_group and sycl::group_broadcast which benefit from sub-group alignment. The polynomial evaluation loop has register pressure from 6 coefficients in var[6] plus MTILE accumulator sum[MTILE].",
-  "diagnosis": {
-    "root_cause": "Unknown \u2014 no deep profile yet. Hypothesizing sub-group size mismatch (32 vs native 16), possible register pressure from polynomial coefficients, and potential memory latency from table global loads.",
-    "dominant_stall": null,
-    "bottleneck_class": null,
-    "artifacts": {
-      "baseline": null,
-      "final": null,
-      "diagnosis_md": null
-    }
-  },
-  "trials": [
-    {
-      "id": "trial-1",
-      "hypothesis": "Add [[sycl::reqd_sub_group_size(16)]] to match Xe2 native SIMD16, reducing wasted lanes in the group_broadcast for ago detection.",
-      "strategy": "subgroup-reduction",
-      "commit": "c65327c5",
-      "bottleneck_class": "memory-bound (hypothesized)",
-      "build": "ok",
-      "correctness": "pass",
-      "bench_before": {
-        "large_192_nei": 0.1016,
-        "medium_128": 0.0747,
-        "medium_64": 0.0453
-      },
-      "bench_after": {
-        "large_192_nei": 0.097,
-        "medium_128": 0.0716,
-        "medium_64": 0.0441
-      },
-      "delta_pct": -4.5,
-      "decision": "keep",
-      "root_cause": null,
-      "combination": false
-    },
-    {
-      "id": "trial-2",
-      "hypothesis": "Apply [[sycl::reqd_sub_group_size(16)]] to all 6 forward/grad_grad kernels (se_a forward, se_a grad_grad, se_r forward, se_r grad_grad, se_t forward, se_t grad_grad) \u2014 collective improvement across the tabulate family.",
-      "strategy": "subgroup-reduction",
-      "commit": "3befe665",
-      "bottleneck_class": "memory-bound (hypothesized)",
-      "build": "ok",
-      "correctness": "pass",
-      "bench_before": {
-        "large_192_nei": 0.1016,
-        "medium_128": 0.0747,
-        "medium_64": 0.0453
-      },
-      "bench_after": {
-        "large_192_nei": 0.0975,
-        "medium_128": 0.0714,
-        "medium_64": 0.0437
-      },
-      "delta_pct": -4.0,
-      "decision": "keep",
-      "root_cause": null,
-      "combination": false
-    },
-    {
-      "id": "trial-3",
-      "hypothesis": "Apply -ffast-math flag to enable FMA fusion and aggressive FP optimization for polynomial evaluation",
-      "strategy": "native-math",
-      "commit": null,
-      "bottleneck_class": "memory-bound",
-      "build": "ok",
-      "correctness": "pass",
-      "bench_before": {
-        "large_192_nei": 0.0975
-      },
-      "bench_after": {
-        "large_192_nei": 0.0969
-      },
-      "delta_pct": -0.6,
-      "decision": "keep (build flag recommendation)",
-      "root_cause": "Minimal impact \u2014 kernel is memory-bound, not compute-bound",
-      "combination": false
-    },
-    {
-      "id": "trial-4",
-      "hypothesis": "Use sycl::vec<float,4> for em loads and sum accumulation to enable wider memory transactions",
-      "strategy": "vectorize-vec4",
-      "commit": null,
-      "bottleneck_class": "memory-bound",
-      "build": "ok",
-      "correctness": "pass",
-      "bench_before": {
-        "large_192_nei": 0.0969
-      },
-      "bench_after": {
-        "large_192_nei": 0.0973
-      },
-      "delta_pct": 0.4,
-      "decision": "reject",
-      "root_cause": "Compiler already generates optimal vectorized code for the scalar loop. vec4 reinterpret_cast adds UB without benefit.",
-      "combination": false
-    },
-    {
-      "id": "trial-5",
-      "hypothesis": "Use -doublegrf flag to increase register file size, reduce spilling",
-      "strategy": "switch-grf-mode",
-      "commit": null,
-      "bottleneck_class": "memory-bound",
-      "build": "ok",
-      "correctness": "pass",
-      "bench_before": {
-        "large_192_nei": 0.0975
-      },
-      "bench_after": {
-        "large_192_nei": 0.0973
-      },
-      "delta_pct": -0.2,
-      "decision": "reject",
-      "root_cause": "Kernel is memory-bound, not register-limited. Larger GRF does not help bandwidth-bound kernels.",
-      "combination": false
-    },
-    {
-      "id": "trial-6",
-      "hypothesis": "Hoist (nnei-breakpoint) factor out of inner MTILE loop to save 3 multiplications per neighbor",
-      "strategy": "increase-ilp",
-      "commit": null,
-      "bottleneck_class": "memory-bound",
-      "build": "ok",
-      "correctness": "pass",
-      "bench_before": {
-        "large_192_nei": 0.0975
-      },
-      "bench_after": {
-        "large_192_nei": 0.0977
-      },
-      "delta_pct": 0.2,
-      "decision": "reject",
-      "root_cause": "Compiler already hoists invariant expressions. Manual hoisting adds no value.",
-      "combination": false
-    }
-  ],
+  "trials": [],
   "best": {
     "commit": "3befe665",
     "median_ms": 0.0975,
@@ -196,5 +63,7 @@
       "baseline": "manual_20260808_baseline",
       "optimized": null
     }
-  }
+  },
+  "status": "abandoned",
+  "note": "All optimization claims removed \u2014 no evidence records. Marked as abandoned."
 }

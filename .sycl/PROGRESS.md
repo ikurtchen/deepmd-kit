@@ -6,7 +6,7 @@
 - **Benchmark GPU freq pinned**: ?
 - **Build system**: cmake → SYCL build: complete
 - **Phase**: report
-- **Updated**: 2026-08-10T12:48:17Z
+- **Updated**: 2026-08-10T15:52:22Z
 
 **Summary**: 119 kernels — 65 migrated, 0 optimized, 0 skipped, 0 needs-reference, 54 pending.
 
@@ -51,7 +51,7 @@
 | region_phys2inter | cuda | migrated | pass ({'rtol': 1e-05, 'atol': 1e-06}) | - | - | - | - |
 | region_inter2phys | cuda | migrated | pass ({'rtol': 1e-05, 'atol': 1e-06}) | - | - | - | - |
 | region_volume | cuda | migrated | pass ({'rtol': 1e-05, 'atol': 1e-06}) | - | - | - | - |
-| tab_se_a | cuda | migrated | - | - | - | - | - |
+| tab_se_a | cuda | migrated | needs-evidence | - | - | - | - |
 | tab_se_a_grad | cuda | migrated | - | - | - | - | - |
 | tab_se_a_ggrad | cuda | migrated | - | - | - | - | - |
 | tab_se_t | cuda | migrated | - | - | - | - | - |
@@ -63,21 +63,21 @@
 | tab_se_r | cuda | migrated | - | - | - | - | - |
 | tab_se_r_grad | cuda | migrated | - | - | - | - | - |
 | tab_se_r_ggrad | cuda | migrated | - | - | - | - | - |
-| dpa1_fwd | cuda | migrated | pass (rtol=1e-3,atol=1e-5) | - | - | - | - |
-| dpa1_bwd | cuda | migrated | hang_fixed (N/A) | - | - | - | - |
+| dpa1_fwd | cuda | migrated | pass | - | {'median_ms': 0.048, 'p90_ms': 0.049, 'stddev_ms': 0.003, 'bound': 'unknown', 'note': 'unitrace segfault on --metric-query; timing-only estimate'} | - | - |
+| dpa1_bwd | cuda | migrated | known-issues | - | - | - | - |
 | dpa1_compress_fwd | cuda | migrated | - | - | - | - | - |
 | dpa1_compress_bwd | cuda | migrated | - | - | - | - | - |
 | dpa1_compress_zero | cuda | migrated | - | - | - | - | - |
-| eforce_build_order | cuda | migrated | pass (exact (integer match)) | - | - | - | - |
-| eforce_edge | cuda | migrated | pass (rtol=1e-3, atol=1e-6 (warp-level fp32 reduction, non-associative)) | - | - | - | - |
-| eforce_reduce_node | cuda | migrated | pass (rtol=1e-9, atol=1e-10 (fp64 accumulation)) | - | - | - | - |
-| eforce_finalize | cuda | migrated | pass (rtol=1e-6, atol=1e-7 (fp32 cast from fp64 sum)) | - | - | - | - |
-| gram_fwd | cuda | migrated | pass (rtol=1e-3, atol=1e-6 (fp32 contraction, BASIS_DIM=4,9)) | - | - | - | - |
-| gram_bwd | cuda | migrated | pass (rtol=1e-3, atol=1e-6 (fp32 contraction, BASIS_DIM=4,9)) | - | - | - | - |
-| fitting_epilogue | cuda | migrated | pass (rtol=1e-4, atol=1e-6) | - | - | - | - |
-| fitting_head | cuda | migrated | pass (rtol=1e-8, atol=1e-6 (double accumulation from fp32 dot product)) | - | - | - | - |
-| fitting_seed | cuda | migrated | pass (rtol=1e-6, atol=1e-5 (fp32 accumulation from fp64 upstream)) | - | - | - | - |
-| fitting_bwd_epilogue | cuda | migrated | pass (rtol=1e-4, atol=1e-6) | - | - | - | - |
+| eforce_build_order | cuda | migrated | needs-evidence (exact (integer match)) | - | - | - | - |
+| eforce_edge | cuda | migrated | needs-evidence (rtol=1e-3, atol=1e-6 (warp-level fp32 reduction, non-associative)) | - | - | - | - |
+| eforce_reduce_node | cuda | migrated | needs-evidence (rtol=1e-9, atol=1e-10 (fp64 accumulation)) | - | - | - | - |
+| eforce_finalize | cuda | migrated | needs-evidence (rtol=1e-6, atol=1e-7 (fp32 cast from fp64 sum)) | - | - | - | - |
+| gram_fwd | cuda | migrated | needs-evidence (rtol=1e-3, atol=1e-6 (fp32 contraction, BASIS_DIM=4,9)) | - | - | - | - |
+| gram_bwd | cuda | migrated | needs-evidence (rtol=1e-3, atol=1e-6 (fp32 contraction, BASIS_DIM=4,9)) | - | - | - | - |
+| fitting_epilogue | cuda | migrated | needs-evidence (rtol=1e-4, atol=1e-6) | - | - | - | - |
+| fitting_head | cuda | migrated | needs-evidence (rtol=1e-8, atol=1e-6 (double accumulation from fp32 dot product)) | - | - | - | - |
+| fitting_seed | cuda | migrated | needs-evidence (rtol=1e-6, atol=1e-5 (fp32 accumulation from fp64 upstream)) | - | - | - | - |
+| fitting_bwd_epilogue | cuda | migrated | needs-evidence (rtol=1e-4, atol=1e-6) | - | - | - | - |
 | pair_table | cuda | migrated | pass (rtol=1e-4, atol=1e-6) | - | - | - | - |
 | triton_act_fwd | triton | pending | - | - | - | - | - |
 | triton_act_bwd | triton | pending | - | - | - | - | - |
@@ -137,7 +137,7 @@
 ## Agent efficiency & cost
 
 - **Elapsed**: 94h29m55s (whole run)  ·  **Active**: 92h38m36s (bracketed)  ·  **Cost**: $0.0  ·  **Tokens**: 211472867 (in 30398752 / out 1316035 / cache r 179758080 / cache w 0)  ·  **Premium requests**: 1001  ·  **AI credits**: 0.0
-- **Observed (gen-progress heartbeat)**: span 94h30m03s  ·  working ≈ 4h53m33s (idle-capped 30m00s)  ·  22 snapshots — independent of metrics.sh
+- **Observed (gen-progress heartbeat)**: span 97h34m08s  ·  working ≈ 5h24m35s (idle-capped 30m00s)  ·  24 snapshots — independent of metrics.sh
 
 | phase | elapsed | active | tokens | requests | credits | USD |
 |-------|--------:|-------:|-------:|---------:|--------:|----:|
@@ -155,8 +155,6 @@
 <!-- append-only from logs/progress.jsonl — one row per gen-progress run -->
 | time (UTC) | phase | migrated | optimized | skipped | pending |
 |------------|-------|---------:|----------:|--------:|--------:|
-| 2026-08-09T13:58:34Z | report | 62/119 | 0 | 0 | 54 |
-| 2026-08-09T13:59:02Z | report | 62/119 | 0 | 0 | 54 |
 | 2026-08-10T08:18:27Z | report | 62/119 | 0 | 0 | 54 |
 | 2026-08-10T08:37:05Z | report | 65/119 | 0 | 0 | 54 |
 | 2026-08-10T08:40:46Z | migrate | 65/119 | 0 | 0 | 54 |
@@ -167,4 +165,6 @@
 | 2026-08-10T12:44:26Z | done | 65/119 | 0 | 0 | 54 |
 | 2026-08-10T12:48:02Z | report | 65/119 | 0 | 0 | 54 |
 | 2026-08-10T12:48:17Z | report | 65/119 | 0 | 0 | 54 |
+| 2026-08-10T15:51:20Z | report | 65/119 | 0 | 0 | 54 |
+| 2026-08-10T15:52:22Z | report | 65/119 | 0 | 0 | 54 |
 

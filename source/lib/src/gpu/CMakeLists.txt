@@ -224,4 +224,22 @@ if(DEEPMD_USE_SYCL AND BUILD_CPP_IF)
     add_test(NAME ${TEST_NAME} COMMAND ${TEST_NAME})
     install(TARGETS ${TEST_NAME} DESTINATION bin/)
   endforeach()
+
+  # ---- SYCL kernel benchmarks (JIT build, for profiling/optimization) ----
+  file(GLOB SYCL_BENCH_FILES "${SYCL_TEST_DIR}/bench_*.cpp")
+  foreach(BENCH_FILE ${SYCL_BENCH_FILES})
+    get_filename_component(BENCH_NAME ${BENCH_FILE} NAME_WE)
+    get_filename_component(BENCH_DIR ${BENCH_FILE} DIRECTORY)
+    add_executable(${BENCH_NAME} ${BENCH_FILE})
+    set_target_properties(${BENCH_NAME} PROPERTIES LINKER_LANGUAGE CXX DISABLE_PRECOMPILE_HEADERS ON)
+    target_compile_options(${BENCH_NAME} PRIVATE -fsycl -O3)
+    target_link_options(${BENCH_NAME} PRIVATE -fsycl)
+    target_compile_definitions(${BENCH_NAME} PRIVATE DEEPMD_USE_SYCL _GLIBCXX_USE_CXX11_ABI=0)
+    target_link_libraries(${BENCH_NAME} PRIVATE ${GPU_LIB_NAME})
+    target_include_directories(
+      ${BENCH_NAME}
+      PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/../../include/
+      PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/../../../op/pt/)
+    install(TARGETS ${BENCH_NAME} DESTINATION bin/)
+  endforeach()
 endif()

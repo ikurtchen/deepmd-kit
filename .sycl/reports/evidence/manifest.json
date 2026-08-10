@@ -2,12 +2,13 @@
   "schema": "sycl-agent/evidence-manifest",
   "project": "deepmd-kit",
   "totals": {
-    "records": 54,
-    "artifacts": 139,
-    "bytes": 135267,
+    "records": 62,
+    "artifacts": 159,
+    "bytes": 189664,
     "by_class": {
-      "test": 53,
-      "build": 1
+      "test": 59,
+      "build": 1,
+      "bench": 2
     }
   },
   "env_fingerprints": [
@@ -16,7 +17,7 @@
       "path": "evidence/env/env-15451bd5.json",
       "gpu": "Intel Arc Pro B70 (BMG-G31, 0xe223)",
       "freq_pinned": "unknown",
-      "used_by": 5
+      "used_by": 13
     },
     {
       "id": "env-88c2a2c1",
@@ -29,17 +30,17 @@
   "artifacts": [
     {
       "path": "AUDIT.md",
-      "sha256": "346c7c45ec96a7811490313f36f06f25b8dc2a7e43b763ca7227cc5e4e4472be",
-      "bytes": 2489,
+      "sha256": "f98db25d600b7f5fcf190081b85dc30a35b14a73166bf2ed2d234963c5be763d",
+      "bytes": 37236,
       "kind": "md",
-      "mtime": "2026-08-09T13:58:26Z"
+      "mtime": "2026-08-10T12:46:59Z"
     },
     {
       "path": "FINAL_REPORT.md",
-      "sha256": "af10c1f486a13dc59a43466c901553b2b2322e22e2faa4c77e5407ed425e3993",
-      "bytes": 13919,
+      "sha256": "1ad75486dd8f43dcf7cdad6a8abe8c305490a09b20ea4f3f805cb512544e057b",
+      "bytes": 10958,
       "kind": "md",
-      "mtime": "2026-08-09T13:58:04Z"
+      "mtime": "2026-08-10T12:46:50Z"
     },
     {
       "path": "PROGRESS.md",
@@ -243,6 +244,46 @@
       "bytes": 2345,
       "kind": "json",
       "mtime": "2026-08-06T14:24:24Z"
+    },
+    {
+      "path": "evidence/bench/dpa1_fwd/bench-dpa1_fwd-20260810T154638Z-1d72c0.json",
+      "sha256": "d75056a54c9239aee4434e6ee82117848b11d7e590408b5ae937a36c163666db",
+      "bytes": 1009,
+      "kind": "record",
+      "mtime": "2026-08-10T15:46:40Z",
+      "run_id": "bench-dpa1_fwd-20260810T154638Z-1d72c0",
+      "class": "bench",
+      "subject": "dpa1_fwd"
+    },
+    {
+      "path": "evidence/bench/dpa1_fwd/bench-dpa1_fwd-20260810T154638Z-1d72c0.log",
+      "sha256": "ebf10554a3ba7a0f79cc1179f2462990e77b018b2ecb09f7f0692093bd0067cc",
+      "bytes": 882,
+      "kind": "log",
+      "mtime": "2026-08-10T15:46:39Z",
+      "run_id": "bench-dpa1_fwd-20260810T154638Z-1d72c0",
+      "class": "bench",
+      "subject": "dpa1_fwd"
+    },
+    {
+      "path": "evidence/bench/dpa1_fwd/bench-dpa1_fwd-20260810T154703Z-3f7f4d.json",
+      "sha256": "65e3a24c27366593275c720bd9e866c530c80d99f7506228087ccfecb39e5194",
+      "bytes": 971,
+      "kind": "record",
+      "mtime": "2026-08-10T15:47:06Z",
+      "run_id": "bench-dpa1_fwd-20260810T154703Z-3f7f4d",
+      "class": "bench",
+      "subject": "dpa1_fwd"
+    },
+    {
+      "path": "evidence/bench/dpa1_fwd/bench-dpa1_fwd-20260810T154703Z-3f7f4d.log",
+      "sha256": "48342a411bf34ed2f5bf5ce43e891ba29626065ba6ce6d480fcd5507900b8e7b",
+      "bytes": 822,
+      "kind": "log",
+      "mtime": "2026-08-10T15:47:05Z",
+      "run_id": "bench-dpa1_fwd-20260810T154703Z-3f7f4d",
+      "class": "bench",
+      "subject": "dpa1_fwd"
     },
     {
       "path": "evidence/test/gelu_fwd/test-gelu_fwd-20260806T145054Z-ff2f38.json",
@@ -1205,6 +1246,26 @@
       "subject": "coord_norm"
     },
     {
+      "path": "evidence/test/dpa1_full/test-dpa1_full-20260810T153847Z-16e33e.json",
+      "sha256": "f8aa805d0cdba4ab7e1f76b027935f895444336fa8caaff4e22bef7fef33c677",
+      "bytes": 1127,
+      "kind": "record",
+      "mtime": "2026-08-10T15:38:49Z",
+      "run_id": "test-dpa1_full-20260810T153847Z-16e33e",
+      "class": "test",
+      "subject": "dpa1_full"
+    },
+    {
+      "path": "evidence/test/dpa1_full/test-dpa1_full-20260810T153847Z-16e33e.log",
+      "sha256": "c00d9504a9b604b8a7d36bc918b5c405d386626018fd71f493dd3a69ca40884b",
+      "bytes": 3529,
+      "kind": "log",
+      "mtime": "2026-08-10T15:38:48Z",
+      "run_id": "test-dpa1_full-20260810T153847Z-16e33e",
+      "class": "test",
+      "subject": "dpa1_full"
+    },
+    {
       "path": "evidence/test/eforce/test-eforce-20260806T160013Z-5ecb8a.json",
       "sha256": "057c233e65d22c89efdd655488691191567bc7a7f12d17d222894ea8c0ae0d1d",
       "bytes": 1113,
@@ -1305,6 +1366,106 @@
       "subject": "dpa1_fwd"
     },
     {
+      "path": "evidence/test/dpa1_bwd/test-dpa1_bwd-20260810T123936Z-b691cf.json",
+      "sha256": "06443d0b9402366af0976ae7ecc044dbc5bd90f131084fd92b6d51ae2bbd2a94",
+      "bytes": 1021,
+      "kind": "record",
+      "mtime": "2026-08-10T12:39:38Z",
+      "run_id": "test-dpa1_bwd-20260810T123936Z-b691cf",
+      "class": "test",
+      "subject": "dpa1_bwd"
+    },
+    {
+      "path": "evidence/test/dpa1_bwd/test-dpa1_bwd-20260810T123936Z-b691cf.log",
+      "sha256": "9231d8f060b2592795af5405c5a3d8eb2eabc26ac6743f0cc1b13f1404ff4193",
+      "bytes": 1696,
+      "kind": "log",
+      "mtime": "2026-08-10T12:39:38Z",
+      "run_id": "test-dpa1_bwd-20260810T123936Z-b691cf",
+      "class": "test",
+      "subject": "dpa1_bwd"
+    },
+    {
+      "path": "evidence/test/dpa1_bwd/test-dpa1_bwd-20260810T152556Z-a5f26a.json",
+      "sha256": "8633fd59c1c43ae8590ef975227cb047e005315d78d96a6008be46a2f51ab731",
+      "bytes": 1134,
+      "kind": "record",
+      "mtime": "2026-08-10T15:25:58Z",
+      "run_id": "test-dpa1_bwd-20260810T152556Z-a5f26a",
+      "class": "test",
+      "subject": "dpa1_bwd"
+    },
+    {
+      "path": "evidence/test/dpa1_bwd/test-dpa1_bwd-20260810T152556Z-a5f26a.log",
+      "sha256": "9231d8f060b2592795af5405c5a3d8eb2eabc26ac6743f0cc1b13f1404ff4193",
+      "bytes": 1696,
+      "kind": "log",
+      "mtime": "2026-08-10T15:25:57Z",
+      "run_id": "test-dpa1_bwd-20260810T152556Z-a5f26a",
+      "class": "test",
+      "subject": "dpa1_bwd"
+    },
+    {
+      "path": "evidence/test/dpa1_bwd/test-dpa1_bwd-20260810T152623Z-fac9f0.json",
+      "sha256": "42689ad410db32db9078c2278bda07a56371ed8971f014465539275bed09a5ea",
+      "bytes": 1136,
+      "kind": "record",
+      "mtime": "2026-08-10T15:26:25Z",
+      "run_id": "test-dpa1_bwd-20260810T152623Z-fac9f0",
+      "class": "test",
+      "subject": "dpa1_bwd"
+    },
+    {
+      "path": "evidence/test/dpa1_bwd/test-dpa1_bwd-20260810T152623Z-fac9f0.log",
+      "sha256": "938978df98ccf2aa097fe6967eb74ac4c1f2a46f5e5a4af6b8e1678c973d48ed",
+      "bytes": 1692,
+      "kind": "log",
+      "mtime": "2026-08-10T15:26:24Z",
+      "run_id": "test-dpa1_bwd-20260810T152623Z-fac9f0",
+      "class": "test",
+      "subject": "dpa1_bwd"
+    },
+    {
+      "path": "evidence/test/dpa1_bwd/test-dpa1_bwd-20260810T152957Z-e741e4.json",
+      "sha256": "9f2454eb75d334d788aa6f14cb1a385d8fcf99b561eb595a263e90b356726a38",
+      "bytes": 1136,
+      "kind": "record",
+      "mtime": "2026-08-10T15:29:59Z",
+      "run_id": "test-dpa1_bwd-20260810T152957Z-e741e4",
+      "class": "test",
+      "subject": "dpa1_bwd"
+    },
+    {
+      "path": "evidence/test/dpa1_bwd/test-dpa1_bwd-20260810T152957Z-e741e4.log",
+      "sha256": "938978df98ccf2aa097fe6967eb74ac4c1f2a46f5e5a4af6b8e1678c973d48ed",
+      "bytes": 1692,
+      "kind": "log",
+      "mtime": "2026-08-10T15:29:59Z",
+      "run_id": "test-dpa1_bwd-20260810T152957Z-e741e4",
+      "class": "test",
+      "subject": "dpa1_bwd"
+    },
+    {
+      "path": "evidence/test/dpa1_bwd/test-dpa1_bwd-20260810T153057Z-66290a.json",
+      "sha256": "26226028cf02bc7989bc47c3374cf3cde8a458fc7e3a9bcb3ca18257c6468688",
+      "bytes": 1104,
+      "kind": "record",
+      "mtime": "2026-08-10T15:30:59Z",
+      "run_id": "test-dpa1_bwd-20260810T153057Z-66290a",
+      "class": "test",
+      "subject": "dpa1_bwd"
+    },
+    {
+      "path": "evidence/test/dpa1_bwd/test-dpa1_bwd-20260810T153057Z-66290a.log",
+      "sha256": "938978df98ccf2aa097fe6967eb74ac4c1f2a46f5e5a4af6b8e1678c973d48ed",
+      "bytes": 1692,
+      "kind": "log",
+      "mtime": "2026-08-10T15:30:59Z",
+      "run_id": "test-dpa1_bwd-20260810T153057Z-66290a",
+      "class": "test",
+      "subject": "dpa1_bwd"
+    },
+    {
       "path": "evidence/build/dpa1_sycl_lib/build-dpa1_sycl_lib-20260810T091051Z-98653a.json",
       "sha256": "df53f4c84f380e587e5b377d6ab6499421aa77c79ec6a23d166115d49a9e9a59",
       "bytes": 901,
@@ -1323,7 +1484,35 @@
       "run_id": "build-dpa1_sycl_lib-20260810T091051Z-98653a",
       "class": "build",
       "subject": "dpa1_sycl_lib"
+    },
+    {
+      "path": "deep_20260810_200257/bench_dpa1_fwd.2066889.json",
+      "sha256": "642c3ad40d9c759d9fca5133b4ad3cf5f458a2355051ed1b099b67b3a69e5ebb",
+      "bytes": 136,
+      "kind": "json",
+      "mtime": "2026-08-11T00:02:57Z"
+    },
+    {
+      "path": "deep_20260810_200257/metrics_0.2066889.csv",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "kind": "csv",
+      "mtime": "2026-08-11T00:02:57Z"
+    },
+    {
+      "path": "deep_20260810_200311/bench_dpa1_fwd.2067449.json",
+      "sha256": "bd796bb00cf80e02c4b57e58ba1c50957107f8d73b1ae6cc41e2ae0db9e08079",
+      "bytes": 136,
+      "kind": "json",
+      "mtime": "2026-08-11T00:03:12Z"
+    },
+    {
+      "path": "deep_20260810_200311/metrics_0.2067449.csv",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "kind": "csv",
+      "mtime": "2026-08-11T00:03:12Z"
     }
   ],
-  "updated_at": "2026-08-10T12:21:37Z"
+  "updated_at": "2026-08-10T15:52:22Z"
 }

@@ -3,7 +3,7 @@
   "source": "cuda",
   "source_path": "source/lib/src/gpu/tabulate.cu",
   "source_lang": "cuda",
-  "status": "pending",
+  "status": "migrated",
   "risk": "high",
   "cuda_libs": [],
   "algorithm": {
@@ -15,25 +15,63 @@
     "shared_memory": false,
     "warp_shuffles": false,
     "atomics": false,
-    "intrinsics": ["__shfl_sync (only for ago broadcast; GpuShuffleSync with mask 0xffffffff, src_lane=0)"],
+    "intrinsics": [
+      "__shfl_sync (only for ago broadcast; GpuShuffleSync with mask 0xffffffff, src_lane=0)"
+    ],
     "dynamic_shared_memory": false
   },
   "io_spec": {
     "inputs": [
-      {"name": "table", "dtype": "FPTYPE", "shape": "(ntable, last_layer_size, 6)"},
-      {"name": "em_x", "dtype": "FPTYPE", "shape": "(nloc, nnei)"},
-      {"name": "em", "dtype": "FPTYPE", "shape": "(nloc, nnei, MTILE)"},
-      {"name": "two_embed", "dtype": "FPTYPE", "shape": "(nloc, nnei, last_layer_size)", "nullable": true},
-      {"name": "table_info", "dtype": "FPTYPE", "shape": "5 (lower, upper, max, stride0, stride1)"},
-      {"name": "is_sorted", "dtype": "bool"}
+      {
+        "name": "table",
+        "dtype": "FPTYPE",
+        "shape": "(ntable, last_layer_size, 6)"
+      },
+      {
+        "name": "em_x",
+        "dtype": "FPTYPE",
+        "shape": "(nloc, nnei)"
+      },
+      {
+        "name": "em",
+        "dtype": "FPTYPE",
+        "shape": "(nloc, nnei, MTILE)"
+      },
+      {
+        "name": "two_embed",
+        "dtype": "FPTYPE",
+        "shape": "(nloc, nnei, last_layer_size)",
+        "nullable": true
+      },
+      {
+        "name": "table_info",
+        "dtype": "FPTYPE",
+        "shape": "5 (lower, upper, max, stride0, stride1)"
+      },
+      {
+        "name": "is_sorted",
+        "dtype": "bool"
+      }
     ],
     "outputs": [
-      {"name": "out", "dtype": "FPTYPE", "shape": "(nloc, MTILE, last_layer_size)"}
+      {
+        "name": "out",
+        "dtype": "FPTYPE",
+        "shape": "(nloc, MTILE, last_layer_size)"
+      }
     ],
-    "template_params": ["FPTYPE", "MTILE", "KTILE"]
+    "template_params": [
+      "FPTYPE",
+      "MTILE",
+      "KTILE"
+    ]
   },
   "reference": {
     "cpu_counterpart": "source/lib/src/tabulate.cc (tabulate_fusion_se_a_cpu)",
     "notes": "Complex nested loop with table index caching. The shuffle just reads one scalar value (ago) for sentinel detection. ROCM variant uses dynamic shared memory (iteratorC MTILE*last_layer_size). Sorted padding logic is critical for correctness."
+  },
+  "unit_test": {
+    "result": "needs-evidence",
+    "note": "Optimization claims removed (no evidence). Unit test needs evidence capture."
   }
 }

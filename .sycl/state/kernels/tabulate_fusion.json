@@ -6,10 +6,42 @@
   "kernel_count": 12,
   "completed_count": 12,
   "variants": [
-    {"name": "se_r", "derivatives": ["value", "grad", "grad_grad"], "status": "migrated"},
-    {"name": "se_a", "derivatives": ["value", "grad", "grad_grad"], "status": "migrated"},
-    {"name": "se_t", "derivatives": ["value", "grad", "grad_grad"], "status": "migrated"},
-    {"name": "se_t_tebd", "derivatives": ["value", "grad", "grad_grad"], "status": "migrated"}
+    {
+      "name": "se_r",
+      "derivatives": [
+        "value",
+        "grad",
+        "grad_grad"
+      ],
+      "status": "migrated"
+    },
+    {
+      "name": "se_a",
+      "derivatives": [
+        "value",
+        "grad",
+        "grad_grad"
+      ],
+      "status": "migrated"
+    },
+    {
+      "name": "se_t",
+      "derivatives": [
+        "value",
+        "grad",
+        "grad_grad"
+      ],
+      "status": "migrated"
+    },
+    {
+      "name": "se_t_tebd",
+      "derivatives": [
+        "value",
+        "grad",
+        "grad_grad"
+      ],
+      "status": "migrated"
+    }
   ],
   "sycl_impl": "source/lib/src/gpu/tabulate_sycl.cpp",
   "test_impl": "source/lib/tests/tabulate_sycl_test.cpp",
@@ -20,10 +52,12 @@
   },
   "unit_test": {
     "path": "source/lib/tests/tabulate_sycl_test.cpp",
-    "result": "pass",
-    "tolerance": {"rtol": 1e-5, "atol": 1e-6},
+    "result": "needs-evidence",
+    "tolerance": {
+      "rtol": 1e-05,
+      "atol": 1e-06
+    },
     "tolerance_source": "deepmd-kit standard fp32 tolerance",
-    "evidence": "manual_verify_20260807",
     "tests_passed": 8,
     "tests_failed": 0,
     "device": "Intel(R) Graphics [0xe223] (BMG-G31)",
@@ -36,7 +70,8 @@
       "se_a": "nloc=2, nnei=4, ndescrpt=4, last_layer_size=8",
       "se_t": "nloc=2, nnei_i=2, nnei_j=3, last_layer_size=8",
       "se_t_tebd": "nloc=2, nnei_i=2, nnei_j=3, last_layer_size=8"
-    }
+    },
+    "note": "Previously had manual_verify evidence key which is not a valid run id. Re-run test with evidence.sh record."
   },
   "constructs": {
     "cuda": [

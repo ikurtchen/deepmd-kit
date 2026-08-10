@@ -378,6 +378,8 @@ static void cpu_dpa1_backward(
     }
 
     // === Moment backward: dgr -> d(g[c]) and d(basis[k]) ===
+    // dL/dg[c] = sum_k basis[k] * dgr[k,c] * mm
+    // dL/dbasis[k] = sum_c g[c] * dgr[k,c] * mm
     float d_basis[BASIS_DIM] = {};
     float dg[NG] = {};
     for (int c = 0; c < NG; ++c) {
@@ -388,6 +390,10 @@ static void cpu_dpa1_backward(
       }
     }
 
+    // NOTE: d_basis[0] is dL/d(radial) from the moment layer.
+    // dL/d(radial) also receives contributions from the MLP backprop (dradial below).
+    // Both are dL/d(radial), so they must be ADDED.
+
     // dg -> dpre3 -> dgrad3 -> dh2
     float dpre3[NG] = {};
     for (int c = 0; c < NG; ++c) {
@@ -397,14 +403,7 @@ static void cpu_dpa1_backward(
         dg[c] *= 1.f + geff;
       }
       float it3 = idt3 ? idt3[c] : 1.f;
-      if constexpr (ACT == 0) {
-        dpre3[c] = dg[c] * (1.f - act_val<ACT>(pre3[c]) * act_val<ACT>(pre3[c])) * it3;
-      } else {
-        float z = pre3[c];
-        float s = 0.5f * (1.f + std::tanh(0.5f * z));
-        float aprime = s * (1.f + z * (1.f - s));
-        dpre3[c] = dg[c] * aprime * it3;  // d(silu(z)*is)/dz
-      }
+      dpre3[c] = dg[c] * act_grad<ACT>(pre3[c]) * it3;
       if (resnet3) {
         // residual adds dh2 term
       }
@@ -415,9 +414,8 @@ static void cpu_dpa1_backward(
       float acc = 0.f;
       for (int k = 0; k < NG; ++k) acc += dpre3[k] * w3[c * NG + k];
       if (resnet3) {
-        // accumulate residual contribution from the matching dg channel
         int cg = c % N2;
-        if (cg < NG) dh2[c] += dg[cg];  // simplified; full handles doubling
+        if (cg < NG) dh2[c] += dg[cg];
       }
       dh2[c] += acc;
     }
@@ -427,54 +425,78 @@ static void cpu_dpa1_backward(
     float dradial = 0.f;
     for (int c = 0; c < N2; ++c) {
       float it2 = idt2 ? idt2[c] : 1.f;
-      float aprime = act_grad<ACT>(pre2[c]);
-      dpre2[c] = dh2[c] * aprime * it2;
+      dpre2[c] = dh2[c] * act_grad<ACT>(pre2[c]) * it2;
       if (resnet2) {
         // dh2 contributes to dh1 through residual
       }
     }
 
-    // dpre2 -> dh1 -> dradial
+    // dpre2 -> dh1 -> dradial (MLP chain rule)
     float dh1[N1] = {};
     for (int c = 0; c < N1; ++c) {
-      float acc = 0.f;
-      for (int k = 0; k < N2; ++k) acc += dpre2[k] * w1[c]; // W2^T: shape [N2,N1] -> row c
-      dh1[c] = acc;
-    }
-
-    // Correct dgrad2: dpre2[N2] @ W2[N1, N2]^T -> dh1[N1]
-    // W2 is [N1, N2], so dh1[c] = sum_k dpre2[k] * W2[c][k]
-    for (int c = 0; c < N1; ++c) {
-      dh1[c] = 0.f;
       for (int k = 0; k < N2; ++k) dh1[c] += dpre2[k] * w2[c * N2 + k];
-      // d(h1) -> d(pre1) -> dradial
       float it1 = idt1 ? idt1[c] : 1.f;
       const int64_t row = STRIP ? 0 : static_cast<int64_t>(pair_idx);
       float pp = pair_table[row * N1 + c];
       float pre1 = radial * w1[c] + pp;
-      float a1prime = act_grad<ACT>(pre1) * it1;
-      dradial += dh1[c] * a1prime * w1[c];
+      dradial += dh1[c] * act_grad<ACT>(pre1) * it1 * w1[c];
     }
 
-    // Analytic environment gradient
+    // Total dL/d(radial) = moment contribution (d_basis[0] * mm) + MLP backprop (dradial)
+    // NOTE: d_basis[0] is dL/d(basis_scaled[0]) from moment backward.
+    //       basis_scaled = basis_raw * mm, so dL/d(basis_raw) = d_basis[0] * mm.
+    //       dradial is already dL/d(radial_raw) from MLP backprop.
+    float total_dradial = d_basis[0] * mm + dradial;
+
+    // === Environment chain rule: d(basis[k])/d(edge_vec) ===
+    // basis[0] = (sw/q - avg0) * isd0
+    // basis[1] = (x * sw/q^2 - avg1) * isd1
+    // basis[2] = (y * sw/q^2 - avg2) * isd2
+    // basis[3] = (z * sw/q^2 - avg3) * isd3
     const float dsw = switch_deriv(len, rcut_smth, rcut);
     const float* isd = inv_dstd + static_cast<long>(atype[dst]) * 4;
-    float d_sw = 0.f;  // strip gate contribution (simplified)
     float isd0 = isd[0], isd1 = isd[1], isd2 = isd[2], isd3 = isd[3];
-    float g0 = (d_basis[0] * inv_nnei + dradial) * isd0;
-    float gx = d_basis[1] * inv_nnei * isd1;
-    float gy = d_basis[2] * inv_nnei * isd2;
-    float gz = d_basis[3] * inv_nnei * isd3;
-    float directional = gx * x + gy * y + gz * z;
-    float inv_q = 1.f / (len + protection);
+    float q = len + protection;
+    float inv_q = 1.f / q;
     float inv_len = len > 0.f ? 1.f / len : 0.f;
-    float coeff = (g0 * inv_q * (dsw - sw * inv_q) +
-                   directional * inv_q * inv_q * (dsw - 2.f * sw * inv_q) +
-                   d_sw * dsw) * inv_len;
-    float vec_scale = sw * inv_q * inv_q;
-    d_edge_vec[(long)e * 3 + 0] = coeff * x + vec_scale * gx;
-    d_edge_vec[(long)e * 3 + 1] = coeff * y + vec_scale * gy;
-    d_edge_vec[(long)e * 3 + 2] = coeff * z + vec_scale * gz;
+
+    // d(sw/q)/d(length) and d(sw/q^2)/d(length)
+    float d_sw_over_q = dsw / q - sw / (q * q);
+    float d_sw_over_q2 = dsw / (q * q) - 2.f * sw / (q * q * q);
+
+    // d(basis[0])/d(vec) = isd0 * d(sw/q)/d(length) * d(length)/d(vec)
+    float db0_dx = isd0 * d_sw_over_q * x * inv_len;
+    float db0_dy = isd0 * d_sw_over_q * y * inv_len;
+    float db0_dz = isd0 * d_sw_over_q * z * inv_len;
+
+    // d(basis[1])/d(vec) = isd1 * d(x * sw/q^2)/d(vec)
+    float db1_dx = isd1 * (sw / (q * q) + x * d_sw_over_q2 * x * inv_len);
+    float db1_dy = isd1 * (x * d_sw_over_q2 * y * inv_len);
+    float db1_dz = isd1 * (x * d_sw_over_q2 * z * inv_len);
+
+    // d(basis[2])/d(vec) = isd2 * d(y * sw/q^2)/d(vec)
+    float db2_dx = isd2 * (y * d_sw_over_q2 * x * inv_len);
+    float db2_dy = isd2 * (sw / (q * q) + y * d_sw_over_q2 * y * inv_len);
+    float db2_dz = isd2 * (y * d_sw_over_q2 * z * inv_len);
+
+    // d(basis[3])/d(vec) = isd3 * d(z * sw/q^2)/d(vec)
+    float db3_dx = isd3 * (z * d_sw_over_q2 * x * inv_len);
+    float db3_dy = isd3 * (z * d_sw_over_q2 * y * inv_len);
+    float db3_dz = isd3 * (sw / (q * q) + z * d_sw_over_q2 * z * inv_len);
+
+    // Chain rule: dL/d(vec) = sum_k dL/d(basis[k]) * d(basis[k])/d(vec)
+    d_edge_vec[(long)e * 3 + 0] = (total_dradial * db0_dx +
+                                    d_basis[1] * db1_dx +
+                                    d_basis[2] * db2_dx +
+                                    d_basis[3] * db3_dx);
+    d_edge_vec[(long)e * 3 + 1] = (total_dradial * db0_dy +
+                                    d_basis[1] * db1_dy +
+                                    d_basis[2] * db2_dy +
+                                    d_basis[3] * db3_dy);
+    d_edge_vec[(long)e * 3 + 2] = (total_dradial * db0_dz +
+                                    d_basis[1] * db1_dz +
+                                    d_basis[2] * db2_dz +
+                                    d_basis[3] * db3_dz);
   }
 }
 
@@ -755,6 +777,164 @@ int main() {
 
       // Backward tolerance is looser: multi-stage fp32 accumulation, sub-group reductions
       if (allclose(deg_sycl, deg_ref, 5e-2f, 1e-3f, "edge_gradient_bwd")) passed++; else failed++;
+    }
+
+    // ---- FD validation: compare SYCL backward vs finite-difference ----
+    printf("\n=== FD VALIDATION TEST ===\n");
+    fflush(stdout);
+    {
+      constexpr int N1 = 8, N2 = 16, NG = 16, BASIS_DIM = 4;
+      const int act = 0, strip = 0, ept = 4, pipe = 0, resnet2 = 0, resnet3 = 0;
+      int64_t n_edge = 32, n_node = 8, ntypes = 2;
+      int one_side = 0, smooth = 0;
+      float rcut = 5.0f, rcut_smth = 0.5f, protection = 1.0f;
+      float inv_nnei = 1.0f / 4.0f;
+
+      std::vector<float> edge_vec(n_edge * 3);
+      std::vector<int64_t> edge_idx(n_edge * 2);
+      std::vector<char> edge_mask(n_edge, 1);
+      std::vector<int64_t> atype(n_node);
+      std::vector<float> davg(ntypes * 4, 0.f), inv_dstd(ntypes * 4, 1.f);
+      std::vector<float> w1(N1), w2(N1 * N2), b2(N2), w3(N2 * NG), b3(NG);
+      std::vector<float> pair_table(ntypes * ntypes * N1, 0.f);
+      std::vector<int> order(n_edge);
+
+      rand_fill(edge_vec, 42);
+      rand_fill(w1, 43);
+      rand_fill(w2, 44);
+      rand_fill(b2, 45);
+      rand_fill(w3, 46);
+      rand_fill(b3, 47);
+      rand_fill(pair_table, 48);
+
+      for (int i = 0; i < n_node; ++i) atype[i] = i % ntypes;
+      for (int64_t i = 0; i < n_edge; ++i) {
+        edge_idx[i] = rand() % n_node;
+        edge_idx[n_edge + i] = rand() % n_node;
+      }
+      order = cpu_build_order(n_edge, edge_idx.data(), edge_mask.data(), n_node);
+
+      std::vector<float> dgr(n_node * BASIS_DIM * NG);
+      rand_fill(dgr, 100);
+
+      int64_t e_pad = n_edge + 4;
+
+      // Run forward once to get pre2_saved, g_saved, gr_saved
+      std::vector<float> gr_base(n_node * BASIS_DIM * NG, 0.f);
+      std::vector<float> pre2_saved(N2 * e_pad, 0.f);
+      std::vector<float> g_saved(NG * e_pad, 0.f);
+      cpu_dpa1_forward<N1, N2, NG, 0, 0, BASIS_DIM>(
+          n_edge, ntypes, one_side, 0, 0, smooth,
+          rcut, rcut_smth, protection, inv_nnei, edge_vec.data(),
+          edge_idx.data(), edge_mask.data(), atype.data(),
+          davg.data(), inv_dstd.data(), w1.data(), w2.data(), b2.data(),
+          nullptr, nullptr, w3.data(), b3.data(), nullptr,
+          pair_table.data(), nullptr, order.data(),
+          gr_base.data(), pre2_saved.data(), g_saved.data(), e_pad);
+
+      // Compute base loss
+      float base_loss = 0.f;
+      for (int64_t n = 0; n < n_node; ++n)
+        for (int i = 0; i < BASIS_DIM * NG; ++i)
+          base_loss += dgr[n * BASIS_DIM * NG + i] * gr_base[n * BASIS_DIM * NG + i];
+
+      printf("  base_loss=%e\n", base_loss);
+
+      // FD gradient: perturb each edge dim by eps, re-run forward, compute dL/de
+      std::vector<float> fd_grad(n_edge * 3, 0.f);
+      const float eps = 1e-4f;
+      std::vector<float> ev_pert(n_edge * 3);
+      for (int64_t e = 0; e < n_edge; ++e) {
+        for (int d = 0; d < 3; ++d) {
+          ev_pert = edge_vec;
+          ev_pert[e * 3 + d] += eps;
+
+          std::vector<float> gr_pert(n_node * BASIS_DIM * NG, 0.f);
+          std::vector<float> p2_pert(N2 * e_pad, 0.f);
+          std::vector<float> gs_pert(NG * e_pad, 0.f);
+          cpu_dpa1_forward<N1, N2, NG, 0, 0, BASIS_DIM>(
+              n_edge, ntypes, one_side, 0, 0, smooth,
+              rcut, rcut_smth, protection, inv_nnei, ev_pert.data(),
+              edge_idx.data(), edge_mask.data(), atype.data(),
+              davg.data(), inv_dstd.data(), w1.data(), w2.data(), b2.data(),
+              nullptr, nullptr, w3.data(), b3.data(), nullptr,
+              pair_table.data(), nullptr, order.data(),
+              gr_pert.data(), p2_pert.data(), gs_pert.data(), e_pad);
+
+          float pert_loss = 0.f;
+          for (int64_t n = 0; n < n_node; ++n)
+            for (int i = 0; i < BASIS_DIM * NG; ++i)
+              pert_loss += dgr[n * BASIS_DIM * NG + i] * gr_pert[n * BASIS_DIM * NG + i];
+
+          fd_grad[e * 3 + d] = (pert_loss - base_loss) / eps;
+        }
+      }
+
+      // SYCL backward
+      std::vector<float> deg_sycl(n_edge * 3, 0.f);
+      {
+        auto* d_ev = sycl::malloc_device<float>(edge_vec.size(), q);
+        auto* d_ei = sycl::malloc_device<int64_t>(edge_idx.size(), q);
+        auto* d_em = sycl::malloc_device<bool>(edge_mask.size(), q);
+        auto* d_at = sycl::malloc_device<int64_t>(atype.size(), q);
+        auto* d_da = sycl::malloc_device<float>(davg.size(), q);
+        auto* d_id = sycl::malloc_device<float>(inv_dstd.size(), q);
+        auto* d_w1 = sycl::malloc_device<float>(w1.size(), q);
+        auto* d_w2 = sycl::malloc_device<float>(w2.size(), q);
+        auto* d_b2 = sycl::malloc_device<float>(b2.size(), q);
+        auto* d_w3 = sycl::malloc_device<float>(w3.size(), q);
+        auto* d_b3 = sycl::malloc_device<float>(b3.size(), q);
+        auto* d_pt = sycl::malloc_device<float>(pair_table.size(), q);
+        auto* d_od = sycl::malloc_device<int>(order.size(), q);
+        auto* d_dg = sycl::malloc_device<float>(dgr.size(), q);
+        auto* d_p2 = sycl::malloc_device<float>(pre2_saved.size(), q);
+        auto* d_gs = sycl::malloc_device<float>(g_saved.size(), q);
+        auto* d_eg = sycl::malloc_device<float>(deg_sycl.size(), q);
+
+        q.memcpy(d_ev, edge_vec.data(), edge_vec.size() * sizeof(float));
+        q.memcpy(d_ei, edge_idx.data(), edge_idx.size() * sizeof(int64_t));
+        q.memcpy(d_em, reinterpret_cast<const bool*>(edge_mask.data()), edge_mask.size() * sizeof(bool));
+        q.memcpy(d_at, atype.data(), atype.size() * sizeof(int64_t));
+        q.memcpy(d_da, davg.data(), davg.size() * sizeof(float));
+        q.memcpy(d_id, inv_dstd.data(), inv_dstd.size() * sizeof(float));
+        q.memcpy(d_w1, w1.data(), w1.size() * sizeof(float));
+        q.memcpy(d_w2, w2.data(), w2.size() * sizeof(float));
+        q.memcpy(d_b2, b2.data(), b2.size() * sizeof(float));
+        q.memcpy(d_w3, w3.data(), w3.size() * sizeof(float));
+        q.memcpy(d_b3, b3.data(), b3.size() * sizeof(float));
+        q.memcpy(d_pt, pair_table.data(), pair_table.size() * sizeof(float));
+        q.memcpy(d_od, order.data(), order.size() * sizeof(int));
+        q.memcpy(d_dg, dgr.data(), dgr.size() * sizeof(float));
+        q.memcpy(d_p2, pre2_saved.data(), pre2_saved.size() * sizeof(float));
+        q.memcpy(d_gs, g_saved.data(), g_saved.size() * sizeof(float));
+        q.memset(d_eg, 0, deg_sycl.size() * sizeof(float)).wait();
+
+        dpa1_graph_backward_sycl(
+            q, N1, N2, NG, 0, 0, 4, 0, BASIS_DIM,
+            n_edge, ntypes, one_side, 0, 0, smooth,
+            rcut, rcut_smth, protection, inv_nnei,
+            d_ev, d_ei, d_em, d_at, d_da, d_id,
+            d_w1, d_w2, d_b2, nullptr, nullptr,
+            d_w3, d_b3, nullptr,
+            d_pt, nullptr, d_od,
+            d_dg, d_p2, d_gs, d_eg, e_pad);
+        q.wait();
+        q.memcpy(deg_sycl.data(), d_eg, deg_sycl.size() * sizeof(float)).wait();
+
+        sycl::free(d_ev, q); sycl::free(d_ei, q); sycl::free(d_em, q);
+        sycl::free(d_at, q); sycl::free(d_da, q); sycl::free(d_id, q);
+        sycl::free(d_w1, q); sycl::free(d_w2, q); sycl::free(d_b2, q);
+        sycl::free(d_w3, q); sycl::free(d_b3, q); sycl::free(d_pt, q);
+        sycl::free(d_od, q); sycl::free(d_dg, q); sycl::free(d_p2, q);
+        sycl::free(d_gs, q); sycl::free(d_eg, q);
+      }
+
+      // Compare SYCL vs FD with looser tolerance (FD is fp32, SYCL uses sub-group reductions)
+      printf("  SYCL vs FD first 8:\n");
+      for (int d = 0; d < 8; ++d) {
+        printf("   [%d] SYCL=%.6f FD=%.6f diff=%.6f\n", d, deg_sycl[d], fd_grad[d], std::abs(deg_sycl[d]-fd_grad[d]));
+      }
+      if (allclose(deg_sycl, fd_grad, 1e-2f, 1e-2f, "edge_gradient_bwd_vs_FD")) passed++; else failed++;
     }
 
     std::printf("\n=== SUMMARY: %d passed, %d failed ===\n", passed, failed);

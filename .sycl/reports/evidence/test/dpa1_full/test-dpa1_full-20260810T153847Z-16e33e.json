@@ -1,0 +1,44 @@
+{
+  "schema": "sycl-agent/run-record",
+  "run_id": "test-dpa1_full-20260810T153847Z-16e33e",
+  "class": "test",
+  "subject": "dpa1_full",
+  "label": "final",
+  "phase": "integrate",
+  "ts": "2026-08-10T15:38:49Z",
+  "duration_s": 2.414,
+  "command": "build_sycl/dpa1_descriptor_sycl_test",
+  "via": "run.sh test",
+  "runner": {
+    "mode": "remote",
+    "host": "10.239.98.41",
+    "workdir": "/workspace/deepmd-kit"
+  },
+  "env_fingerprint": "env-15451bd5",
+  "commit": "4f6ef621",
+  "dirty": true,
+  "exit_code": 1,
+  "verdict": "fail",
+  "log": "evidence/test/dpa1_full/test-dpa1_full-20260810T153847Z-16e33e.log",
+  "log_sha256": "c00d9504a9b604b8a7d36bc918b5c405d386626018fd71f493dd3a69ca40884b",
+  "log_bytes": 3529,
+  "log_truncated": false,
+  "artifacts": [],
+  "measurements": {
+    "tolerance": {
+      "rtol": 0.05,
+      "atol": 0.001,
+      "source": "source/lib/tests/dpa1_descriptor_sycl_test.cpp"
+    },
+    "reference": "cpu-oracle at source/lib/tests/dpa1_descriptor_sycl_test.cpp"
+  },
+  "extracted": {
+    "verdict_tokens": [
+      "PASS",
+      "PASS",
+      "PASS",
+      "FAIL",
+      "FAIL"
+    ]
+  }
+}

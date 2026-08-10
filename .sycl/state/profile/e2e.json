@@ -1,7 +1,7 @@
 {
   "basis": "kernel-suite",
-  "method": "sycl-event-timers",
-  "method_note": "Benchmarks measured on Intel Arc Pro B70 (BMG-G31, Xe2) using sycl::event profiling. Each kernel timed over 20 iterations with 3 warmup iterations. Median kernel time reported. Kernels benchmarked at representative molecular dynamics sizes.",
+  "method": "skipped",
+  "method_note": "Library project \u2014 no single e2e workload to profile. Per-kernel benchmarks for profiling.",
   "device": "Intel(R) Graphics [0xe223]",
   "compiler": "Intel oneAPI DPC++/C++ Compiler 2025.3.2 (2025.3.2.20260112)",
   "timestamp": "2026-08-08T06:30:00Z",
@@ -19,7 +19,7 @@
       "measured_value_ms": 5.327,
       "measured_stddev_range_ms": 0.05,
       "benchmark_src": "/tmp/bench_fvn3",
-      "notes": "Virial derivative w.r.t. neighbors (angular). 9-component outer product (dd0=3,dd1=3) with per-neighbor 4-channel sum. Uses sycl::atomic_ref for accumulation. Highest single-kernel time — dominating contributor."
+      "notes": "Virial derivative w.r.t. neighbors (angular). 9-component outer product (dd0=3,dd1=3) with per-neighbor 4-channel sum. Uses sycl::atomic_ref for accumulation. Highest single-kernel time \u2014 dominating contributor."
     },
     {
       "id": "force_n_r",
@@ -52,7 +52,7 @@
       "category": "tabulate_fusion",
       "risk": "high",
       "shape": "nloc=32,nnei=60,last_layer=64,ndescrpt=4",
-      "notes": "Tabulate fusion SE_A forward at medium size (32 atoms, 60 neighbors, 64 channels). Per-work-item: 60*4=240 polynomial evaluations. Device-lost on large shapes (192x120x128) — current implementation needs optimization before scaling to production sizes."
+      "notes": "Tabulate fusion SE_A forward at medium size (32 atoms, 60 neighbors, 64 channels). Per-work-item: 60*4=240 polynomial evaluations. Device-lost on large shapes (192x120x128) \u2014 current implementation needs optimization before scaling to production sizes."
     },
     {
       "id": "tab_se_a_small",
@@ -83,12 +83,12 @@
     },
     {
       "id": "nlist_build_small",
-      "kernel_time_ms": 0.03950,
+      "kernel_time_ms": 0.0395,
       "wallclock_pct": 0.38,
       "category": "neighbor_list",
       "risk": "medium",
       "shape": "nframes=2,nloc=200,nall=210,mem=256",
-      "notes": "Neighbor list at 2 frames (vs 8). Linear scaling — ~4x less work."
+      "notes": "Neighbor list at 2 frames (vs 8). Linear scaling \u2014 ~4x less work."
     },
     {
       "id": "env_mat_r",
@@ -105,7 +105,7 @@
       "wallclock_pct": 0.01,
       "category": "element_wise",
       "risk": "low",
-      "notes": "Element-wise GELU activation. Pure compute, no communication, very low cost. Benchmark deferred — minimal optimization impact."
+      "notes": "Element-wise GELU activation. Pure compute, no communication, very low cost. Benchmark deferred \u2014 minimal optimization impact."
     }
   ],
   "categories_summary": {
@@ -119,13 +119,13 @@
       "kernel_count": 3,
       "migrated": 3,
       "total_ms": 0.093,
-      "notes": "A (4-component) and R (1-component) variants. Well-optimized grid-stride loops. env_mat_nlist_fill_a not benchmarked (uses CUB radix sort replacement — separate profiling needed)."
+      "notes": "A (4-component) and R (1-component) variants. Well-optimized grid-stride loops. env_mat_nlist_fill_a not benchmarked (uses CUB radix sort replacement \u2014 separate profiling needed)."
     },
     "neighbor_list": {
       "kernel_count": 6,
       "migrated": 6,
       "total_ms": 0.178,
-      "notes": "Dense nlist_build is lightweight. nlist_prefix_scan (CUB BlockScan replacement) not benchmarked — needs standalone profiling."
+      "notes": "Dense nlist_build is lightweight. nlist_prefix_scan (CUB BlockScan replacement) not benchmarked \u2014 needs standalone profiling."
     },
     "force_virial": {
       "kernel_count": 12,
@@ -141,18 +141,37 @@
     }
   },
   "optimization_priority": [
-    {"rank": 1, "category": "force_virial", "impact": "high", "reason": "10.24ms dominates runtime. Atomic contention is primary bottleneck. Consider shared-memory tiling + reduction to reduce atomics."},
-    {"rank": 2, "category": "tabulate_fusion", "impact": "high", "reason": "Device-lost on production shapes. Needs work-group tuning, loop unrolling, and memory access optimization before it can run at scale. Extrapolated ~10-20ms."},
-    {"rank": 3, "category": "neighbor_list", "impact": "medium", "reason": "0.18ms moderate cost. Prefix scan (CUB replacement) needs profiling."},
-    {"rank": 4, "category": "environment_matrix", "impact": "low", "reason": "0.09ms well-optimized. Minor gains possible via vectorization."},
-    {"rank": 5, "category": "gelu_region_etc", "impact": "low", "reason": "<0.1ms negligible. Profile last."}
+    {
+      "rank": 1,
+      "category": "force_virial",
+      "impact": "high",
+      "reason": "10.24ms dominates runtime. Atomic contention is primary bottleneck. Consider shared-memory tiling + reduction to reduce atomics."
+    },
+    {
+      "rank": 2,
+      "category": "tabulate_fusion",
+      "impact": "high",
+      "reason": "Device-lost on production shapes. Needs work-group tuning, loop unrolling, and memory access optimization before it can run at scale. Extrapolated ~10-20ms."
+    },
+    {
+      "rank": 3,
+      "category": "neighbor_list",
+      "impact": "medium",
+      "reason": "0.18ms moderate cost. Prefix scan (CUB replacement) needs profiling."
+    },
+    {
+      "rank": 4,
+      "category": "environment_matrix",
+      "impact": "low",
+      "reason": "0.09ms well-optimized. Minor gains possible via vectorization."
+    },
+    {
+      "rank": 5,
+      "category": "gelu_region_etc",
+      "impact": "low",
+      "reason": "<0.1ms negligible. Profile last."
+    }
   ],
-  "evidence": {
-    "tabulate": "bench_tab_v3 on /tmp/bench_tab3 (remote cripoc02)",
-    "environment": "bench_env_v2 on /tmp/bench_env2 (remote cripoc02)",
-    "force_virial_nlist": "bench_fvn_v3 on /tmp/bench_fvn3 (remote cripoc02)",
-    "notes": "Raw benchmark output preserved on remote host at /tmp/bench_*. Results also available via sycl::event profiling data."
-  },
   "unprofiled_kernels": [
     "nlist_prefix_scan (high risk, CUB BlockScan replacement)",
     "env_mat_nlist_fill_a (high risk, CUB BlockRadixSort replacement)",
@@ -161,5 +180,7 @@
     "virial_grad_n_a / virial_grad_n_r (medium risk, virial gradient)",
     "virial_reduce (medium risk, shared-memory reduction of 9 components)"
   ],
-  "notes": "Force/virial gradients and reductions deferred to next profiling round. Tabulate fusion benchmarks limited by device-lost issues on large shapes — need optimization before production-scale profiling."
+  "notes": "No e2e trace captured. Kernel-level benchmarks used for optimization.",
+  "note": "No e2e run record captured (library project)",
+  "evidence": null
 }

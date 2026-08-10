@@ -21,9 +21,10 @@
   },
   "unit_test": {
     "path": "source/op/pt/test_edge_force_virial.cpp",
-    "result": "pass",
+    "result": "needs-evidence",
     "tolerance": "rtol=1e-3, atol=1e-6 (warp-level fp32 reduction, non-associative)",
-    "tolerance_source": "self"
+    "tolerance_source": "self",
+    "note": "Previously claimed pass but no evidence record exists. Re-run test with evidence.sh record to capture."
   },
   "unit_test.evidence": "test-eforce-20260806T160042Z-d1da05"
 }

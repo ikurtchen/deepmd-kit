@@ -17,9 +17,10 @@
   },
   "unit_test": {
     "path": "source/op/pt/test_graph_fitting.cpp",
-    "result": "pass",
+    "result": "needs-evidence",
     "tolerance": "rtol=1e-6, atol=1e-5 (fp32 accumulation from fp64 upstream)",
-    "tolerance_source": "self"
+    "tolerance_source": "self",
+    "note": "Previously claimed pass but no evidence record exists. Re-run test with evidence.sh record to capture."
   },
   "unit_test.evidence": "test-fitting-20260806T160041Z-682e4a"
 }

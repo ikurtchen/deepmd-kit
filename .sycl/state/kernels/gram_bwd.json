@@ -17,9 +17,10 @@
   },
   "unit_test": {
     "path": "source/op/pt/test_gram.cpp",
-    "result": "pass",
+    "result": "needs-evidence",
     "tolerance": "rtol=1e-3, atol=1e-6 (fp32 contraction, BASIS_DIM=4,9)",
-    "tolerance_source": "self"
+    "tolerance_source": "self",
+    "note": "Previously claimed pass but no evidence record exists. Re-run test with evidence.sh record to capture."
   },
   "unit_test.evidence": "test-gram-20260806T160042Z-1c583c"
 }

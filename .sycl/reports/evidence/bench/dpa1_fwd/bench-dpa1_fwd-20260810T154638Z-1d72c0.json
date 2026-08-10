@@ -1,0 +1,35 @@
+{
+  "schema": "sycl-agent/run-record",
+  "run_id": "bench-dpa1_fwd-20260810T154638Z-1d72c0",
+  "class": "bench",
+  "subject": "dpa1_fwd",
+  "label": "baseline",
+  "phase": "report",
+  "ts": "2026-08-10T15:46:40Z",
+  "duration_s": 2.203,
+  "command": ".sycl/scripts/run.sh\\ exec\\ \\\"build_sycl/bench_dpa1_fwd\\ --warmup\\ 3\\ --iters\\ 20\\\"",
+  "via": "run.sh bench",
+  "runner": {
+    "mode": "remote",
+    "host": "10.239.98.41",
+    "workdir": "/workspace/deepmd-kit"
+  },
+  "env_fingerprint": "env-15451bd5",
+  "commit": "4f6ef621",
+  "dirty": true,
+  "exit_code": 127,
+  "verdict": "recorded",
+  "log": "evidence/bench/dpa1_fwd/bench-dpa1_fwd-20260810T154638Z-1d72c0.log",
+  "log_sha256": "ebf10554a3ba7a0f79cc1179f2462990e77b018b2ecb09f7f0692093bd0067cc",
+  "log_bytes": 882,
+  "log_truncated": false,
+  "artifacts": [],
+  "measurements": {
+    "shape": "N1=8,N2=16,NG=16,BASIS_DIM=4,EPT=4",
+    "shape_class": "model",
+    "dtype": "fp32",
+    "warmup": 3,
+    "iters": 20
+  },
+  "extracted": {}
+}

@@ -833,9 +833,10 @@
       "cuda_libs": [],
       "summary": "Build CSR source ordering (prefix sum + scatter): atomicAdd-based per-node counter to construct source_order permutation from edge source indices.",
       "unit_test": {
-        "result": "pass",
+        "result": "needs-evidence",
         "tolerance": "rtol=1e-5,atol=1e-6",
-        "reference": "cpu-oracle"
+        "reference": "cpu-oracle",
+        "note": "Previously claimed pass but no evidence record exists. Re-run test with evidence.sh record to capture."
       }
     },
     {
@@ -848,9 +849,10 @@
       "cuda_libs": [],
       "summary": "Edge force/virial assembly: warp-per-node reduction over destination and source CSR views. Warp-level shuffle reduce (__shfl_down_sync) for 3 force components + 9 virial components. No global atomics on hot path.",
       "unit_test": {
-        "result": "pass",
+        "result": "needs-evidence",
         "tolerance": "rtol=1e-5,atol=1e-6",
-        "reference": "cpu-oracle"
+        "reference": "cpu-oracle",
+        "note": "Previously claimed pass but no evidence record exists. Re-run test with evidence.sh record to capture."
       }
     },
     {
@@ -863,9 +865,10 @@
       "cuda_libs": [],
       "summary": "Node virial to per-frame partial reduction: shared memory reductions, double-precision accumulators, grid-stride task loop over frames * 9 * partial_count.",
       "unit_test": {
-        "result": "pass",
+        "result": "needs-evidence",
         "tolerance": "rtol=1e-5,atol=1e-6",
-        "reference": "cpu-oracle"
+        "reference": "cpu-oracle",
+        "note": "Previously claimed pass but no evidence record exists. Re-run test with evidence.sh record to capture."
       }
     },
     {
@@ -878,9 +881,10 @@
       "cuda_libs": [],
       "summary": "Finalize per-frame virial: shared memory sum of double-precision partials, cast to model scalar. Grid-stride loop over output_count.",
       "unit_test": {
-        "result": "pass",
+        "result": "needs-evidence",
         "tolerance": "rtol=1e-5,atol=1e-6",
-        "reference": "cpu-oracle"
+        "reference": "cpu-oracle",
+        "note": "Previously claimed pass but no evidence record exists. Re-run test with evidence.sh record to capture."
       }
     },
     {
@@ -893,9 +897,10 @@
       "cuda_libs": [],
       "summary": "Gram matrix forward: per-node (N, 4, NG) contraction into symmetric Gram matrix (N, NC) for rotation-invariant descriptor. Shared memory tiling.",
       "unit_test": {
-        "result": "pass",
+        "result": "needs-evidence",
         "tolerance": "rtol=1e-5,atol=1e-6",
-        "reference": "cpu-oracle"
+        "reference": "cpu-oracle",
+        "note": "Previously claimed pass but no evidence record exists. Re-run test with evidence.sh record to capture."
       }
     },
     {
@@ -908,9 +913,10 @@
       "cuda_libs": [],
       "summary": "Gram matrix backward: reverse contraction of upstream Gram gradient back to per-node moment gradient (dgr).",
       "unit_test": {
-        "result": "pass",
+        "result": "needs-evidence",
         "tolerance": "rtol=1e-5,atol=1e-6",
-        "reference": "cpu-oracle"
+        "reference": "cpu-oracle",
+        "note": "Previously claimed pass but no evidence record exists. Re-run test with evidence.sh record to capture."
       }
     },
     {
@@ -923,9 +929,10 @@
       "cuda_libs": [],
       "summary": "Fitting layer epilogue: fused bias-add, activation (tanh/silu), timestep multiply, identity residual, and activation derivative store. float4 lane, row-major (N, width).",
       "unit_test": {
-        "result": "pass",
+        "result": "needs-evidence",
         "tolerance": "rtol=1e-5,atol=1e-6",
-        "reference": "cpu-oracle"
+        "reference": "cpu-oracle",
+        "note": "Previously claimed pass but no evidence record exists. Re-run test with evidence.sh record to capture."
       }
     },
     {
@@ -938,9 +945,10 @@
       "cuda_libs": [],
       "summary": "Energy head kernel: per-atom dot-product with weight vector + bias + type-dependent bias_atom_e. Output in fp64.",
       "unit_test": {
-        "result": "pass",
+        "result": "needs-evidence",
         "tolerance": "rtol=1e-5,atol=1e-6",
-        "reference": "cpu-oracle"
+        "reference": "cpu-oracle",
+        "note": "Previously claimed pass but no evidence record exists. Re-run test with evidence.sh record to capture."
       }
     },
     {
@@ -953,9 +961,10 @@
       "cuda_libs": [],
       "summary": "Backward seed kernel: broadcast scalar d_e[n] (fp64 upstream) into dh = d_e * w_head^T. float4 lane.",
       "unit_test": {
-        "result": "pass",
+        "result": "needs-evidence",
         "tolerance": "rtol=1e-5,atol=1e-6",
-        "reference": "cpu-oracle"
+        "reference": "cpu-oracle",
+        "note": "Previously claimed pass but no evidence record exists. Re-run test with evidence.sh record to capture."
       }
     },
     {
@@ -968,9 +977,10 @@
       "cuda_libs": [],
       "summary": "Backward epilogue: element-wise dh *= adot (activation derivative multiply). float4 lane.",
       "unit_test": {
-        "result": "pass",
+        "result": "needs-evidence",
         "tolerance": "rtol=1e-5,atol=1e-6",
-        "reference": "cpu-oracle"
+        "reference": "cpu-oracle",
+        "note": "Previously claimed pass but no evidence record exists. Re-run test with evidence.sh record to capture."
       }
     },
     {
