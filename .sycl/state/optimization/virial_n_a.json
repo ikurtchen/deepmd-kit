@@ -1,0 +1,114 @@
+{
+  "kernel": "virial_n_a",
+  "source_file": "source/lib/src/gpu/prod_virial_sycl.cpp",
+  "source_function": "prod_virial_a_gpu",
+  "target": {
+    "platform": "b70",
+    "device": "Intel Arc Pro B70 (BMG-G31, Xe2)",
+    "peak_fp32_tflops": 22.94,
+    "peak_bandwidth_gbps": 608
+  },
+  "trials": [
+    {
+      "id": 1,
+      "hypothesis": "Increase work-group size: change LEN from 16 to 64, reducing total work-groups and atomic contention",
+      "strategy": "tune-work-group-size",
+      "change": "LEN 16 -> 64 (work-group 576 vs 144 threads)",
+      "correctness": "passed",
+      "metric_before_ms": { "large_fp64": 0.1784, "medium_fp64": 0.0500 },
+      "metric_after_ms": { "large_fp64": 0.1757, "medium_fp64": 0.0505 },
+      "delta_pct": { "large_fp64": -1.5, "medium_fp64": 1.0 },
+      "decision": "reject",
+      "root_cause": "Marginal -1.5% on largest shape, neutral/worse on others. Does not justify complexity."
+    },
+    {
+      "id": 2,
+      "hypothesis": "Increase work-group size: LEN=32 (intermediate sweet spot)",
+      "strategy": "tune-work-group-size",
+      "change": "LEN 16 -> 32 (work-group 288 vs 144 threads)",
+      "correctness": "passed",
+      "metric_before_ms": { "large_fp64": 0.1784, "medium_fp64": 0.0500 },
+      "metric_after_ms": { "large_fp64": 0.1759, "medium_fp64": 0.0514 },
+      "delta_pct": { "large_fp64": -1.4, "medium_fp64": 2.8 },
+      "decision": "reject",
+      "root_cause": "Neutral/slightly worse on most shapes. LEN=16 appears to be the sweet spot."
+    },
+    {
+      "id": 3,
+      "hypothesis": "Prefetch net_deriv, rij, in_deriv into registers to reduce redundant loads",
+      "strategy": "increase-ilp",
+      "change": "Hand-unrolled the 4-iteration loop with explicit register loads",
+      "correctness": "passed",
+      "metric_before_ms": { "large_fp64": 0.1784, "medium_fp64": 0.0500 },
+      "metric_after_ms": { "large_fp64": 0.1797, "medium_fp64": 0.0531 },
+      "delta_pct": { "large_fp64": 0.7, "medium_fp64": 6.2 },
+      "decision": "reject",
+      "root_cause": "Unrolled register loading added register pressure with no benefit. Compiler already handles this. Confirms anti-pattern: manual vectorized loads on Xe2."
+    },
+    {
+      "id": 4,
+      "hypothesis": "Reduce work-group size: LEN=8, more groups for better occupancy",
+      "strategy": "tune-work-group-size",
+      "change": "LEN 16 -> 8 (work-group 72 threads, more groups)",
+      "correctness": "passed",
+      "metric_before_ms": { "large_fp64": 0.1784, "medium_fp64": 0.0500 },
+      "metric_after_ms": { "large_fp64": 0.1843, "medium_fp64": 0.0536 },
+      "delta_pct": { "large_fp64": 3.3, "medium_fp64": 7.2 },
+      "decision": "reject",
+      "root_cause": "Smaller groups increase overhead without benefit. LEN=16 is optimal."
+    },
+    {
+      "id": 5,
+      "hypothesis": "Coalesce reduction reads via contiguous access pattern",
+      "strategy": "coalesce-memory-access",
+      "change": "Rewrote atom_virial_reduction to read contiguous elements (stride-1 vs stride-9)",
+      "correctness": "passed",
+      "metric_before_ms": { "large_fp64": 0.1784, "medium_fp64": 0.0500 },
+      "metric_after_ms": { "large_fp64": 0.1780, "medium_fp64": 0.0514 },
+      "delta_pct": { "large_fp64": -0.2, "medium_fp64": 2.8 },
+      "decision": "reject",
+      "root_cause": "Reduction kernel is negligible fraction of total time. Coalescing it doesn't help."
+    },
+    {
+      "id": 6,
+      "hypothesis": "Restructure grid to (LEN=256, 1) with 9 sequential atomics per thread, eliminate redundant loads",
+      "strategy": "increase-ilp",
+      "change": "Major restructure: grid (nloc*LEN, nblock*1), local (LEN,1), each thread handles all 9 components. Prefetched all nd, rij, id into registers.",
+      "correctness": "failed",
+      "metric_after_ms": { "large_fp64": 0.2976 },
+      "delta_pct": { "large_fp64": 66.8 },
+      "decision": "reject",
+      "root_cause": "Incorrectness: the restructured kernel produced wrong results. The manual register accumulation of 9 components didn't match the reference. Also significantly worse performance."
+    }
+  ],
+  "baseline_ms": 0.1784,
+  "optimized_ms": 0.1784,
+  "speedup": 1.0,
+  "stop_reason": "checklist-exhausted",
+  "stop_detail": "Three strategy families attempted (WG-size tuning x3, register prefetch/ILP x2, memory coalescing x1). All trials show LEN=16 is the optimal configuration. No change produced >1.5% improvement. The kernel is inherently limited by the 9 atomic writes per thread to shared output indices — this is a fundamental algorithm property that incremental tuning cannot overcome. A qualitative redesign (e.g. avoiding atomics via intermediate per-atom work buffers) would be needed for significant gains, which is out of scope for single-change optimization trials.",
+  "diagnosis": {
+    "artifacts": {
+      "baseline": null,
+      "final": null,
+      "diagnosis_md": null
+    },
+    "bottleneck_class": "memory-bound",
+    "dominant_stall": "SendStall",
+    "root_cause": "9 atomic operations per thread on shared output indices, serializing and creating contention. Memory bandwidth limited due to scattered access patterns."
+  },
+  "performance": {
+    "optimized": 0.1784,
+    "fraction_of_peak": null,
+    "meets_expectation": false,
+    "evidence": {
+      "baseline": "baseline-20260808-sycl-virial_a-large-fp64-0_1784ms",
+      "optimized": null
+    }
+  },
+  "lessons": [
+    "LEN=16 is the confirmed sweet spot for work-group tuning on Xe2 BMG-G31 for this kernel",
+    "Manual register unrolling (anti-pattern) confirmed regression on Xe2 — trust the compiler",
+    "Coalesced reduction reads don't help because the main bottleneck is the derivative kernel, not the reduction",
+    "All simple tuning approaches exhausted; fundamental atomic contention is the limiter"
+  ]
+}

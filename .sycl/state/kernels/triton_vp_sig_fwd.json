@@ -1,0 +1,28 @@
+{
+  "id": "triton_vp_sig_fwd",
+  "source": "triton",
+  "source_path": "deepmd/kernels/triton/sezm/so2_value_path.py",
+  "source_lang": "triton",
+  "status": "pending",
+  "risk": "medium",
+  "summary": "Gate sigmoid projection forward (inlined within _stack_gate_kernel when SIG_IN=0). Computes sig = sigmoid(z_s @ gw) per degree group via CP x CP register tl.dot. When CF >= GATE_BMM_MIN_FOCUS_DIM, delegates to external cuBLAS bmm and kernel only reads precomputed sig. BLOCK_M-edge tiles.",
+  "triton_constructs": {
+    "tl.dot": true,
+    "tl.load_store_masks": true,
+    "tl.sum_reductions": false,
+    "tl.atomic_add": false,
+    "autotune_configs": false,
+    "block_pointers": false,
+    "num_warps": "gate_config warp",
+    "num_stages": "gate_config stage",
+    "tl.constexpr": ["L", "CF", "SIG_IN", "BLOCK_M"],
+    "libdevice": false
+  },
+  "io_spec": {
+    "inputs": ["u (F,E,ROW)", "z (NL,F,E,ROW)", "gw (NL,F,CF,L*CF)"],
+    "outputs": ["v (F,E,ROW) layer output", "sig (F,E,L*CF) — output or input"],
+    "launch_grid": "(cdiv(n_edge, BLOCK_M), n_focus)",
+    "block_sizes": {"BLOCK_M": "gate_config"}
+  },
+  "reference_hint": "mixing stack gate evaluation in _mixing_stack_reference"
+}

@@ -1,0 +1,39 @@
+{
+  "id": "coord_fill_total_cellnum_map",
+  "source": "cuda",
+  "source_path": "source/lib/src/gpu/coord.cu",
+  "source_lang": "cuda",
+  "status": "pending",
+  "risk": "medium",
+  "cuda_libs": [],
+  "algorithm": {
+    "summary": "Count atoms in all cells (local + ghost). For each extended cell, recovers the 3D index, unshifts it to local cell coordinates, computes PBC shift needed, checks if cell is local, and sets up total_cellnum_map (with mask excluding local cells for ghost-only counts) and cell_shift_map.",
+    "data_layout": "loc_cellnum_map (loc_cellnum), total_cellnum_map / mask_cellnum_map / cell_map / cell_shift_map (total_cellnum each).",
+    "parallel_strategy": "1D grid: one thread per total cell."
+  },
+  "cuda_constructs": {
+    "shared_memory": false,
+    "warp_shuffles": false,
+    "atomics": false,
+    "intrinsics": [],
+    "dynamic_shared_memory": false
+  },
+  "io_spec": {
+    "inputs": [
+      {"name": "nat_stt/end", "dtype": "int[3] each"},
+      {"name": "ext_stt/end", "dtype": "int[3] each"},
+      {"name": "loc_cellnum_map", "dtype": "int", "shape": "loc_cellnum"}
+    ],
+    "outputs": [
+      {"name": "total_cellnum_map", "dtype": "int", "shape": "total_cellnum"},
+      {"name": "mask_cellnum_map", "dtype": "int", "shape": "total_cellnum"},
+      {"name": "cell_map", "dtype": "int", "shape": "total_cellnum"},
+      {"name": "cell_shift_map", "dtype": "int", "shape": "(total_cellnum, 3)"}
+    ],
+    "template_params": []
+  },
+  "reference": {
+    "cpu_counterpart": "source/lib/src/coord.cc",
+    "notes": "PBC shift computation uses device-only compute_pbc_shift helper."
+  }
+}

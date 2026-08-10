@@ -1,0 +1,36 @@
+{
+  "schema": "sycl-agent/run-record",
+  "run_id": "test-prod_force-20260806T152459Z-857d27",
+  "class": "test",
+  "subject": "prod_force",
+  "label": "migrate",
+  "phase": "migrate",
+  "ts": "2026-08-06T15:25:01Z",
+  "duration_s": 2.199,
+  "command": "source\\ /opt/intel/oneapi/setvars.sh\\ \\&\\&\\ icpx\\ -fsycl\\ -O3\\ -DDEEPMD_USE_SYCL\\ -Isource/lib/include\\ source/lib/tests/force_sycl_test.cpp\\ source/lib/src/gpu/prod_force_sycl.cpp\\ -o\\ /tmp/test_force\\ \\&\\&\\ ONEAPI_DEVICE_SELECTOR=level_zero:gpu\\ /tmp/test_force",
+  "via": "run.sh test",
+  "runner": {
+    "mode": "remote",
+    "host": "10.239.98.41",
+    "workdir": "/workspace/deepmd-kit"
+  },
+  "env_fingerprint": "env-88c2a2c1",
+  "commit": "95cd8e52",
+  "dirty": true,
+  "exit_code": 127,
+  "verdict": "fail",
+  "log": "evidence/test/prod_force/test-prod_force-20260806T152459Z-857d27.log",
+  "log_sha256": "5393cdcaa93d7943ec56901cce3e25096897fe3506e8244af10859f5c4bea7d0",
+  "log_bytes": 1232,
+  "log_truncated": false,
+  "artifacts": [],
+  "measurements": {
+    "reference": "CUDA prod_force.cu:force_deriv_wrt_center_atom, force_deriv_wrt_neighbors_a/r",
+    "tolerance": {
+      "rtol": 1e-05,
+      "atol": 1e-07,
+      "source": "gelu_sycl_test.cpp allclose defaults"
+    }
+  },
+  "extracted": {}
+}

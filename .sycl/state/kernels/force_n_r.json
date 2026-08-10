@@ -1,0 +1,36 @@
+{
+  "id": "force_n_r",
+  "source": "cuda",
+  "source_path": "source/lib/src/gpu/prod_force.cu",
+  "source_lang": "cuda",
+  "status": "pending",
+  "risk": "medium",
+  "cuda_libs": [],
+  "algorithm": {
+    "summary": "Force derivative w.r.t. neighbors (radial, 1-channel). Simpler version of force_n_a: single dot product net_deriv * in_deriv per (neighbor, direction), atomicAdd to force[j_idx * 3 + direction].",
+    "data_layout": "Same as force_n_a but ndescrpt = nnei (1 channel).",
+    "parallel_strategy": "dim3 grid(nframes*nloc, (nnei+LEN-1)/LEN), dim3 block(LEN, 3)."
+  },
+  "cuda_constructs": {
+    "shared_memory": false,
+    "warp_shuffles": false,
+    "atomics": true,
+    "intrinsics": ["atomicAdd"],
+    "dynamic_shared_memory": false
+  },
+  "io_spec": {
+    "inputs": [
+      {"name": "net_deriv", "dtype": "FPTYPE", "shape": "(nrows, nnei)"},
+      {"name": "in_deriv", "dtype": "FPTYPE", "shape": "(nrows, nnei*3)"},
+      {"name": "nlist", "dtype": "int", "shape": "(nrows, nnei)"}
+    ],
+    "outputs": [
+      {"name": "force", "dtype": "FPTYPE", "shape": "(nframes*nall, 3)", "inout": "atomicAdd"}
+    ],
+    "template_params": ["FPTYPE"]
+  },
+  "reference": {
+    "cpu_counterpart": "source/lib/src/prod_force.cc",
+    "notes": "Same atomic pattern as force_n_a but simpler (no channel sum)."
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "id": "triton_radial_bwd_c",
+  "source": "triton",
+  "source_path": "deepmd/kernels/triton/sezm/radial_mix.py",
+  "source_lang": "triton",
+  "status": "pending",
+  "risk": "medium",
+  "summary": "Radial mixing backward (full): per-edge backward combining grad_x block computation and kernel gradient. Step 1: three input gradient blocks (disjoint coeff rows, plain stores). Step 2: kernel gradient — m=0 block solo, m=+-1 blocks summed in-register (SHARED flag) before store to compact slots, eliminating atomic add. Autotuned warp/stages.",
+  "triton_constructs": {
+    "tl.dot": false,
+    "tl.load_store_masks": true,
+    "tl.sum_reductions": true,
+    "tl.atomic_add": false,
+    "autotune_configs": true,
+    "block_pointers": false,
+    "num_warps": "autotuned (1-4)",
+    "num_stages": "autotuned (1-2)",
+    "tl.constexpr": ["LMAX", "RANK", "BLOCK_C"],
+    "libdevice": false
+  },
+  "io_spec": {
+    "inputs": ["grad_out", "x_local", "compact", "channel_basis"],
+    "outputs": ["grad_x_local (E,reduced_dim,C)", "grad_compact (E,degree_kernel_size,R)"],
+    "launch_grid": "(n_edge,)",
+    "block_sizes": {"BLOCK_C": "_tile_dim(channels)"}
+  },
+  "reference_hint": "_radial_mix_backward_reference"
+}

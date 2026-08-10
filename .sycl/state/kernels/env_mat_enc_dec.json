@@ -1,0 +1,77 @@
+{
+  "id": "env_mat_enc_dec",
+  "source": "cuda",
+  "source_path": "source/lib/src/gpu/prod_env_mat.cu",
+  "source_lang": "cuda",
+  "status": "migrated",
+  "risk": "low",
+  "cuda_libs": [],
+  "algorithm": {
+    "summary": "Test/demo encode-decode roundtrip for neighbor info. Encodes (type, dist, index) tuples into packed uint64 keys, then decodes back. Verifies bit packing correctness.",
+    "data_layout": "Flat 1D arrays of size_of_array.",
+    "parallel_strategy": "1D grid: (size + TPB - 1) / TPB blocks."
+  },
+  "cuda_constructs": {
+    "shared_memory": false,
+    "warp_shuffles": false,
+    "atomics": false,
+    "intrinsics": [
+      "bit packing (>>, <<)"
+    ],
+    "dynamic_shared_memory": false
+  },
+  "io_spec": {
+    "inputs": [
+      {
+        "name": "in_type",
+        "dtype": "int",
+        "shape": "size"
+      },
+      {
+        "name": "in_dist",
+        "dtype": "FPTYPE",
+        "shape": "size"
+      },
+      {
+        "name": "in_index",
+        "dtype": "int",
+        "shape": "size"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "key",
+        "dtype": "uint_64",
+        "shape": "size"
+      },
+      {
+        "name": "out_type",
+        "dtype": "int",
+        "shape": "size"
+      },
+      {
+        "name": "out_index",
+        "dtype": "int",
+        "shape": "size"
+      }
+    ],
+    "template_params": [
+      "FPTYPE"
+    ]
+  },
+  "reference": {
+    "cpu_counterpart": "source/lib/src/prod_env_mat.cc (test functions)",
+    "notes": "Utility kernel for verifying packing logic. Not performance-critical."
+  },
+  "sycl_impl": "source/lib/src/gpu/prod_env_mat_sycl.cpp",
+  "unit_test": {
+    "path": "source/lib/tests/env_mat_sycl_test.cpp",
+    "result": "pass",
+    "tolerance": {
+      "rtol": 1e-05,
+      "atol": 1e-06
+    },
+    "evidence": "test-env_mat_enc_dec-20260806T150549Z-04f876"
+  },
+  "target_style": "plain-sycl"
+}

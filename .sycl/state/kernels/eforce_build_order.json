@@ -1,0 +1,25 @@
+{
+  "id": "eforce_build_order",
+  "source": "cuda",
+  "source_path": "source/op/pt/edge_force_virial.cu",
+  "source_lang": "cuda",
+  "status": "migrated",
+  "risk": "low",
+  "cuda_libs": [],
+  "sycl_impl": "source/op/pt/edge_force_virial_sycl.cpp",
+  "target_style": "plain-sycl",
+  "algorithm": {
+    "summary": "Build CSR source ordering: atomicAdd-based per-node counter to construct source_order permutation from edge source indices."
+  },
+  "reference": {
+    "kind": "cpu-oracle",
+    "notes": "Manual CPU reference in test_edge_force_virial.cpp"
+  },
+  "unit_test": {
+    "path": "source/op/pt/test_edge_force_virial.cpp",
+    "result": "pass",
+    "tolerance": "exact (integer match)",
+    "tolerance_source": "self"
+  },
+  "unit_test.evidence": "test-eforce-20260806T160042Z-d1da05"
+}

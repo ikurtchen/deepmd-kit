@@ -1,0 +1,28 @@
+{
+  "id": "triton_env_mat_bwd",
+  "source": "triton",
+  "source_path": "deepmd/kernels/triton/env_mat.py",
+  "source_lang": "triton",
+  "status": "pending",
+  "risk": "medium",
+  "summary": "Closed-form environment matrix backward: analytic Jacobian d env / d d contracted against upstream gradients genv, gdiff, gsw. Per-slot d-gradient scattered with atomic_add to neighbor coord (+grad) and center coord (-sum). Smooth switch derivative wp = s'(L) included in radial coefficient. RADIAL constexpr drops 3-vector channels.",
+  "triton_constructs": {
+    "tl.dot": false,
+    "tl.load_store_masks": true,
+    "tl.sum_reductions": true,
+    "tl.atomic_add": true,
+    "autotune_configs": false,
+    "block_pointers": false,
+    "num_warps": null,
+    "num_stages": null,
+    "tl.constexpr": ["C", "RADIAL", "USE_EXP", "BLOCK_N"],
+    "libdevice": false
+  },
+  "io_spec": {
+    "inputs": ["coord", "nlist", "atype", "std", "genv (nf,nloc,nnei,C)", "gdiff (nf,nloc,nnei,3)", "gsw (nf,nloc,nnei)"],
+    "outputs": ["grad (nf,nall,3) zero-init, atomic-scattered"],
+    "launch_grid": "(nf*nloc,)",
+    "block_sizes": {"BLOCK_N": "next_pow2(nnei)"}
+  },
+  "reference_hint": "_env_mat_grad_coord_reference"
+}

@@ -1,0 +1,28 @@
+{
+  "id": "triton_wigner_fwd",
+  "source": "triton",
+  "source_path": "deepmd/kernels/triton/sezm/wigner_monomials.py",
+  "source_lang": "triton",
+  "status": "pending",
+  "risk": "medium",
+  "summary": "Wigner monomial computation forward: per-edge evaluation of quaternion monomial basis M[e,m] = q0^a_m * q1^b_m * q2^c_m * q3^d_m. Register power ladders (4x MAXP tuple), fully unrolled per-monomial products. EXPS flat tuple compiled as tl.constexpr. No intermediates touch DRAM. BLOCK_M=256 edges per program, 4 warps, 2 stages.",
+  "triton_constructs": {
+    "tl.dot": false,
+    "tl.load_store_masks": true,
+    "tl.sum_reductions": false,
+    "tl.atomic_add": false,
+    "autotune_configs": false,
+    "block_pointers": false,
+    "num_warps": 4,
+    "num_stages": 2,
+    "tl.constexpr": ["EXPS", "M", "MAXP", "BLOCK_M"],
+    "libdevice": false
+  },
+  "io_spec": {
+    "inputs": ["q (E,4) unit quaternions"],
+    "outputs": ["M (E,M) monomial design matrix"],
+    "launch_grid": "(cdiv(n_edge, 256),)",
+    "block_sizes": {"BLOCK_M": 256}
+  },
+  "reference_hint": "_monomials_reference (explicit power table + per-monomial products)"
+}

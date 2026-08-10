@@ -1,0 +1,35 @@
+{
+  "id": "nlist_build",
+  "kernel": "nlist_build_sycl",
+  "description": "Neighbor list construction with distance checks (all-pairs, nd_range<2>)",
+  "source_file": "source/lib/src/gpu/neighbor_list_sycl.cpp",
+  "bench_file": "source/lib/tests/bench_nlist_sycl.cpp",
+  "test_file": "source/lib/tests/nlist2_sycl_test.cpp",
+  "target_platform": "b70",
+  "baseline": {
+    "commit": "HEAD",
+    "bench_data": {
+      "fp32_large_2frm_512": {"median_ms": 0.0234, "shape": "nloc=512,nall=1024,nframes=2"},
+      "fp32_xl_1024": {"median_ms": 0.0374, "shape": "nloc=1024,nall=2048,nframes=1"}
+    },
+    "env": "env-cbe2d8d3",
+    "dtype": "fp32"
+  },
+  "best": {"commit": "HEAD", "median_ms": 0.0374, "shape": "fp32_xl_1024"},
+  "trials": [
+    {
+      "id": 1,
+      "hypothesis": "Try larger work-group size from 256 to 512 for better occupancy on the distance-check kernel",
+      "bottleneck_class": "unknown",
+      "commit": "HEAD",
+      "status": "rejected",
+      "result": {
+        "speedup_ratio": 0.99,
+        "detail": "fp32_xl_1024: 0.0374 -> 0.0378 (+1.1%), fp32_large_2frm_512: 0.0234 -> 0.0237 (+1.3%). All within noise (<2%). No meaningful improvement.",
+        "root_cause": "The compiler already saturates occupancy at WG=256; increasing to 512 only adds dispatch overhead without more concurrent waves."
+      }
+    }
+  ],
+  "stop_reason": "diminishing-returns",
+  "notes": "Only 1 meaningful optimization hypothesis (WG size tuning). Other potential trials (sub-group tuning, vec4) are unlikely to help this simple distance-check kernel which is memory-bound on reading coordinates."
+}

@@ -1,0 +1,40 @@
+{
+  "id": "tab_se_a_ggrad",
+  "source": "cuda",
+  "source_path": "source/lib/src/gpu/tabulate.cu",
+  "source_lang": "cuda",
+  "status": "pending",
+  "risk": "high",
+  "cuda_libs": [],
+  "algorithm": {
+    "summary": "Tabulate fusion SE_A second derivative (grad-grad). Thread-per-channel, sequential nnei loop. Applies product rule: dz_dy += (nnei-breakpoint) * (em * (res_grad * dz_xx + two_grad) + dz_dy_dem * res) for each MTILE component. Shares the sorted-padding early-exit mechanism with the forward kernel.",
+    "data_layout": "dz_dy (nloc, MTILE, last_layer_size), dz_dy_dem_x (nloc, nnei), dz_dy_dem (nloc, nnei, MTILE).",
+    "parallel_strategy": "<<<nloc, last_layer_size>>>: same as forward kernel pattern."
+  },
+  "cuda_constructs": {
+    "shared_memory": false,
+    "warp_shuffles": true,
+    "atomics": false,
+    "intrinsics": ["__shfl_sync (ago broadcast for sentinel)"],
+    "dynamic_shared_memory": false
+  },
+  "io_spec": {
+    "inputs": [
+      {"name": "table", "dtype": "FPTYPE", "shape": "(ntable, last_layer_size, 6)"},
+      {"name": "em_x", "dtype": "FPTYPE", "shape": "(nloc, nnei)"},
+      {"name": "em", "dtype": "FPTYPE", "shape": "(nloc, nnei, MTILE)"},
+      {"name": "two_embed", "dtype": "FPTYPE", "nullable": true},
+      {"name": "dz_dy_dem_x", "dtype": "FPTYPE", "shape": "(nloc, nnei)"},
+      {"name": "dz_dy_dem", "dtype": "FPTYPE", "shape": "(nloc, nnei, MTILE)"},
+      {"name": "dz_dy_dtwo", "dtype": "FPTYPE", "nullable": true}
+    ],
+    "outputs": [
+      {"name": "dz_dy", "dtype": "FPTYPE", "shape": "(nloc, MTILE, last_layer_size)"}
+    ],
+    "template_params": ["FPTYPE", "MTILE", "KTILE"]
+  },
+  "reference": {
+    "cpu_counterpart": "source/lib/src/tabulate.cc",
+    "notes": "Only uses warp shuffle for the ago broadcast (sentinel detection). Core loop is sequential per thread."
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "id": "triton_so2_rotate_fwd_at",
+  "source": "triton",
+  "source_path": "deepmd/kernels/triton/sezm/so2_rotation.py",
+  "source_lang": "triton",
+  "status": "pending",
+  "risk": "medium",
+  "summary": "Rotate to local backward dx: grad_x[src[e],d,c] += sum_m W[e, coeff[m], d] * grad_out[e,m,c]. Fused-gather GEMM (M=D, K=Dm, N=C) with tl.dot, IEEE fp32. Uses tl.atomic_add to scatter per-edge source gradient directly into zero-init grad_x — reset_to_zero autotune guard prevents trial-run pollution. BLOCK_N=_tile_dim(channels).",
+  "triton_constructs": {
+    "tl.dot": true,
+    "tl.load_store_masks": true,
+    "tl.sum_reductions": false,
+    "tl.atomic_add": true,
+    "autotune_configs": true,
+    "block_pointers": false,
+    "num_warps": "autotuned (1-8)",
+    "num_stages": "autotuned (2-4)",
+    "tl.constexpr": ["BLOCK_M", "BLOCK_K", "BLOCK_N"],
+    "libdevice": false
+  },
+  "io_spec": {
+    "inputs": ["grad_out (E,Dm,C)", "src (E,)", "wigner (E,D,D)", "coeff_index (Dm,)"],
+    "outputs": ["grad_x (N,D,C) atomic-scattered"],
+    "launch_grid": "(n_edge, cdiv(dim_full, BLOCK_M))",
+    "block_sizes": {"BLOCK_M": "autotuned", "BLOCK_K": "autotuned", "BLOCK_N": "_tile_dim(channels)"}
+  },
+  "reference_hint": "_rotate_to_local_bwd_eager (bmm W^T @ grad_out, index_add_ to grad_x)"
+}

@@ -1,0 +1,38 @@
+{
+  "id": "virial_grad_n_a",
+  "source": "cuda",
+  "source_path": "source/lib/src/gpu/prod_virial_grad.cu",
+  "source_lang": "cuda",
+  "status": "pending",
+  "risk": "medium",
+  "cuda_libs": [],
+  "algorithm": {
+    "summary": "Virial gradient w.r.t. neighbors (angular, backward). 3D grid: blockIdx.x batches center atoms, blockIdx.y = neighbor index, threadIdx.x = center atom within batch, threadIdx.y = descriptor channel (0-3). Loads grad (9-component global virial gradient) into shared memory, then for each (center, neighbor, channel) computes outer product tmp = rij * env_deriv, dot-product with grad_one, and accumulates to grad_net.",
+    "data_layout": "grad (9), env_deriv (nloc, nnei*12), rij (nloc, nnei*3), nlist (nloc, nnei), grad_net (nloc, nnei*4).",
+    "parallel_strategy": "dim3 grid((nloc+LEN-1)/LEN, nnei), dim3 block(LEN, 4). LEN = 128."
+  },
+  "cuda_constructs": {
+    "shared_memory": true,
+    "warp_shuffles": false,
+    "atomics": false,
+    "intrinsics": [],
+    "dynamic_shared_memory": false,
+    "__syncthreads": true
+  },
+  "io_spec": {
+    "inputs": [
+      {"name": "grad", "dtype": "FPTYPE", "shape": "9"},
+      {"name": "env_deriv", "dtype": "FPTYPE", "shape": "(nloc, nnei*12)"},
+      {"name": "rij", "dtype": "FPTYPE", "shape": "(nloc, nnei*3)"},
+      {"name": "nlist", "dtype": "int", "shape": "(nloc, nnei)"}
+    ],
+    "outputs": [
+      {"name": "grad_net", "dtype": "FPTYPE", "shape": "(nloc, nnei*4)", "inout": "subtracts"}
+    ],
+    "template_params": ["FPTYPE"]
+  },
+  "reference": {
+    "cpu_counterpart": "source/lib/src/prod_virial_grad.cc",
+    "notes": "Only 9 elements of shared memory. dev_dot9 computes 9-component dot product for the outer product contraction."
+  }
+}

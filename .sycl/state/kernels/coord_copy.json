@@ -1,0 +1,91 @@
+{
+  "id": "coord_copy",
+  "source": "cuda",
+  "source_path": "source/lib/src/gpu/coord.cu",
+  "source_lang": "cuda",
+  "status": "migrated",
+  "risk": "medium",
+  "cuda_libs": [],
+  "algorithm": {
+    "summary": "Copy and extend coordinates for neighbor list construction. Local atoms (idy < nloc) pass through directly - copy type, coord, and set mapping=idy. Ghost atoms (idy >= nloc) find their cell via binary search over sec_total_cellnum_map, look up the original atom, copy its type, and shift its coordinate by the PBC box vector. Output mapping tracks original atom index for each ghost.",
+    "data_layout": "Coordinates (nloc/nall, 3) with type arrays. Cell maps provide the level of indirection for ghost atoms.",
+    "parallel_strategy": "1D grid: (nall + TPB - 1) / TPB blocks, one thread per output atom."
+  },
+  "cuda_constructs": {
+    "shared_memory": false,
+    "warp_shuffles": false,
+    "atomics": false,
+    "intrinsics": [
+      "inter2Phys for coordinate shift"
+    ],
+    "dynamic_shared_memory": false
+  },
+  "io_spec": {
+    "inputs": [
+      {
+        "name": "in_c",
+        "dtype": "FPTYPE",
+        "shape": "(nloc, 3)"
+      },
+      {
+        "name": "in_t",
+        "dtype": "int",
+        "shape": "nloc"
+      },
+      {
+        "name": "cell_map",
+        "dtype": "int",
+        "shape": "total_cellnum"
+      },
+      {
+        "name": "cell_shift_map",
+        "dtype": "int",
+        "shape": "(total_cellnum, 3)"
+      },
+      {
+        "name": "sec_loc/total_cellnum_map",
+        "dtype": "int",
+        "shape": "loc_cellnum+1 / total_cellnum+1"
+      },
+      {
+        "name": "loc_clist",
+        "dtype": "int"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "out_c",
+        "dtype": "FPTYPE",
+        "shape": "(nall, 3)"
+      },
+      {
+        "name": "out_t",
+        "dtype": "int",
+        "shape": "nall"
+      },
+      {
+        "name": "mapping",
+        "dtype": "int",
+        "shape": "nall"
+      }
+    ],
+    "template_params": [
+      "FPTYPE"
+    ]
+  },
+  "reference": {
+    "cpu_counterpart": "source/lib/src/coord.cc (copy_coord_cpu)",
+    "notes": "Ghost atom cell-finding uses sequential scan of cellnum_map prefixes - may diverge significantly."
+  },
+  "sycl_impl": "source/lib/src/gpu/coord_sycl.cpp",
+  "unit_test": {
+    "path": "source/lib/tests/coord_sycl_test.cpp",
+    "result": "pass",
+    "tolerance": {
+      "rtol": 1e-05,
+      "atol": 1e-06
+    },
+    "evidence": "test-coord_norm-20260806T150549Z-7daa8e"
+  },
+  "target_style": "plain-sycl"
+}

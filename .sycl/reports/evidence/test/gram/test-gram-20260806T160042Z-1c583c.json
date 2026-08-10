@@ -1,0 +1,46 @@
+{
+  "schema": "sycl-agent/run-record",
+  "run_id": "test-gram-20260806T160042Z-1c583c",
+  "class": "test",
+  "subject": "gram",
+  "label": "migrate",
+  "phase": "migrate",
+  "ts": "2026-08-06T16:00:44Z",
+  "duration_s": 2.384,
+  "command": "/tmp/test_gram",
+  "via": "run.sh test",
+  "runner": {
+    "mode": "remote",
+    "host": "10.239.98.41",
+    "workdir": "/workspace/deepmd-kit"
+  },
+  "env_fingerprint": "env-88c2a2c1",
+  "commit": "95cd8e52",
+  "dirty": true,
+  "exit_code": 0,
+  "verdict": "pass",
+  "log": "evidence/test/gram/test-gram-20260806T160042Z-1c583c.log",
+  "log_sha256": "18574d0f8b619b7bf5d2b78ff4ff6507dff39f375d956a956d9c8074e9c895db",
+  "log_bytes": 861,
+  "log_truncated": false,
+  "artifacts": [],
+  "measurements": {
+    "reference": "cpu-oracle, fp32 accum",
+    "tolerance": {
+      "rtol": 0.001,
+      "atol": 1e-06
+    },
+    "shape": "n_node=10,ng=64,axis=4,BASIS_DIM=4/9",
+    "dtype": "fp32",
+    "seed": 42
+  },
+  "extracted": {
+    "verdict_tokens": [
+      "PASS",
+      "PASS",
+      "PASS",
+      "PASS",
+      "PASS"
+    ]
+  }
+}

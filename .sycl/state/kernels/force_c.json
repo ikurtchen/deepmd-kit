@@ -1,0 +1,37 @@
+{
+  "id": "force_c",
+  "source": "cuda",
+  "source_path": "source/lib/src/gpu/prod_force.cu",
+  "source_lang": "cuda",
+  "status": "pending",
+  "risk": "medium",
+  "cuda_libs": [],
+  "algorithm": {
+    "summary": "Compute force derivative w.r.t. center atom. For each center atom (bid), all threads in the block participate in a shared memory reduction: each thread accumulates net_deriv * in_deriv over ndescrpt entries in a grid-stride loop, then a tree reduction in shared memory (halving stride). The 3 force components (x,y,z) are reduced in 3 parallel shared memory banks interleaved as data[jj*TPB + tid]. Thread 0 writes the final result to force array.",
+    "data_layout": "force (nframes*nall, 3), net_deriv (nrows, ndescrpt), in_deriv (nrows, ndescrpt*3).",
+    "parallel_strategy": "<<<nframes*nloc, TPB>>>: one block per center atom. Shared memory reduction: TPB elements per component (3x TPB total)."
+  },
+  "cuda_constructs": {
+    "shared_memory": true,
+    "warp_shuffles": false,
+    "atomics": false,
+    "intrinsics": [],
+    "dynamic_shared_memory": false,
+    "__syncthreads": true
+  },
+  "io_spec": {
+    "inputs": [
+      {"name": "net_deriv", "dtype": "FPTYPE", "shape": "(nrows, ndescrpt)"},
+      {"name": "in_deriv", "dtype": "FPTYPE", "shape": "(nrows, ndescrpt*3)"},
+      {"name": "ndescrpt", "dtype": "int"}
+    ],
+    "outputs": [
+      {"name": "force", "dtype": "FPTYPE", "shape": "(nframes*nall, 3)", "inout": "accumulates (subtracts)"}
+    ],
+    "template_params": ["FPTYPE", "THREADS_PER_BLOCK"]
+  },
+  "reference": {
+    "cpu_counterpart": "source/lib/src/prod_force.cc (prod_force_a_cpu / prod_force_r_cpu)",
+    "notes": "Shared memory reduction is a standard pattern. The 3-way interleaved layout data[jj*TPB + tid] requires careful indexing in SYCL. TPB = 256."
+  }
+}

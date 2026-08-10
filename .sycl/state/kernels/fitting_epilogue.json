@@ -1,0 +1,25 @@
+{
+  "id": "fitting_epilogue",
+  "source": "cuda",
+  "source_path": "source/op/pt/graph_fitting.cu",
+  "source_lang": "cuda",
+  "status": "migrated",
+  "risk": "medium",
+  "cuda_libs": [],
+  "sycl_impl": "source/op/pt/graph_fitting_sycl.cpp",
+  "target_style": "plain-sycl",
+  "algorithm": {
+    "summary": "Fitting layer epilogue: fused bias-add, activation (tanh/silu), timestep multiply, identity residual, and activation derivative store. float4 lane, row-major (N, width)."
+  },
+  "reference": {
+    "kind": "cpu-oracle",
+    "notes": "Manual CPU reference in test_graph_fitting.cpp"
+  },
+  "unit_test": {
+    "path": "source/op/pt/test_graph_fitting.cpp",
+    "result": "pass",
+    "tolerance": "rtol=1e-4, atol=1e-6",
+    "tolerance_source": "self"
+  },
+  "unit_test.evidence": "test-fitting-20260806T160041Z-682e4a"
+}

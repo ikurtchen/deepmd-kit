@@ -1,0 +1,28 @@
+{
+  "id": "triton_edge_conv_fwd",
+  "source": "triton",
+  "source_path": "deepmd/kernels/triton/dpa1/edge_conv.py",
+  "source_lang": "triton",
+  "status": "pending",
+  "risk": "medium",
+  "summary": "Edge convolution forward: node-parallel CSR segment reduction over dst-sorted edges. Streams BLOCK_E edges, forms gg in registers (activation + resnet + type gate + edge_mask), accumulates 4 moment rows (s, rx, ry, rz) via tl.sum over edge axis. No global atomics — contention-free register reduction. Channel axis padded to next_pow2(NG).",
+  "triton_constructs": {
+    "tl.dot": false,
+    "tl.load_store_masks": true,
+    "tl.sum_reductions": true,
+    "tl.atomic_add": false,
+    "autotune_configs": false,
+    "block_pointers": false,
+    "num_warps": "resolved via resolve_edge_config per (ng, H1)",
+    "num_stages": null,
+    "tl.constexpr": ["NG", "NGP", "H1", "RESNET_MULT", "ACT", "GATED", "BE"],
+    "libdevice": false
+  },
+  "io_spec": {
+    "inputs": ["z2 (E,NG)", "h1 (E,H1)", "idt (NG,)", "tt (P,NG)", "idx (E,)", "sw (E,)", "rr (E,4)", "mask (E,)", "order (E,)", "segptr (N+1,)"],
+    "outputs": ["gr (N,4,NG)"],
+    "launch_grid": "(n_node,)",
+    "block_sizes": {"BE": "tuned per shape key via tile_configs"}
+  },
+  "reference_hint": "_edge_conv_reference in edge_conv.py"
+}

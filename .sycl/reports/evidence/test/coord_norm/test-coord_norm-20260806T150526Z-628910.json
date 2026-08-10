@@ -1,0 +1,39 @@
+{
+  "schema": "sycl-agent/run-record",
+  "run_id": "test-coord_norm-20260806T150526Z-628910",
+  "class": "test",
+  "subject": "coord_norm",
+  "label": "migrate",
+  "phase": "migrate",
+  "ts": "2026-08-06T15:05:28Z",
+  "duration_s": 2.221,
+  "command": "icpx\\ -fsycl\\ -O3\\ -I\\ source/lib/include\\ -I\\ source/lib/src/gpu\\ source/lib/tests/coord_sycl_test.cpp\\ source/lib/src/gpu/coord_sycl.cpp\\ -o\\ /tmp/test_coord\\ \\&\\&\\ /tmp/test_coord",
+  "via": "run.sh test",
+  "runner": {
+    "mode": "remote",
+    "host": "10.239.98.41",
+    "workdir": "/workspace/deepmd-kit"
+  },
+  "env_fingerprint": "env-88c2a2c1",
+  "commit": "95cd8e52",
+  "dirty": true,
+  "exit_code": 127,
+  "verdict": "fail",
+  "log": "evidence/test/coord_norm/test-coord_norm-20260806T150526Z-628910.log",
+  "log_sha256": "61bca88e6e4fa10de0866359ccac38ee65947eda32aa22f699762e56bfa17dd2",
+  "log_bytes": 1074,
+  "log_truncated": false,
+  "artifacts": [],
+  "measurements": {
+    "reference": "cpu oracle: normalize_coord_cpu from coord.cu math",
+    "tolerance": {
+      "rtol": 1e-05,
+      "atol": 1e-06,
+      "source": "gelu_sycl_test.cpp:allclose"
+    },
+    "shape": "natom=8",
+    "dtype": "fp64",
+    "seed": 0
+  },
+  "extracted": {}
+}

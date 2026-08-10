@@ -31,8 +31,7 @@ void convert_to_phys_cpu(FPTYPE* rp,
                          const Region<FPTYPE>& region,
                          const FPTYPE* ri);
 
-#if GOOGLE_CUDA || TENSORFLOW_USE_ROCM
-// only for unittest
+#if GOOGLE_CUDA || TENSORFLOW_USE_ROCM || DEEPMD_USE_SYCL
 template <typename FPTYPE>
 void convert_to_inter_gpu(FPTYPE* ri,
                           const Region<FPTYPE>& region,
@@ -45,6 +44,6 @@ void convert_to_phys_gpu(FPTYPE* rp,
 
 template <typename FPTYPE>
 void volume_gpu(FPTYPE* volume, const Region<FPTYPE>& region);
-#endif  // GOOGLE_CUDA || TENSORFLOW_USE_ROCM
+#endif  // GOOGLE_CUDA || TENSORFLOW_USE_ROCM || DEEPMD_USE_SYCL
 
 }  // namespace deepmd

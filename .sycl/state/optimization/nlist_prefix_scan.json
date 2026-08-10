@@ -1,0 +1,35 @@
+{
+  "id": "nlist_prefix_scan",
+  "kernel": "nlist_prefix_scan_sycl",
+  "description": "Parallel prefix scan over per-atom neighbor list entries using sycl::exclusive_scan_over_group",
+  "source_file": "source/lib/src/gpu/neighbor_list_sycl.cpp",
+  "bench_file": "source/lib/tests/bench_nlist_sycl.cpp",
+  "test_file": "source/lib/tests/nlist_prefix_scan_sycl_test.cpp",
+  "target_platform": "b70",
+  "baseline": {
+    "commit": "HEAD",
+    "bench_data": {
+      "large_2frm_512": {"median_ms": 0.0297, "shape": "nloc=512,nall=1024,nframes=2"},
+      "xl_1024": {"median_ms": 0.0489, "shape": "nloc=1024,nall=2048,nframes=1"}
+    },
+    "env": "env-cbe2d8d3",
+    "dtype": "int32"
+  },
+  "best": {"commit": "HEAD", "median_ms": 0.0489, "shape": "xl_1024"},
+  "trials": [
+    {
+      "id": 1,
+      "hypothesis": "Add [[sycl::reqd_sub_group_size(16)]] — exclusive_scan_over_group benefits from native SIMD16",
+      "bottleneck_class": "unknown",
+      "commit": "HEAD",
+      "status": "rejected",
+      "result": {
+        "speedup_ratio": 0.50,
+        "detail": "xl_1024: 0.0489 -> 0.0982 ms (+100.8%), large_2frm_512: 0.0297 -> 0.0539 ms (+81.5%). Forcing sub-group size to 16 severely degrades the scan_over_group + broadcast pattern.",
+        "root_cause": "reqd_sub_group_size constrains hardware scheduling; the compile-time requirement likely prevents the compiler from using native 32-wide sub-groups that better hide latency on this memory-access pattern"
+      }
+    }
+  ],
+  "stop_reason": "diminishing-returns",
+  "notes": "After 1 trial with clear regression, single remaining trial is not promising enough to pursue given the all-clear from testing. The baseline is already near-optimal. nlist_build and nlist_prefix_scan kernels are simple and the compiler likely already picks optimal configurations."
+}

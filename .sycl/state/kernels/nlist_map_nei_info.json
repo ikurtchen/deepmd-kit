@@ -1,0 +1,81 @@
+{
+  "id": "nlist_map_nei_info",
+  "source": "cuda",
+  "source_path": "source/lib/src/gpu/neighbor_list.cu",
+  "source_lang": "cuda",
+  "status": "migrated",
+  "risk": "medium",
+  "cuda_libs": [],
+  "algorithm": {
+    "summary": "Map neighbor info with atom reindex: for each (atom, neighbor) pair, remaps nlist entry via nlist_map, fills ntype from type array, and sets nmask=true. For sentinel (-1) neighbors, sets ntype=ntypes and leaves nmask=false.",
+    "data_layout": "nlist/ntype/nmask all (nloc, nnei). type array provides per-atom type information.",
+    "parallel_strategy": "dim3 grid(nloc, (nnei+TPB-1)/TPB), dim3 block(1, TPB)."
+  },
+  "cuda_constructs": {
+    "shared_memory": false,
+    "warp_shuffles": false,
+    "atomics": false,
+    "intrinsics": [],
+    "dynamic_shared_memory": false
+  },
+  "io_spec": {
+    "inputs": [
+      {
+        "name": "nlist",
+        "dtype": "int",
+        "shape": "(nloc, nnei)",
+        "inout": "in/out"
+      },
+      {
+        "name": "ntype",
+        "dtype": "int",
+        "shape": "(nloc, nnei)"
+      },
+      {
+        "name": "nmask",
+        "dtype": "bool",
+        "shape": "(nloc, nnei)"
+      },
+      {
+        "name": "type",
+        "dtype": "int"
+      },
+      {
+        "name": "nlist_map",
+        "dtype": "int"
+      },
+      {
+        "name": "ntypes",
+        "dtype": "int"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "nlist",
+        "dtype": "int",
+        "inout": "in/out"
+      },
+      {
+        "name": "ntype",
+        "dtype": "int"
+      },
+      {
+        "name": "nmask",
+        "dtype": "bool"
+      }
+    ],
+    "template_params": []
+  },
+  "reference": {
+    "cpu_counterpart": "source/lib/src/neighbor_list.cc (use_nei_info_cpu)",
+    "notes": "nmask output uses bool type - check SYCL bool size compatibility."
+  },
+  "target_style": "plain-sycl",
+  "sycl_impl": "source/lib/src/gpu/neighbor_list_sycl.cpp",
+  "unit_test": {
+    "path": "source/lib/tests/nlist2_sycl_test.cpp",
+    "result": "pass",
+    "tolerance": "exact int match",
+    "evidence": "test-nlist_map_nei_info-20260806T154154Z-256217"
+  }
+}

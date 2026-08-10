@@ -1,0 +1,127 @@
+{
+  "schema": "sycl-agent/metrics",
+  "unit": {
+    "time": "seconds",
+    "cost": "USD (if reported) and/or tokens (uncached + cached) and/or GitHub AI credits / premium requests"
+  },
+  "session": {
+    "elapsed_wall_seconds": 258048,
+    "active_wall_seconds": 257808,
+    "observed_span_seconds": 258048,
+    "observed_work_seconds": 10252,
+    "observed_snapshots": 12,
+    "started_at": "2026-08-06T14:18:14Z",
+    "ended_at": "2026-08-09T13:59:02Z"
+  },
+  "totals": {
+    "wall_clock_seconds": 257808,
+    "elapsed_wall_seconds": 257819,
+    "tokens_in": 14583900,
+    "tokens_out": 727581,
+    "cache_read": 92563712,
+    "cache_write": 0,
+    "tokens_total": 107875193,
+    "requests": 0,
+    "credits": 0.0,
+    "cost_usd": 0.0
+  },
+  "phases": {
+    "detect": {
+      "wall_clock_seconds": 188,
+      "elapsed_wall_seconds": 193,
+      "tokens_in": 267098,
+      "tokens_out": 12088,
+      "cache_read": 872448,
+      "cache_write": 0,
+      "tokens_total": 1151634,
+      "requests": 0,
+      "credits": 0.0,
+      "cost_usd": 0.0
+    },
+    "inventory": {
+      "wall_clock_seconds": 1251,
+      "elapsed_wall_seconds": 1257,
+      "tokens_in": 1558107,
+      "tokens_out": 89859,
+      "cache_read": 3069696,
+      "cache_write": 0,
+      "tokens_total": 4717662,
+      "requests": 0,
+      "credits": 0.0,
+      "cost_usd": 0.0
+    },
+    "migrate": {
+      "wall_clock_seconds": 132054,
+      "elapsed_wall_seconds": 132054,
+      "tokens_in": 9631325,
+      "tokens_out": 366186,
+      "cache_read": 45914880,
+      "cache_write": 0,
+      "tokens_total": 55912391,
+      "requests": 0,
+      "credits": 0.0,
+      "cost_usd": 0.0
+    },
+    "integrate": {
+      "wall_clock_seconds": 119850,
+      "elapsed_wall_seconds": 119850,
+      "tokens_in": 870488,
+      "tokens_out": 35344,
+      "cache_read": 7532288,
+      "cache_write": 0,
+      "tokens_total": 8438120,
+      "requests": 0,
+      "credits": 0.0,
+      "cost_usd": 0.0
+    },
+    "profile-e2e": {
+      "wall_clock_seconds": 1130,
+      "elapsed_wall_seconds": 1130,
+      "tokens_in": 413331,
+      "tokens_out": 79859,
+      "cache_read": 5478656,
+      "cache_write": 0,
+      "tokens_total": 5971846,
+      "requests": 0,
+      "credits": 0.0,
+      "cost_usd": 0.0
+    },
+    "optimize": {
+      "wall_clock_seconds": 3188,
+      "elapsed_wall_seconds": 3188,
+      "tokens_in": 1698838,
+      "tokens_out": 142469,
+      "cache_read": 29129984,
+      "cache_write": 0,
+      "tokens_total": 30971291,
+      "requests": 0,
+      "credits": 0.0,
+      "cost_usd": 0.0
+    },
+    "done": {
+      "wall_clock_seconds": 54,
+      "elapsed_wall_seconds": 54,
+      "tokens_in": 144713,
+      "tokens_out": 1776,
+      "cache_read": 565760,
+      "cache_write": 0,
+      "tokens_total": 712249,
+      "requests": 0,
+      "credits": 0.0,
+      "cost_usd": 0.0
+    },
+    "report": {
+      "wall_clock_seconds": 93,
+      "elapsed_wall_seconds": 93,
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "cache_read": 0,
+      "cache_write": 0,
+      "tokens_total": 0,
+      "requests": 0,
+      "credits": 0.0,
+      "cost_usd": 0.0
+    }
+  },
+  "updated_at": "2026-08-09T15:43:13Z"
+}

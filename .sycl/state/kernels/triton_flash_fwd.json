@@ -1,0 +1,28 @@
+{
+  "id": "triton_flash_fwd",
+  "source": "triton",
+  "source_path": "deepmd/kernels/triton/sezm/flash_atten.py",
+  "source_lang": "triton",
+  "status": "pending",
+  "risk": "high",
+  "summary": "Flash attention forward: per-node CSR segment reduction of block-diagonal rotate-back + softmax weighting. One program per destination node, streams edges in CSR order. per edge: block-diagonal rotate_back from x_local (per-degree register vectors, structural non-zeros only), weighted by alpha (reduced per (focus,head) group), accumulated into DIM-row register tuple. Rescale applied once per row at final store. DIM = (lmax+1)^2. No atomics — contention-free segmented reduction. sycl-tla candidate (rotate-back GEMM).",
+  "triton_constructs": {
+    "tl.dot": false,
+    "tl.load_store_masks": true,
+    "tl.sum_reductions": true,
+    "tl.atomic_add": false,
+    "autotune_configs": true,
+    "block_pointers": false,
+    "num_warps": "autotuned (1-4)",
+    "num_stages": "autotuned (1-2)",
+    "tl.constexpr": ["LMAX", "CF", "HEAD_DIM", "BLOCK_C"],
+    "libdevice": false
+  },
+  "io_spec": {
+    "inputs": ["x_local (E,F,Dm,Cf)", "wigner_dt (E,D,D)", "rescale (D,)", "alpha (E,F,H)", "order (E,)", "row_ptr (N+1,)"],
+    "outputs": ["pre_gate (N,D,C_wide)"],
+    "launch_grid": "(n_nodes,)",
+    "block_sizes": {"BLOCK_C": "_tile_dim(C_wide)"}
+  },
+  "reference_hint": "flash_atten_aggregate_reference (rotate_back + index_add_)"
+}

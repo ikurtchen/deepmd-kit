@@ -1,0 +1,28 @@
+{
+  "id": "triton_so2_mix_fwd_at",
+  "source": "triton",
+  "source_path": "deepmd/kernels/triton/sezm/so2_rotation.py",
+  "source_lang": "triton",
+  "status": "pending",
+  "risk": "medium",
+  "summary": "Block-diagonal rotate-back forward with per-focus layout: out[e, l^2+j, c] = sum_m W[e, l^2+j, l^2+l+m] * x_local[e, f, (l,m), cf] with c = f*CF+cf. Folds (F,Dm,Cf)->(Dm,C_wide) transpose into addressing — no explicit copy. Fully unrolled, FOCUS_DIM constexpr.",
+  "triton_constructs": {
+    "tl.dot": false,
+    "tl.load_store_masks": true,
+    "tl.sum_reductions": false,
+    "tl.atomic_add": false,
+    "autotune_configs": true,
+    "block_pointers": false,
+    "num_warps": "autotuned (1-4)",
+    "num_stages": "autotuned (1-2)",
+    "tl.constexpr": ["LMAX", "FOCUS_DIM", "BLOCK_C"],
+    "libdevice": false
+  },
+  "io_spec": {
+    "inputs": ["x_local (E,F,Dm,Cf)", "wigner (E,D,D)"],
+    "outputs": ["out (E,D,F*Cf)"],
+    "launch_grid": "(n_edge,)",
+    "block_sizes": {"BLOCK_C": "_tile_dim(channels)"}
+  },
+  "reference_hint": "per-focus x_local layout rotate_back"
+}

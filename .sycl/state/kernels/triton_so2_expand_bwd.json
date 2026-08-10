@@ -1,0 +1,28 @@
+{
+  "id": "triton_so2_expand_bwd",
+  "source": "triton",
+  "source_path": "deepmd/kernels/triton/sezm/so2_rotation.py",
+  "source_lang": "triton",
+  "status": "pending",
+  "risk": "low",
+  "summary": "Expand SO(2) coefficients backward: gather grad_full rows back into reduced layout slots via inverse coeff_index mapping. Element-wise with masks. Low risk.",
+  "triton_constructs": {
+    "tl.dot": false,
+    "tl.load_store_masks": true,
+    "tl.sum_reductions": false,
+    "tl.atomic_add": false,
+    "autotune_configs": false,
+    "block_pointers": false,
+    "num_warps": 1,
+    "num_stages": 1,
+    "tl.constexpr": ["LMAX"],
+    "libdevice": false
+  },
+  "io_spec": {
+    "inputs": ["grad_full (E,D,C)", "coeff_index (Dm,)"],
+    "outputs": ["grad_reduced (E,3*lmax+1,C)"],
+    "launch_grid": "(n_edge,)",
+    "block_sizes": null
+  },
+  "reference_hint": "index_select on grad_full rows in expand_so2 backward"
+}

@@ -1,0 +1,46 @@
+{
+  "schema": "sycl-agent/run-record",
+  "run_id": "test-fitting-20260806T160041Z-682e4a",
+  "class": "test",
+  "subject": "fitting",
+  "label": "migrate",
+  "phase": "migrate",
+  "ts": "2026-08-06T16:00:44Z",
+  "duration_s": 2.397,
+  "command": "/tmp/test_graph_fitting",
+  "via": "run.sh test",
+  "runner": {
+    "mode": "remote",
+    "host": "10.239.98.41",
+    "workdir": "/workspace/deepmd-kit"
+  },
+  "env_fingerprint": "env-88c2a2c1",
+  "commit": "95cd8e52",
+  "dirty": true,
+  "exit_code": 0,
+  "verdict": "pass",
+  "log": "evidence/test/fitting/test-fitting-20260806T160041Z-682e4a.log",
+  "log_sha256": "3adb841c69a435b1ed4eba63af15ee0547b138111871f6f369d24eb532687bd6",
+  "log_bytes": 816,
+  "log_truncated": false,
+  "artifacts": [],
+  "measurements": {
+    "reference": "cpu-oracle, fp32 accum",
+    "tolerance": {
+      "rtol": 0.0001,
+      "atol": 1e-06
+    },
+    "shape": "N=100,C=64,N_50_C=128,N_50_C=64",
+    "dtype": "fp32",
+    "seed": 42
+  },
+  "extracted": {
+    "verdict_tokens": [
+      "PASS",
+      "PASS",
+      "PASS",
+      "PASS",
+      "PASS"
+    ]
+  }
+}

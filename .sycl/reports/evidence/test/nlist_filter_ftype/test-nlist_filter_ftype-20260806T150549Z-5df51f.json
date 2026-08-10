@@ -1,0 +1,43 @@
+{
+  "schema": "sycl-agent/run-record",
+  "run_id": "test-nlist_filter_ftype-20260806T150549Z-5df51f",
+  "class": "test",
+  "subject": "nlist_filter_ftype",
+  "label": "migrate",
+  "phase": "migrate",
+  "ts": "2026-08-06T15:05:52Z",
+  "duration_s": 2.364,
+  "command": "/tmp/test_nlist",
+  "via": "run.sh test",
+  "runner": {
+    "mode": "remote",
+    "host": "10.239.98.41",
+    "workdir": "/workspace/deepmd-kit"
+  },
+  "env_fingerprint": "env-88c2a2c1",
+  "commit": "95cd8e52",
+  "dirty": true,
+  "exit_code": 0,
+  "verdict": "pass",
+  "log": "evidence/test/nlist_filter_ftype/test-nlist_filter_ftype-20260806T150549Z-5df51f.log",
+  "log_sha256": "05ce22701cb1951b649f144723a0b3e27c0a0f9919ff8d2b6cb6d950114b8ee1",
+  "log_bytes": 813,
+  "log_truncated": false,
+  "artifacts": [],
+  "measurements": {
+    "reference": "cpu oracle: element-wise conditional mapping",
+    "tolerance": {
+      "rtol": 1e-05,
+      "atol": 1e-06,
+      "source": "exact int comparison"
+    },
+    "shape": "nloc=10",
+    "dtype": "int32",
+    "seed": 0
+  },
+  "extracted": {
+    "verdict_tokens": [
+      "PASS"
+    ]
+  }
+}

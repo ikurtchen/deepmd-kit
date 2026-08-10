@@ -1,0 +1,60 @@
+{
+  "id": "region_inter2phys",
+  "source": "cuda",
+  "source_path": "source/lib/src/gpu/region.cu",
+  "source_lang": "cuda",
+  "status": "migrated",
+  "risk": "low",
+  "cuda_libs": [],
+  "algorithm": {
+    "summary": "Convert internal (fractional) coordinates to physical coordinates: tensorTransDotVector(phys, inter, boxt). Computes phys[k] = sum_j inter[j] * boxt[j,k].",
+    "data_layout": "inter (3,), phys (3,), boxt (3x3 row-major).",
+    "parallel_strategy": "<<<1, 1>>>: single thread (test utility)."
+  },
+  "cuda_constructs": {
+    "shared_memory": false,
+    "warp_shuffles": false,
+    "atomics": false,
+    "intrinsics": [],
+    "dynamic_shared_memory": false
+  },
+  "io_spec": {
+    "inputs": [
+      {
+        "name": "inter",
+        "dtype": "FPTYPE",
+        "shape": "3"
+      },
+      {
+        "name": "boxt",
+        "dtype": "FPTYPE",
+        "shape": "(3, 3)"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "phys",
+        "dtype": "FPTYPE",
+        "shape": "3"
+      }
+    ],
+    "template_params": [
+      "FPTYPE"
+    ]
+  },
+  "reference": {
+    "cpu_counterpart": "source/lib/include/region.cuh (inter2Phys device inline)",
+    "notes": "Wraps device inline. Trivially portable."
+  },
+  "sycl_impl": "source/lib/src/gpu/region_sycl.cpp",
+  "unit_test": {
+    "path": "source/lib/tests/region_sycl_test.cpp",
+    "result": "pass",
+    "tolerance": {
+      "rtol": 1e-05,
+      "atol": 1e-06
+    },
+    "evidence": "test-region_phys2inter-20260806T150549Z-572983"
+  },
+  "target_style": "plain-sycl"
+}

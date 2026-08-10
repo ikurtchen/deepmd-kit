@@ -1,0 +1,37 @@
+{
+  "id": "virial_n_r",
+  "source": "cuda",
+  "source_path": "source/lib/src/gpu/prod_virial.cu",
+  "source_lang": "cuda",
+  "status": "pending",
+  "risk": "medium",
+  "cuda_libs": [],
+  "algorithm": {
+    "summary": "Virial derivative w.r.t. neighbors (radial). Simpler version: single channel, no sum over idw. atomicAdd(atom_virial + j_idx*9 + idz, net_deriv * rij[dd1] * in_deriv[dd0]).",
+    "data_layout": "Same as virial_n_a but ndescrpt = nnei.",
+    "parallel_strategy": "dim3 grid(nloc, (nnei+LEN-1)/LEN), dim3 block(LEN, 9)."
+  },
+  "cuda_constructs": {
+    "shared_memory": false,
+    "warp_shuffles": false,
+    "atomics": true,
+    "intrinsics": ["atomicAdd"],
+    "dynamic_shared_memory": false
+  },
+  "io_spec": {
+    "inputs": [
+      {"name": "net_deriv", "dtype": "FPTYPE", "shape": "(nloc, nnei)"},
+      {"name": "in_deriv", "dtype": "FPTYPE", "shape": "(nloc, nnei*3)"},
+      {"name": "rij", "dtype": "FPTYPE", "shape": "(nloc, nnei*3)"},
+      {"name": "nlist", "dtype": "int", "shape": "(nloc, nnei)"}
+    ],
+    "outputs": [
+      {"name": "atom_virial", "dtype": "FPTYPE", "shape": "(nall, 9)", "inout": "atomicAdd"}
+    ],
+    "template_params": ["FPTYPE"]
+  },
+  "reference": {
+    "cpu_counterpart": "source/lib/src/prod_virial.cc",
+    "notes": "Same atomicAdd pattern, simpler computation."
+  }
+}

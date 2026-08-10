@@ -1,0 +1,45 @@
+{
+  "schema": "sycl-agent/run-record",
+  "run_id": "test-region_phys2inter-20260806T150549Z-572983",
+  "class": "test",
+  "subject": "region_phys2inter",
+  "label": "migrate",
+  "phase": "migrate",
+  "ts": "2026-08-06T15:05:52Z",
+  "duration_s": 2.364,
+  "command": "/tmp/test_region",
+  "via": "run.sh test",
+  "runner": {
+    "mode": "remote",
+    "host": "10.239.98.41",
+    "workdir": "/workspace/deepmd-kit"
+  },
+  "env_fingerprint": "env-88c2a2c1",
+  "commit": "95cd8e52",
+  "dirty": true,
+  "exit_code": 0,
+  "verdict": "pass",
+  "log": "evidence/test/region_phys2inter/test-region_phys2inter-20260806T150549Z-572983.log",
+  "log_sha256": "ca67175a6ee6546a9ffbab9497f8677c78b2675a52692cd7c0f5144e309827cc",
+  "log_bytes": 895,
+  "log_truncated": false,
+  "artifacts": [],
+  "measurements": {
+    "reference": "cpu oracle: phys2Inter_cpu",
+    "tolerance": {
+      "rtol": 1e-05,
+      "atol": 1e-06,
+      "source": "gelu_sycl_test.cpp:allclose"
+    },
+    "shape": "n=3",
+    "dtype": "fp64",
+    "seed": 0
+  },
+  "extracted": {
+    "verdict_tokens": [
+      "PASS",
+      "PASS",
+      "PASS"
+    ]
+  }
+}

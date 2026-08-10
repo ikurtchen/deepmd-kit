@@ -1,0 +1,69 @@
+{
+  "id": "force_n_a",
+  "description": "force_deriv_wrt_neighbors_a_sycl_kernel — force derivative wrt neighbors for se_atten",
+  "source_file": "source/lib/src/gpu/prod_force_sycl.cpp",
+  "kernel_name": "force_deriv_wrt_neighbors_a_sycl_kernel",
+  "baseline": {
+    "commit": "dc1e2fd3",
+    "date": "2026-08-08",
+    "device": "Intel(R) Graphics [0xe223]",
+    "benchmarks": {
+      "FP32_large_1024_ms": 0.1071,
+      "FP64_large_1024_ms": 0.1300
+    }
+  },
+  "optimized": {
+    "FP32_large_1024_ms": 0.1071,
+    "FP64_large_1024_ms": 0.1300,
+    "speedup": 1.0
+  },
+  "trials": [
+    {
+      "n": 1,
+      "hypothesis": "Increase work-group size from LEN=64 to LEN=128 (work-group 64*3=192 → 128*3=384 items) to improve occupancy",
+      "bottleneck_class": "memory-bound",
+      "change": "Changed LEN from 64 to 128 in prod_force_a_gpu",
+      "build": "ok",
+      "correctness": "pass",
+      "bench_before": {"FP32_large_1024_ms": 0.1071, "FP64_large_1024_ms": 0.1300},
+      "bench_after":  {"FP32_large_1024_ms": 0.1063, "FP64_large_1024_ms": 0.1282},
+      "delta_fp32": -0.0075,
+      "delta_fp64": -0.0138,
+      "keep": false,
+      "root_cause": "Larger work-group size did not improve occupancy enough; FP64 showed slight regression in force_r. <3% overall"
+    },
+    {
+      "n": 2,
+      "hypothesis": "Collapse idz dimension (one work-item handles all 3 force components) using nd_range<2> with local(LEN,1) and 3 atomics per work-item",
+      "bottleneck_class": "memory-bound",
+      "change": "Restructured neighbor kernels to compute all 3 force components in a single work-item, reducing total work-items by 3x",
+      "build": "ok",
+      "correctness": "pass",
+      "bench_before": {"FP32_large_1024_ms": 0.1071, "FP64_large_1024_ms": 0.1300},
+      "bench_after":  {"FP32_large_1024_ms": 0.1397, "FP64_large_1024_ms": 0.1511},
+      "delta_fp32": 0.304,
+      "delta_fp64": 0.162,
+      "keep": false,
+      "root_cause": "Tripling the atomics per work-item (3 vs 1) overwhelmed any gains from reduced work-item count. RMW atomics are the bottleneck"
+    },
+    {
+      "n": 3,
+      "hypothesis": "Unroll the 4-iteration inner loop in force_deriv_wrt_neighbors_a and hoist base pointer compute for better ILP",
+      "bottleneck_class": "memory-bound",
+      "change": "Manually unrolled the for-loop in force_deriv_wrt_neighbors_a_sycl_kernel and precomputed nd_base/id_base offsets",
+      "build": "ok",
+      "correctness": "pass",
+      "bench_before": {"FP32_large_1024_ms": 0.1071, "FP64_large_1024_ms": 0.1300},
+      "bench_after":  {"FP32_large_1024_ms": 0.1068, "FP64_large_1024_ms": 0.1295},
+      "delta_fp32": -0.0028,
+      "delta_fp64": -0.0038,
+      "keep": false,
+      "root_cause": "Compiler already effectively unrolls the small loop. Manual unroll produced <1% change within noise"
+    }
+  ],
+  "stop_reason": "diminishing-returns",
+  "diagnosis": {
+    "dominant_stall": "unknown",
+    "artifacts": {}
+  }
+}

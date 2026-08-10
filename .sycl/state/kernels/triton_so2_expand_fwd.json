@@ -1,0 +1,28 @@
+{
+  "id": "triton_so2_expand_fwd",
+  "source": "triton",
+  "source_path": "deepmd/kernels/triton/sezm/so2_rotation.py",
+  "source_lang": "triton",
+  "status": "pending",
+  "risk": "low",
+  "summary": "Expand SO(2) coefficients: element-wise copy/scatter from reduced m-major layout to full packed layout. tl.load/store with masks over full D rows, constexpr layout logic. No tl.dot, no reductions. Low risk — pure mapping.",
+  "triton_constructs": {
+    "tl.dot": false,
+    "tl.load_store_masks": true,
+    "tl.sum_reductions": false,
+    "tl.atomic_add": false,
+    "autotune_configs": false,
+    "block_pointers": false,
+    "num_warps": 1,
+    "num_stages": 1,
+    "tl.constexpr": ["LMAX"],
+    "libdevice": false
+  },
+  "io_spec": {
+    "inputs": ["x_reduced (E,3*lmax+1,C)", "coeff_index (Dm,)"],
+    "outputs": ["x_full (E,D,C)"],
+    "launch_grid": "(n_edge,)",
+    "block_sizes": null
+  },
+  "reference_hint": "build_m_major_index + index_copy_ in expand_so2"
+}

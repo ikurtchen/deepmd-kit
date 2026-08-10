@@ -1,0 +1,43 @@
+{
+  "id": "nlist_prefix_scan",
+  "source": "cuda",
+  "source_path": "source/lib/src/gpu/neighbor_list.cu",
+  "source_lang": "cuda",
+  "status": "pending",
+  "risk": "high",
+  "cuda_libs": ["cub"],
+  "algorithm": {
+    "summary": "Parallel prefix scan over per-atom neighbor list entries using CUB BlockScan. Each block processes one atom's neighbor row, scanning over nall entries to compute numneigh (count) and nei_order (prefix-sum positions). Uses a stateful prefix_op callback to maintain running total across block iterations.",
+    "data_layout": "temp_nlist (nrows, mem_size) as input. numneigh (nrows) and nei_order (nrows, mem_size) as output.",
+    "parallel_strategy": "nrows blocks of THREADS_PER_BLOCK threads. Each block iterates over nall entries in segments of THREADS_PER_BLOCK. CUB BlockScan computes exclusive sum per segment with cross-segment prefix via callback."
+  },
+  "cuda_constructs": {
+    "shared_memory": true,
+    "warp_shuffles": false,
+    "atomics": false,
+    "intrinsics": [],
+    "dynamic_shared_memory": false,
+    "cub_constructs": [
+      "cub::BlockScan<int, THREADS_PER_BLOCK> with TempStorage shared memory",
+      "ExclusiveSum with stateful prefix_op callback"
+    ],
+    "__syncthreads": true
+  },
+  "io_spec": {
+    "inputs": [
+      {"name": "temp_nlist", "dtype": "int", "shape": "(nrows, mem_size)"},
+      {"name": "mem_size", "dtype": "int"},
+      {"name": "nloc", "dtype": "int"},
+      {"name": "nall", "dtype": "int"}
+    ],
+    "outputs": [
+      {"name": "numneigh", "dtype": "int", "shape": "nrows"},
+      {"name": "nei_order", "dtype": "int", "shape": "(nrows, mem_size)"}
+    ],
+    "template_params": ["int THREADS_PER_BLOCK"]
+  },
+  "reference": {
+    "cpu_counterpart": "source/lib/src/neighbor_list.cc (sequential scan loop)",
+    "notes": "Heavily depends on CUB BlockScan. SYCL migration needs oneMKL or manual block-level prefix scan implementation (group_reduce_exclusive_scan). The stateful prefix_op callback pattern must be replicated."
+  }
+}

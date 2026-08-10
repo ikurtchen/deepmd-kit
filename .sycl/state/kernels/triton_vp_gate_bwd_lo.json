@@ -1,0 +1,28 @@
+{
+  "id": "triton_vp_gate_bwd_lo",
+  "source": "triton",
+  "source_path": "deepmd/kernels/triton/sezm/so2_value_path.py",
+  "source_lang": "triton",
+  "status": "pending",
+  "risk": "high",
+  "summary": "Gate backward logit (alias for glogit output path): when CF >= GATE_BMM_MIN_FOCUS_DIM, the CP x CP register dot for gate-logit contraction spills, so the backward emits gl into a separate tensor for external cuBLAS bmm (gl @ gwt) to produce the scalar-row gate contribution. Pointwise kernel with GLOGIT_OUT=true.",
+  "triton_constructs": {
+    "tl.dot": false,
+    "tl.load_store_masks": true,
+    "tl.sum_reductions": false,
+    "tl.atomic_add": false,
+    "autotune_configs": false,
+    "block_pointers": false,
+    "num_warps": "point_config warp",
+    "num_stages": "point_config stage",
+    "tl.constexpr": ["L", "CF", "GLOGIT_OUT", "BLOCK_M"],
+    "libdevice": false
+  },
+  "io_spec": {
+    "inputs": ["g_cur (F,E,ROW)", "z_all", "sig", "gwt"],
+    "outputs": ["gz (F,E,ROW)", "glogit (F,E,L*CF)"],
+    "launch_grid": "(cdiv(n_edge, BLOCK_M), n_focus)",
+    "block_sizes": {"BLOCK_M": "point_config"}
+  },
+  "reference_hint": "_mixing_stack_backward_reference wide-channel branch"
+}

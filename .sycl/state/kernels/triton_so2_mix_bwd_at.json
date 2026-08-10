@@ -1,0 +1,28 @@
+{
+  "id": "triton_so2_mix_bwd_at",
+  "source": "triton",
+  "source_path": "deepmd/kernels/triton/sezm/so2_rotation.py",
+  "source_lang": "triton",
+  "status": "pending",
+  "risk": "medium",
+  "summary": "Block-diagonal rotate-back backward with per-focus layout: grad_x_local and grad_W computed from upstream gradient with channel decoded as (f,cf). grad_W accumulated over full channel width (summed across focus streams). Fully unrolled, FOCUS_DIM constexpr.",
+  "triton_constructs": {
+    "tl.dot": false,
+    "tl.load_store_masks": true,
+    "tl.sum_reductions": true,
+    "tl.atomic_add": false,
+    "autotune_configs": true,
+    "block_pointers": false,
+    "num_warps": "autotuned (1-4)",
+    "num_stages": "autotuned (1-2)",
+    "tl.constexpr": ["LMAX", "FOCUS_DIM", "BLOCK_C"],
+    "libdevice": false
+  },
+  "io_spec": {
+    "inputs": ["grad_out (E,D,F*Cf)", "x_local (E,F,Dm,Cf)", "wigner (E,D,D)"],
+    "outputs": ["grad_x_local (E,F,Dm,Cf)", "grad_wigner (E,D,D)"],
+    "launch_grid": "(n_edge,)",
+    "block_sizes": {"BLOCK_C": "_tile_dim(channels)"}
+  },
+  "reference_hint": "_bd_back_so2_bwd_kernel per-focus backward"
+}

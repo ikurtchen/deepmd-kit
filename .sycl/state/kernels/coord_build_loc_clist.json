@@ -1,0 +1,36 @@
+{
+  "id": "coord_build_loc_clist",
+  "source": "cuda",
+  "source_path": "source/lib/src/gpu/coord.cu",
+  "source_lang": "cuda",
+  "status": "pending",
+  "risk": "medium",
+  "cuda_libs": [],
+  "algorithm": {
+    "summary": "Build local cell list (clist) by scattering atoms into their respective cells using precomputed idx_order (within-cell position) and sec_num_map (cell start offsets). Each atom writes itself to clist[cell_start + within_cell_order].",
+    "data_layout": "clist (total capacity), idx_cellmap (nloc), idx_order (nloc), sec_num_map (cumulative cell offsets).",
+    "parallel_strategy": "1D grid: one thread per local atom."
+  },
+  "cuda_constructs": {
+    "shared_memory": false,
+    "warp_shuffles": false,
+    "atomics": false,
+    "intrinsics": [],
+    "dynamic_shared_memory": false
+  },
+  "io_spec": {
+    "inputs": [
+      {"name": "idx_cellmap", "dtype": "int", "shape": "nloc"},
+      {"name": "idx_order", "dtype": "int", "shape": "nloc"},
+      {"name": "sec_num_map", "dtype": "int", "shape": "cumulative offsets"}
+    ],
+    "outputs": [
+      {"name": "clist", "dtype": "int", "shape": "total_capacity"}
+    ],
+    "template_params": []
+  },
+  "reference": {
+    "cpu_counterpart": "source/lib/src/coord.cc",
+    "notes": "Simple scatter with no conflicts (each atom has unique position)."
+  }
+}

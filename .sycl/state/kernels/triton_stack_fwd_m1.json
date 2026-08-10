@@ -1,0 +1,28 @@
+{
+  "id": "triton_stack_fwd_m1",
+  "source": "triton",
+  "source_path": "deepmd/kernels/triton/sezm/so2_stack_fp16x3.py",
+  "source_lang": "triton",
+  "status": "pending",
+  "risk": "high",
+  "summary": "fp16x3 |m|=1 block GEMM forward with gate/residual/alpha epilogue fused. Same 3-tl.dot split-fp16 scheme as m=0. Gate sigmoid columns selected from sig tensor by (offs_n // CF) % L. Residual add and optional alpha multiply baked into final store. SAVE_Z flag controls storing raw pre-activation. sycl-tla candidate.",
+  "triton_constructs": {
+    "tl.dot": true,
+    "tl.load_store_masks": true,
+    "tl.sum_reductions": false,
+    "tl.atomic_add": false,
+    "autotune_configs": false,
+    "block_pointers": false,
+    "num_warps": "configs[1] w1_warps",
+    "num_stages": "configs[1] w1_stages",
+    "tl.constexpr": ["L", "CF", "HAS_GATE", "V_EDGE_MAJOR", "APPLY_ALPHA", "SAVE_Z", "BLOCK_M", "BLOCK_N", "BLOCK_K"],
+    "libdevice": false
+  },
+  "io_spec": {
+    "inputs": ["u (F,E,ROW)", "wh", "wl", "sig (F,E,L*CF)", "alpha (E,F)"],
+    "outputs": ["v (F,E,ROW) or (E,F,ROW)"],
+    "launch_grid": "(cdiv(n_edge,BM)*cdiv(M1,BN), n_focus)",
+    "block_sizes": "from configs[1]"
+  },
+  "reference_hint": "fp32 _stack_gemm_m1_kernel + gate + residual"
+}

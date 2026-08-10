@@ -1,0 +1,39 @@
+{
+  "schema": "sycl-agent/run-record",
+  "run_id": "test-env_mat_enc_dec-20260806T150526Z-1b0bc9",
+  "class": "test",
+  "subject": "env_mat_enc_dec",
+  "label": "migrate",
+  "phase": "migrate",
+  "ts": "2026-08-06T15:05:28Z",
+  "duration_s": 2.218,
+  "command": "icpx\\ -fsycl\\ -O3\\ -I\\ source/lib/include\\ -I\\ source/lib/src/gpu\\ source/lib/tests/env_mat_sycl_test.cpp\\ source/lib/src/gpu/prod_env_mat_sycl.cpp\\ -o\\ /tmp/test_env_mat\\ \\&\\&\\ /tmp/test_env_mat",
+  "via": "run.sh test",
+  "runner": {
+    "mode": "remote",
+    "host": "10.239.98.41",
+    "workdir": "/workspace/deepmd-kit"
+  },
+  "env_fingerprint": "env-88c2a2c1",
+  "commit": "95cd8e52",
+  "dirty": true,
+  "exit_code": 127,
+  "verdict": "fail",
+  "log": "evidence/test/env_mat_enc_dec/test-env_mat_enc_dec-20260806T150526Z-1b0bc9.log",
+  "log_sha256": "f93d61cff31d3f9dd68c1012402d51661fe3db5e6b4c75c1093d43bfd831da76",
+  "log_bytes": 1100,
+  "log_truncated": false,
+  "artifacts": [],
+  "measurements": {
+    "reference": "cpu oracle: encoding_nbor_info_cpu from prod_env_mat.cu math",
+    "tolerance": {
+      "rtol": 1e-05,
+      "atol": 1e-06,
+      "source": "exact integer comparison for encoding"
+    },
+    "shape": "n=10",
+    "dtype": "fp64",
+    "seed": 0
+  },
+  "extracted": {}
+}

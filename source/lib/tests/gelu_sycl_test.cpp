@@ -8,6 +8,17 @@
 #include "gelu.h"
 #include "gpu_sycl.h"
 
+namespace deepmd {
+template <typename FPTYPE>
+void gelu_gpu(FPTYPE* out, const FPTYPE* xx, const int_64 size);
+template <typename FPTYPE>
+void gelu_grad_gpu(FPTYPE* out, const FPTYPE* xx, const FPTYPE* dy,
+                   const int_64 size);
+template <typename FPTYPE>
+void gelu_grad_grad_gpu(FPTYPE* out, const FPTYPE* xx, const FPTYPE* dy,
+                        const FPTYPE* dy_2, const int_64 size);
+}  // namespace deepmd
+
 // GELU forward CPU reference (tanh approximation)
 template <typename FPTYPE>
 void gelu_fwd_cpu_ref(FPTYPE* out, const FPTYPE* xx, const int_64 size) {

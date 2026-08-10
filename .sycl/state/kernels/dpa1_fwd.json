@@ -1,0 +1,46 @@
+{
+  "id": "dpa1_fwd",
+  "source": "cuda",
+  "source_path": "source/op/pt/dpa1_graph_descriptor.cu",
+  "source_lang": "cuda",
+  "status": "pending",
+  "risk": "high",
+  "cuda_libs": [],
+  "algorithm": {
+    "summary": "DPA1 (se_atten) graph descriptor forward mega-kernel. Fused 3-layer embedding network operating on flat edge stream. Environment matrix (radial with spline) + pair-table lookup for L1 (folds type-embedding rows into pre-activation table) + GEMM2/GEMM3 micro-tiles in 8x8 (edges x channels) register blocks with float4 shared memory fragments for activations. Weights are warp-uniform __ldg broadcasts (never in shared memory). Moment reduction: CSR edge walks with one global atomicAdd per (run, component, channel). Persistent CTAs stride over BE-edge slices. Shared memory: FwdSmem (h1/h2/g tiles with edge table).",
+    "data_layout": "edge_vec (n_edge, 4). Outputs: gr (N, 4, NG) moment matrix, grrg (N, NC) Gram-like contraction, rot_mat (N, 3, 3). Saved tensors: pre2 (N2, E_pad) and g/pre3 (NG, E_pad) transposed streaming layout.",
+    "parallel_strategy": "Template specialization for N1 in {8,16,32,64}, N2 in {N1,2*N1}, NG in {N2,2*N2}. kThreads=256, launch_bounds(2). TILE=128 or 64 depending on shared memory budget. Persistent CTAs with active-block guard."
+  },
+  "cuda_constructs": {
+    "shared_memory": true,
+    "warp_shuffles": true,
+    "atomics": true,
+    "intrinsics": ["__ldg (read-only cache loads for weights)", "__shfl_sync (for warp-uniform broadcasts)"],
+    "dynamic_shared_memory": false,
+    "shared_memory_size": "64-96 KB (FwdSmem union)"
+  },
+  "io_spec": {
+    "inputs": [
+      {"name": "edge_vec", "dtype": "float", "shape": "(n_edge, 4)"},
+      {"name": "edge_index", "dtype": "int64", "shape": "(n_edge, 2)"},
+      {"name": "edge_mask", "dtype": "bool", "shape": "n_edge", "nullable": true},
+      {"name": "atype", "dtype": "int64", "shape": "N"},
+      {"name": "davg/inv_dstd", "dtype": "float"},
+      {"name": "w1/w2/w3/b2/b3", "dtype": "float", "shape": "weight matrices"},
+      {"name": "idt1/idt2/idt3", "dtype": "float", "nullable": true},
+      {"name": "pair_table/w3_t/smooth_gate", "dtype": "float"}
+    ],
+    "outputs": [
+      {"name": "gr", "dtype": "float", "shape": "(N, 4, NG)"},
+      {"name": "grrg", "dtype": "float", "shape": "(N, NC)"},
+      {"name": "rot_mat", "dtype": "float", "shape": "(N, 3, 3)"},
+      {"name": "saved_pre2", "dtype": "float", "shape": "(N2, E_pad)"},
+      {"name": "saved_g_or_pre3", "dtype": "float", "shape": "(NG, E_pad)"}
+    ],
+    "template_params": ["N1", "N2", "NG", "ACT", "STRIP", "EPT", "BASIS_DIM"]
+  },
+  "reference": {
+    "cpu_counterpart": "deepmd/kernels/triton/dpa1/ descriptor triton kernel",
+    "notes": "By far the most complex kernel in the codebase. Persistent CTA pattern, 8x8 register micro-tiles, shared memory union for tile reuse, float4 lanes, CSR edge streaming, atomicAdd moment updates, per-type-pair table optimization. Migration would require complete rethinking of the micro-tile architecture for SYCL sub-groups. ~1644 lines of template-heavy CUDA code."
+  }
+}

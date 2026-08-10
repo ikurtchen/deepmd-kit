@@ -1,0 +1,37 @@
+{
+  "id": "dpa1_bwd",
+  "source": "cuda",
+  "source_path": "source/op/pt/dpa1_graph_descriptor.cu",
+  "source_lang": "cuda",
+  "status": "pending",
+  "risk": "high",
+  "cuda_libs": [],
+  "algorithm": {
+    "summary": "DPA1 descriptor backward mega-kernel. Reads spilled pre2 and g/pre3 from forward. For each edge tile: gathers upstream moment gradient dgr, stages dgr rows for tile's first RMAX runs in shared memory, computes dgrad GEMM micro-tiles (fixes input channel row, walks output axis). Environment gradient assembly: per-warp shuffle fold halves the writer banks on per-warp shared memory, avoiding shared memory atomics. Persistent CTAs like forward.",
+    "data_layout": "Input tensors match forward outputs. Output d_edge_vec (n_edge, 4). Intermediate gradients flow through shared memory tile stages.",
+    "parallel_strategy": "Template specialization matching forward. kThreads=256, launch_bounds(2). Reads upstream dgr and saved tensors, writes per-edge descriptor gradient."
+  },
+  "cuda_constructs": {
+    "shared_memory": true,
+    "warp_shuffles": true,
+    "atomics": false,
+    "intrinsics": ["__ldg", "__shfl_sync", "__shfl_xor_sync (shuffle fold)"],
+    "dynamic_shared_memory": false
+  },
+  "io_spec": {
+    "inputs": [
+      {"name": "dgr", "dtype": "float", "shape": "upstream gradient"},
+      {"name": "saved_pre2", "dtype": "float"},
+      {"name": "saved_g_or_pre3", "dtype": "float"},
+      {"name": "edge_vec/edge_index/etc", "dtype": "float/int"}
+    ],
+    "outputs": [
+      {"name": "d_edge_vec", "dtype": "float", "shape": "(n_edge, 4)"}
+    ],
+    "template_params": ["N1", "N2", "NG", "ACT", "STRIP", "EPT", "BASIS_DIM"]
+  },
+  "reference": {
+    "cpu_counterpart": "deepmd/kernels/triton/dpa1/ backward pass",
+    "notes": "Companion to dpa1_fwd. Same architectural complexity. Per-warp shuffle fold for env gradient accumulation is a key optimization."
+  }
+}

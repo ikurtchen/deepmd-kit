@@ -1,0 +1,79 @@
+{
+  "id": "nlist_build",
+  "source": "cuda",
+  "source_path": "source/lib/src/gpu/neighbor_list.cu",
+  "source_lang": "cuda",
+  "status": "migrated",
+  "risk": "medium",
+  "cuda_libs": [],
+  "algorithm": {
+    "summary": "Build pair neighbor list from coordinates with distance cutoff. 2D grid: blockIdx.x indexes (frame*nloc + atom), blockIdx.y indexes neighbor batches. Each thread checks one pair: computes r^2 distance, stores neighbor index if r^2 < rcut2. Skipped if atom types are negative (ghost mask) or if neighbor == atom (self).",
+    "data_layout": "c_cpy (nframes, nall, 3) packed as (nframes*nall, 3). Output temp_nlist (nrows*mem_size) initialized to -1, filled with valid neighbor indices.",
+    "parallel_strategy": "dim3 grid(nrows, (nall+TPB-1)/TPB), dim3 block(1, TPB). Each thread checks one atom-neighbor pair."
+  },
+  "cuda_constructs": {
+    "shared_memory": false,
+    "warp_shuffles": false,
+    "atomics": false,
+    "intrinsics": [],
+    "dynamic_shared_memory": false
+  },
+  "io_spec": {
+    "inputs": [
+      {
+        "name": "c_cpy",
+        "dtype": "FPTYPE",
+        "shape": "(nframes*nall, 3)"
+      },
+      {
+        "name": "type",
+        "dtype": "int",
+        "shape": "(nframes*nall)",
+        "nullable": true
+      },
+      {
+        "name": "rcut2",
+        "dtype": "FPTYPE"
+      },
+      {
+        "name": "nloc",
+        "dtype": "int"
+      },
+      {
+        "name": "nall",
+        "dtype": "int"
+      },
+      {
+        "name": "mem_size",
+        "dtype": "int"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "ilist",
+        "dtype": "int",
+        "shape": "nrows"
+      },
+      {
+        "name": "temp_nlist",
+        "dtype": "int",
+        "shape": "(nrows, mem_size)"
+      }
+    ],
+    "template_params": [
+      "FPTYPE"
+    ]
+  },
+  "reference": {
+    "cpu_counterpart": "source/lib/src/neighbor_list.cc (build_nlist_cpu)",
+    "notes": "Dense neighbor check (all pairs checked), no sorting. Multi-frame layout with flat offset indexing."
+  },
+  "target_style": "plain-sycl",
+  "sycl_impl": "source/lib/src/gpu/neighbor_list_sycl.cpp",
+  "unit_test": {
+    "path": "source/lib/tests/nlist2_sycl_test.cpp",
+    "result": "pass",
+    "tolerance": "exact int match",
+    "evidence": "test-nlist_build-20260806T154134Z-9985d6"
+  }
+}

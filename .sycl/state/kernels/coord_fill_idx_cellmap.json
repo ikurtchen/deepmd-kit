@@ -1,0 +1,40 @@
+{
+  "id": "coord_fill_idx_cellmap",
+  "source": "cuda",
+  "source_path": "source/lib/src/gpu/coord.cu",
+  "source_lang": "cuda",
+  "status": "pending",
+  "risk": "medium",
+  "cuda_libs": [],
+  "algorithm": {
+    "summary": "Build cell map for local atoms. Each local atom is assigned to a cell in the grid defined by (nat_stt, nat_end) and (ext_stt, ext_end) bounds. Computes both the no-shift cell index (for local cell counting) and the shifted cell index (for extended neighbor search). Uses phys2Inter for coordinate conversion.",
+    "data_layout": "Coordinates (nloc, 3), cell info arrays (3 each for start/end bounds). Output idx_cellmap and idx_cellmap_noshift both (nloc).",
+    "parallel_strategy": "1D grid: (nloc + TPB - 1) / TPB blocks, one thread per local atom."
+  },
+  "cuda_constructs": {
+    "shared_memory": false,
+    "warp_shuffles": false,
+    "atomics": false,
+    "intrinsics": [],
+    "dynamic_shared_memory": false
+  },
+  "io_spec": {
+    "inputs": [
+      {"name": "in_c", "dtype": "FPTYPE", "shape": "(nloc, 3)"},
+      {"name": "rec_boxt", "dtype": "FPTYPE", "shape": "(3, 3)"},
+      {"name": "nat_stt", "dtype": "int[3]"},
+      {"name": "nat_end", "dtype": "int[3]"},
+      {"name": "ext_stt", "dtype": "int[3]"},
+      {"name": "ext_end", "dtype": "int[3]"}
+    ],
+    "outputs": [
+      {"name": "idx_cellmap", "dtype": "int", "shape": "nloc"},
+      {"name": "idx_cellmap_noshift", "dtype": "int", "shape": "nloc"}
+    ],
+    "template_params": ["FPTYPE"]
+  },
+  "reference": {
+    "cpu_counterpart": "source/lib/src/coord.cc (compute_int_data)",
+    "notes": "Cell index math requires careful 3D-to-1D index flattening and PBC-aware shift computation."
+  }
+}

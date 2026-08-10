@@ -1,0 +1,28 @@
+{
+  "id": "triton_so2_mix_fwd",
+  "source": "triton",
+  "source_path": "deepmd/kernels/triton/sezm/so2_rotation.py",
+  "source_lang": "triton",
+  "status": "pending",
+  "risk": "medium",
+  "summary": "Block-diagonal rotate-to-local forward (mmax==1): out[e,(l,m),c] = sum_j W[e, l^2+l+m, l^2+j] * x[src[e], l^2+j, c]. Per edge, fully unrolled over l, j with per-degree register vectors. Structural non-zeros only — no zero-block FLOPs. BLOCK_C covers full channel width. Autotuned on warp count/num_stages keyed on channels.",
+  "triton_constructs": {
+    "tl.dot": false,
+    "tl.load_store_masks": true,
+    "tl.sum_reductions": false,
+    "tl.atomic_add": false,
+    "autotune_configs": true,
+    "block_pointers": false,
+    "num_warps": "autotuned (1-4)",
+    "num_stages": "autotuned (1-2)",
+    "tl.constexpr": ["LMAX", "BLOCK_C"],
+    "libdevice": false
+  },
+  "io_spec": {
+    "inputs": ["x (N,D,C)", "src (E,)", "wigner (E,D,D)"],
+    "outputs": ["out (E,3*lmax+1,C) m-major reduced"],
+    "launch_grid": "(n_edge,)",
+    "block_sizes": {"BLOCK_C": "_tile_dim(channels)"}
+  },
+  "reference_hint": "_launch_bd_to_local_fwd (build_m_major_index + bmm)"
+}

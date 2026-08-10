@@ -1,0 +1,28 @@
+{
+  "id": "triton_wigner_bwd",
+  "source": "triton",
+  "source_path": "deepmd/kernels/triton/sezm/wigner_monomials.py",
+  "source_lang": "triton",
+  "status": "pending",
+  "risk": "medium",
+  "summary": "Wigner monomial backward: analytic leave-one-out derivative dM_m/dq_i = e_i * q_i^{e_i-1} * prod_{j!=i} q_j^{e_j}. Four partial-gradient accumulators (g0..g3) updated per monomial in unrolled loop over M. Register power ladders reused. EXPS as tl.constexpr. BLOCK_M=256, 4 warps, 2 stages.",
+  "triton_constructs": {
+    "tl.dot": false,
+    "tl.load_store_masks": true,
+    "tl.sum_reductions": false,
+    "tl.atomic_add": false,
+    "autotune_configs": false,
+    "block_pointers": false,
+    "num_warps": 4,
+    "num_stages": 2,
+    "tl.constexpr": ["EXPS", "M", "MAXP", "BLOCK_M"],
+    "libdevice": false
+  },
+  "io_spec": {
+    "inputs": ["grad_out (E,M)", "q (E,4)"],
+    "outputs": ["grad_q (E,4)"],
+    "launch_grid": "(cdiv(n_edge, 256),)",
+    "block_sizes": {"BLOCK_M": 256}
+  },
+  "reference_hint": "_monomials_backward_reference"
+}

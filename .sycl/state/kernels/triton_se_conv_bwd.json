@@ -1,0 +1,28 @@
+{
+  "id": "triton_se_conv_bwd",
+  "source": "triton",
+  "source_path": "deepmd/kernels/triton/dpa1/se_conv.py",
+  "source_lang": "triton",
+  "status": "pending",
+  "risk": "medium",
+  "summary": "SE(3) convolution backward: contract upstream moment gradient against basis, recompute gg in registers, emit dz2, dh1 (residual fold), dsw (gate), dbasis. Padded doubling fold handles H1 not power-of-two with separate lo/hi moment gradients. No tl.dot.",
+  "triton_constructs": {
+    "tl.dot": false,
+    "tl.load_store_masks": true,
+    "tl.sum_reductions": true,
+    "tl.atomic_add": false,
+    "autotune_configs": false,
+    "block_pointers": false,
+    "num_warps": "resolved via tile_configs",
+    "num_stages": null,
+    "tl.constexpr": ["H1", "NG", "NGP", "H1P", "BASIS_DIM", "RESNET_MULT", "ACT", "GATED", "BN"],
+    "libdevice": false
+  },
+  "io_spec": {
+    "inputs": ["gout (N,BASIS_DIM,NG)", "z2", "h1", "idt", "tt", "idx", "sw", "basis"],
+    "outputs": ["dz2 (N,NNEI,NG)", "dh1 (N,NNEI,H1)", "dsw (N,NNEI)", "dbasis (N,NNEI,BASIS_DIM)"],
+    "launch_grid": "(nfnl,)",
+    "block_sizes": {"BN": "same as forward"}
+  },
+  "reference_hint": "_se_conv_reference_backward in se_conv.py"
+}

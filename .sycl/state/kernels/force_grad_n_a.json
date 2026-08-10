@@ -1,0 +1,36 @@
+{
+  "id": "force_grad_n_a",
+  "source": "cuda",
+  "source_path": "source/lib/src/gpu/prod_force_grad.cu",
+  "source_lang": "cuda",
+  "status": "pending",
+  "risk": "medium",
+  "cuda_libs": [],
+  "algorithm": {
+    "summary": "Force gradient w.r.t. neighbors (angular, backward). 3D grid: blockIdx.x groups center atoms into batches, blockIdx.y = neighbor index, threadIdx.x = center atom within batch, threadIdx.y = descriptor channel (0-3). For each center-neighbor pair, gets j_idx from nlist, wraps to local if >= nloc, computes dot product of grad[j_idx] with env_deriv[center, neighbor, channel], and adds to grad_net.",
+    "data_layout": "grad (nframes*nloc, 3), env_deriv (nrows, nnei*12), grad_net (nrows, nnei*4).",
+    "parallel_strategy": "dim3 grid((nrows+LEN-1)/LEN, nnei), dim3 block(LEN, 4). LEN = 128."
+  },
+  "cuda_constructs": {
+    "shared_memory": false,
+    "warp_shuffles": false,
+    "atomics": false,
+    "intrinsics": [],
+    "dynamic_shared_memory": false
+  },
+  "io_spec": {
+    "inputs": [
+      {"name": "grad", "dtype": "FPTYPE", "shape": "(nframes*nloc, 3)"},
+      {"name": "env_deriv", "dtype": "FPTYPE", "shape": "(nrows, nnei*12)"},
+      {"name": "nlist", "dtype": "int", "shape": "(nrows, nnei)"}
+    ],
+    "outputs": [
+      {"name": "grad_net", "dtype": "FPTYPE", "shape": "(nrows, nnei*4)", "inout": "adds"}
+    ],
+    "template_params": ["FPTYPE"]
+  },
+  "reference": {
+    "cpu_counterpart": "source/lib/src/prod_force_grad.cc",
+    "notes": "j_idx wrapped with % nloc for valid-atom-only gradient. No atomics needed (each (center, neighbor, channel) is unique)."
+  }
+}

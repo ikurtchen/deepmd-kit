@@ -1,0 +1,28 @@
+{
+  "id": "triton_vp_bwd_dx",
+  "source": "triton",
+  "source_path": "deepmd/kernels/triton/sezm/so2_value_path.py",
+  "source_lang": "triton",
+  "status": "pending",
+  "risk": "high",
+  "summary": "Value path backward wrt input (segment sum): reduces gxe (E,D,CW) per-edge node gradients into grad_x (N,D,CW) using CSR segment reduction over destination-sorted edges. Contention-free (no atomics on hot path). P column-chunked with BC tile size.",
+  "triton_constructs": {
+    "tl.dot": false,
+    "tl.load_store_masks": true,
+    "tl.sum_reductions": true,
+    "tl.atomic_add": false,
+    "autotune_configs": false,
+    "block_pointers": false,
+    "num_warps": 1,
+    "num_stages": 1,
+    "tl.constexpr": ["P", "BC"],
+    "libdevice": false
+  },
+  "io_spec": {
+    "inputs": ["gxe (E,D*CW)", "order (E,)", "row_ptr (N+1,)"],
+    "outputs": ["grad_x (N,D*CW)"],
+    "launch_grid": "(N, cdiv(D*CW, BC))",
+    "block_sizes": {"BC": "tile size for column chunking"}
+  },
+  "reference_hint": "index_add_ on grad_x in eager backward"
+}

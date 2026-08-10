@@ -1,0 +1,28 @@
+{
+  "id": "triton_block_gemm_fwd",
+  "source": "triton",
+  "source_path": "deepmd/kernels/triton/sezm/so2_block_gemm.py",
+  "source_lang": "triton",
+  "status": "pending",
+  "risk": "high",
+  "summary": "General block-diagonal GEMM forward: C[:, :, n0:n0+NLEN] = X[:, :, k0:k0+KLEN] @ W. One launch per diagonal block, strided operands consumed without contiguity copy. BN=64 fixed (divisor of 128 and 192) — no column padding. KLEN/NLEN constexpr so contraction loop is statically sized and fully pipelined. BM=128, BK=32, 8 warps, 3 stages. tl.dot with IEEE fp32. sycl-tla candidate.",
+  "triton_constructs": {
+    "tl.dot": true,
+    "tl.load_store_masks": true,
+    "tl.sum_reductions": false,
+    "tl.atomic_add": false,
+    "autotune_configs": false,
+    "block_pointers": false,
+    "num_warps": 8,
+    "num_stages": 3,
+    "tl.constexpr": ["BM", "BN", "BK", "KLEN", "NLEN"],
+    "libdevice": false
+  },
+  "io_spec": {
+    "inputs": ["x_flat (F,E,K)", "weight (F,K,N) strided view", "slices list[(in0,in1,out0,out1)]"],
+    "outputs": ["out (F,E,N)"],
+    "launch_grid": "(cdiv(n_edge,BM) * (NLEN//BN), n_focus) per block",
+    "block_sizes": {"BM": 128, "BN": 64, "BK": 32}
+  },
+  "reference_hint": "block_diag_gemm_reference (per-block bmm + concat)"
+}

@@ -1,0 +1,28 @@
+{
+  "id": "triton_radial_fwd_c",
+  "source": "triton",
+  "source_path": "deepmd/kernels/triton/sezm/radial_mix.py",
+  "source_lang": "triton",
+  "status": "pending",
+  "risk": "medium",
+  "summary": "Radial mixing forward (block-diagonal, mmax==1): per-edge, per-diagonal-block degree kernel contraction. out[o] = sum_r cb[r] * sum_i K_r[o,i] * x[i]. Three diagonal blocks (m=0, m=-1, m=+1) with structural non-zeros only. LMAX and RANK constexpr. Channels vectorized to next_pow2 BLOCK_C. Autotuned warp/stages keyed on channels.",
+  "triton_constructs": {
+    "tl.dot": false,
+    "tl.load_store_masks": true,
+    "tl.sum_reductions": true,
+    "tl.atomic_add": false,
+    "autotune_configs": true,
+    "block_pointers": false,
+    "num_warps": "autotuned (1-4)",
+    "num_stages": "autotuned (1-2)",
+    "tl.constexpr": ["LMAX", "RANK", "BLOCK_C"],
+    "libdevice": false
+  },
+  "io_spec": {
+    "inputs": ["x_local (E,reduced_dim,C)", "compact (E,degree_kernel_size,R)", "channel_basis (R,C)"],
+    "outputs": ["out (E,reduced_dim,C)"],
+    "launch_grid": "(n_edge,)",
+    "block_sizes": {"BLOCK_C": "_tile_dim(channels)"}
+  },
+  "reference_hint": "radial_mix_reference (einsum over blocks)"
+}

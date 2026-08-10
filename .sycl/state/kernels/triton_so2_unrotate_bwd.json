@@ -1,0 +1,28 @@
+{
+  "id": "triton_so2_unrotate_bwd",
+  "source": "triton",
+  "source_path": "deepmd/kernels/triton/sezm/so2_rotation.py",
+  "source_lang": "triton",
+  "status": "pending",
+  "risk": "medium",
+  "summary": "Rotate back backward (fused): grad_x_local[(l,m), :] = sum_j W[l^2+j, l^2+l+m] * grad_out[l^2+j, :] and grad_W[l^2+j, l^2+l+m] = sum_c grad_out[l^2+j, c] * x_local[(l,m), c]. Fully unrolled over l, j. No scatter — x_local is per-edge. Wigner gradient uses tl.sum over channels.",
+  "triton_constructs": {
+    "tl.dot": false,
+    "tl.load_store_masks": true,
+    "tl.sum_reductions": true,
+    "tl.atomic_add": false,
+    "autotune_configs": true,
+    "block_pointers": false,
+    "num_warps": "autotuned (1-4)",
+    "num_stages": "autotuned (1-2)",
+    "tl.constexpr": ["LMAX", "BLOCK_C"],
+    "libdevice": false
+  },
+  "io_spec": {
+    "inputs": ["grad_out (E,D,C)", "x_local (E,3*lmax+1,C)", "wigner (E,D,D)"],
+    "outputs": ["grad_x_local (E,3*lmax+1,C)", "grad_wigner (E,D,D)"],
+    "launch_grid": "(n_edge,)",
+    "block_sizes": {"BLOCK_C": "_tile_dim(channels)"}
+  },
+  "reference_hint": "_rotate_back_bwd_eager"
+}

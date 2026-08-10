@@ -1,0 +1,37 @@
+{
+  "schema": "sycl-agent/run-record",
+  "run_id": "test-env_mat_nlist_fill_a-20260806T161110Z-213437",
+  "class": "test",
+  "subject": "env_mat_nlist_fill_a",
+  "label": "migrate",
+  "phase": "migrate",
+  "ts": "2026-08-06T16:11:13Z",
+  "duration_s": 2.217,
+  "command": "ONEAPI_DEVICE_SELECTOR=level_zero:gpu\\ /tmp/test_env_mat_sort",
+  "via": "run.sh test",
+  "runner": {
+    "mode": "remote",
+    "host": "10.239.98.41",
+    "workdir": "/workspace/deepmd-kit"
+  },
+  "env_fingerprint": "env-88c2a2c1",
+  "commit": "95cd8e52",
+  "dirty": true,
+  "exit_code": 0,
+  "verdict": "pass",
+  "log": "evidence/test/env_mat_nlist_fill_a/test-env_mat_nlist_fill_a-20260806T161110Z-213437.log",
+  "log_sha256": "f6b05f8d21d191ba5c4fbd8fb98b27fc02be49c101708dae0e9fcfc27f75bbc4",
+  "log_bytes": 743,
+  "log_truncated": false,
+  "artifacts": [],
+  "measurements": {
+    "dtype": "fp64",
+    "seed": 42,
+    "shape": "max_nbor=256,512,1024,2048,4096,nrows=4",
+    "reference": "cpu-oracle: std::sort per row compare",
+    "tolerance": {
+      "source": "source/lib/tests/env_mat_sort_sycl_test.cpp"
+    }
+  },
+  "extracted": {}
+}

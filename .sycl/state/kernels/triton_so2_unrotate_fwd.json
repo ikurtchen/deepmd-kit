@@ -1,0 +1,28 @@
+{
+  "id": "triton_so2_unrotate_fwd",
+  "source": "triton",
+  "source_path": "deepmd/kernels/triton/sezm/so2_rotation.py",
+  "source_lang": "triton",
+  "status": "pending",
+  "risk": "medium",
+  "summary": "Rotate back forward (alias for _back_fwd_kernel). Block-diagonal variant: out[e, l^2+j, c] = sum_m W[e, l^2+j, l^2+l+m] * x_local[(l,m), c]. Fully unrolled over l and j with per-degree register vectors. LMAX constexpr, BLOCK_C vectorized over channels. Autotuned on warp count and num_stages only.",
+  "triton_constructs": {
+    "tl.dot": false,
+    "tl.load_store_masks": true,
+    "tl.sum_reductions": false,
+    "tl.atomic_add": false,
+    "autotune_configs": true,
+    "block_pointers": false,
+    "num_warps": "autotuned (1-4)",
+    "num_stages": "autotuned (1-2)",
+    "tl.constexpr": ["LMAX", "BLOCK_C"],
+    "libdevice": false
+  },
+  "io_spec": {
+    "inputs": ["x_local (E,3*lmax+1,C)", "wigner (E,D,D)"],
+    "outputs": ["out (E,D,C) where D=(lmax+1)^2"],
+    "launch_grid": "(n_edge,)",
+    "block_sizes": {"BLOCK_C": "_tile_dim(channels)"}
+  },
+  "reference_hint": "rotate_back_reference"
+}

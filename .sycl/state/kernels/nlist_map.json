@@ -1,0 +1,50 @@
+{
+  "id": "nlist_map",
+  "source": "cuda",
+  "source_path": "source/lib/src/gpu/neighbor_list.cu",
+  "source_lang": "cuda",
+  "status": "migrated",
+  "risk": "medium",
+  "cuda_libs": [],
+  "algorithm": {
+    "summary": "Reindex neighbor list using an atom mapping. For each (atom, neighbor) pair, reads current nlist value, looks it up in nlist_map, and writes back the remapped value. Skips -1 sentinels.",
+    "data_layout": "nlist (nloc, nnei) 2D. nlist_map provides global-to-local atom reindexing.",
+    "parallel_strategy": "dim3 grid(nloc, (nnei+TPB-1)/TPB), dim3 block(1, TPB). One thread per neighbor entry."
+  },
+  "cuda_constructs": {
+    "shared_memory": false,
+    "warp_shuffles": false,
+    "atomics": false,
+    "intrinsics": [],
+    "dynamic_shared_memory": false
+  },
+  "io_spec": {
+    "inputs": [
+      {
+        "name": "nlist_map",
+        "dtype": "int"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "nlist",
+        "dtype": "int",
+        "shape": "(nloc, nnei)",
+        "inout": "in/out"
+      }
+    ],
+    "template_params": []
+  },
+  "reference": {
+    "cpu_counterpart": "source/lib/src/neighbor_list.cc (use_nlist_map)",
+    "notes": "Simple reindex; trivially portable."
+  },
+  "target_style": "plain-sycl",
+  "sycl_impl": "source/lib/src/gpu/neighbor_list_sycl.cpp",
+  "unit_test": {
+    "path": "source/lib/tests/nlist2_sycl_test.cpp",
+    "result": "pass",
+    "tolerance": "exact int match",
+    "evidence": "test-nlist_map-20260806T154151Z-a5c2db"
+  }
+}

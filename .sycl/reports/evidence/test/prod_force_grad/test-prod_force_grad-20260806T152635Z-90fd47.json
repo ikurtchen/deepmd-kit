@@ -1,0 +1,36 @@
+{
+  "schema": "sycl-agent/run-record",
+  "run_id": "test-prod_force_grad-20260806T152635Z-90fd47",
+  "class": "test",
+  "subject": "prod_force_grad",
+  "label": "migrate",
+  "phase": "migrate",
+  "ts": "2026-08-06T15:26:37Z",
+  "duration_s": 2.198,
+  "command": "ONEAPI_DEVICE_SELECTOR=level_zero:gpu\\ /tmp/test_force_grad",
+  "via": "run.sh test",
+  "runner": {
+    "mode": "remote",
+    "host": "10.239.98.41",
+    "workdir": "/workspace/deepmd-kit"
+  },
+  "env_fingerprint": "env-88c2a2c1",
+  "commit": "95cd8e52",
+  "dirty": true,
+  "exit_code": 0,
+  "verdict": "pass",
+  "log": "evidence/test/prod_force_grad/test-prod_force_grad-20260806T152635Z-90fd47.log",
+  "log_sha256": "8eca64699604635fbd129aabb619da1d186aceb4a7e15a732be1ee4c5664352d",
+  "log_bytes": 741,
+  "log_truncated": false,
+  "artifacts": [],
+  "measurements": {
+    "reference": "CUDA prod_force_grad.cu",
+    "tolerance": {
+      "rtol": 1e-05,
+      "atol": 1e-07,
+      "source": "gelu_sycl_test.cpp"
+    }
+  },
+  "extracted": {}
+}

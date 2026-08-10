@@ -1,0 +1,37 @@
+{
+  "id": "virial_n_a",
+  "source": "cuda",
+  "source_path": "source/lib/src/gpu/prod_virial.cu",
+  "source_lang": "cuda",
+  "status": "pending",
+  "risk": "medium",
+  "cuda_libs": [],
+  "algorithm": {
+    "summary": "Virial derivative w.r.t. neighbors (angular). 3D grid: blockIdx.x = center atom, blockIdx.y = neighbor batch, threadIdx.x = neighbor within batch, threadIdx.y = virial index (0-8). For each neighbor, sums over 4 channels: net_deriv * rij * in_deriv, then atomicAdd to atom_virial[j_idx * 9 + virial_idx]. The virial_idx maps to (dd0, dd1) pairs where dd0 = idz/3, dd1 = idz%3 for the outer product rij[dd1] * in_deriv[dd0].",
+    "data_layout": "atom_virial (nall, 9), net_deriv (nloc, nnei*4), in_deriv (nloc, nnei*12), rij (nloc, nnei*3), nlist (nloc, nnei).",
+    "parallel_strategy": "dim3 grid(nloc, (nnei+LEN-1)/LEN), dim3 block(LEN, 9). LEN = 16."
+  },
+  "cuda_constructs": {
+    "shared_memory": false,
+    "warp_shuffles": false,
+    "atomics": true,
+    "intrinsics": ["atomicAdd"],
+    "dynamic_shared_memory": false
+  },
+  "io_spec": {
+    "inputs": [
+      {"name": "net_deriv", "dtype": "FPTYPE", "shape": "(nloc, nnei*4)"},
+      {"name": "in_deriv", "dtype": "FPTYPE", "shape": "(nloc, nnei*12)"},
+      {"name": "rij", "dtype": "FPTYPE", "shape": "(nloc, nnei*3)"},
+      {"name": "nlist", "dtype": "int", "shape": "(nloc, nnei)"}
+    ],
+    "outputs": [
+      {"name": "atom_virial", "dtype": "FPTYPE", "shape": "(nall, 9)", "inout": "atomicAdd"}
+    ],
+    "template_params": ["FPTYPE"]
+  },
+  "reference": {
+    "cpu_counterpart": "source/lib/src/prod_virial.cc",
+    "notes": "9-component outer product per neighbor. AtomicAdd is significant for correctness (multiple neighbors can share the same neighbor atom j_idx)."
+  }
+}

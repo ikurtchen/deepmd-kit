@@ -1,0 +1,55 @@
+{
+  "id": "region_volume",
+  "source": "cuda",
+  "source_path": "source/lib/src/gpu/region.cu",
+  "source_lang": "cuda",
+  "status": "migrated",
+  "risk": "low",
+  "cuda_libs": [],
+  "algorithm": {
+    "summary": "Compute the volume of the simulation box (determinant of 3x3 box matrix). Uses the standard 3x3 determinant formula.",
+    "data_layout": "boxt (3x3 row-major), volume (1).",
+    "parallel_strategy": "<<<1, 1>>>: single thread."
+  },
+  "cuda_constructs": {
+    "shared_memory": false,
+    "warp_shuffles": false,
+    "atomics": false,
+    "intrinsics": [],
+    "dynamic_shared_memory": false
+  },
+  "io_spec": {
+    "inputs": [
+      {
+        "name": "boxt",
+        "dtype": "FPTYPE",
+        "shape": "(3, 3)"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "volume",
+        "dtype": "FPTYPE",
+        "shape": "1"
+      }
+    ],
+    "template_params": [
+      "FPTYPE"
+    ]
+  },
+  "reference": {
+    "cpu_counterpart": "source/lib/include/region.cuh (compute_volume device inline)",
+    "notes": "Trivially portable single-thread determinant."
+  },
+  "sycl_impl": "source/lib/src/gpu/region_sycl.cpp",
+  "unit_test": {
+    "path": "source/lib/tests/region_sycl_test.cpp",
+    "result": "pass",
+    "tolerance": {
+      "rtol": 1e-05,
+      "atol": 1e-06
+    },
+    "evidence": "test-region_phys2inter-20260806T150549Z-572983"
+  },
+  "target_style": "plain-sycl"
+}

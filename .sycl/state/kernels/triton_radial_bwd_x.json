@@ -1,0 +1,28 @@
+{
+  "id": "triton_radial_bwd_x",
+  "source": "triton",
+  "source_path": "deepmd/kernels/triton/sezm/radial_mix.py",
+  "source_lang": "triton",
+  "status": "pending",
+  "risk": "medium",
+  "summary": "Radial mixing backward grad_x (input gradient part). Computed as three disjoint blocks per edge within _radial_mix_bwd_kernel. grad_x[i] = sum_r cb[r] * sum_o K_r[o,i] * grad_out[o]. Each edge owns its rows, plain stores.",
+  "triton_constructs": {
+    "tl.dot": false,
+    "tl.load_store_masks": true,
+    "tl.sum_reductions": true,
+    "tl.atomic_add": false,
+    "autotune_configs": true,
+    "block_pointers": false,
+    "num_warps": "autotuned (1-4)",
+    "num_stages": "autotuned (1-2)",
+    "tl.constexpr": ["COEFF0", "COMPACT0", "NUM_L", "RANK"],
+    "libdevice": false
+  },
+  "io_spec": {
+    "inputs": ["grad_out", "compact", "channel_basis"],
+    "outputs": ["grad_x_local"],
+    "launch_grid": "part of _radial_mix_bwd_kernel",
+    "block_sizes": {"BLOCK_C": "_tile_dim(channels)"}
+  },
+  "reference_hint": "_mix_bwd_grad_x_block in radial_mix.py"
+}

@@ -1,0 +1,36 @@
+{
+  "id": "tab_se_t_tebd_grad",
+  "source": "cuda",
+  "source_path": "source/lib/src/gpu/tabulate.cu",
+  "source_lang": "cuda",
+  "status": "pending",
+  "risk": "high",
+  "cuda_libs": [],
+  "algorithm": {
+    "summary": "Tabulate fusion SE_T_TEBD backward: grid-stride loop over total_work = nloc * nnei_i * nnei_j. For each (atom, i, j), serially loops over last_layer_size to compute the chain rule: grad_sum += dy[out] * dres/dxx, and writes a single scalar dy_dem_x[i] = grad_sum. Output is flat (nloc * nnei_i * nnei_j).",
+    "data_layout": "dy (4D flat), dy_dem_x (nloc, nnei_i*nnei_j).",
+    "parallel_strategy": "<<<(total_work+TPB-1)/TPB, TPB>>>: grid-stride, TPB=256."
+  },
+  "cuda_constructs": {
+    "shared_memory": false,
+    "warp_shuffles": false,
+    "atomics": false,
+    "intrinsics": [],
+    "dynamic_shared_memory": false
+  },
+  "io_spec": {
+    "inputs": [
+      {"name": "table", "dtype": "FPTYPE"},
+      {"name": "em_x", "dtype": "FPTYPE", "shape": "(nloc * nnei_i * nnei_j)"},
+      {"name": "dy", "dtype": "FPTYPE", "shape": "(nloc * nnei_i * nnei_j * last_layer_size)"}
+    ],
+    "outputs": [
+      {"name": "dy_dem_x", "dtype": "FPTYPE", "shape": "(nloc * nnei_i * nnei_j)"}
+    ],
+    "template_params": ["FPTYPE", "MTILE", "KTILE"]
+  },
+  "reference": {
+    "cpu_counterpart": "source/lib/src/tabulate.cc",
+    "notes": "Grid-stride loop, serial feature-sum chain rule."
+  }
+}

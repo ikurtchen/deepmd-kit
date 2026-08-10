@@ -1,0 +1,25 @@
+{
+  "id": "fitting_head",
+  "source": "cuda",
+  "source_path": "source/op/pt/graph_fitting.cu",
+  "source_lang": "cuda",
+  "status": "migrated",
+  "risk": "medium",
+  "cuda_libs": [],
+  "sycl_impl": "source/op/pt/graph_fitting_sycl.cpp",
+  "target_style": "plain-sycl",
+  "algorithm": {
+    "summary": "Energy head kernel: per-atom dot-product with weight vector + bias + type-dependent bias_atom_e. Output in fp64."
+  },
+  "reference": {
+    "kind": "cpu-oracle",
+    "notes": "Manual CPU reference in test_graph_fitting.cpp"
+  },
+  "unit_test": {
+    "path": "source/op/pt/test_graph_fitting.cpp",
+    "result": "pass",
+    "tolerance": "rtol=1e-8, atol=1e-6 (double accumulation from fp32 dot product)",
+    "tolerance_source": "self"
+  },
+  "unit_test.evidence": "test-fitting-20260806T160041Z-682e4a"
+}

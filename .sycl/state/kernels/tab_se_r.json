@@ -1,0 +1,36 @@
+{
+  "id": "tab_se_r",
+  "source": "cuda",
+  "source_path": "source/lib/src/gpu/tabulate.cu",
+  "source_lang": "cuda",
+  "status": "pending",
+  "risk": "high",
+  "cuda_libs": [],
+  "algorithm": {
+    "summary": "Tabulate fusion SE_R forward: thread-per-channel, sequential nnei loop. Uses em (distance array) directly as the polynomial argument (no separate em_x). Table index caching per atom for reuse across neighbors sharing the same table segment. Output is (nloc, nnei, last_layer_size) - per-neighbor output unlike SE_T which sums.",
+    "data_layout": "em (nloc, nnei) as distance input. out (nloc, nnei, last_layer_size).",
+    "parallel_strategy": "<<<nloc, last_layer_size>>>: one thread per channel per atom."
+  },
+  "cuda_constructs": {
+    "shared_memory": false,
+    "warp_shuffles": false,
+    "atomics": false,
+    "intrinsics": [],
+    "dynamic_shared_memory": false
+  },
+  "io_spec": {
+    "inputs": [
+      {"name": "table", "dtype": "FPTYPE", "shape": "(ntable, last_layer_size, 6)"},
+      {"name": "em", "dtype": "FPTYPE", "shape": "(nloc, nnei)"},
+      {"name": "table_info", "dtype": "FPTYPE", "shape": "5"}
+    ],
+    "outputs": [
+      {"name": "out", "dtype": "FPTYPE", "shape": "(nloc, nnei, last_layer_size)"}
+    ],
+    "template_params": ["FPTYPE", "MTILE", "KTILE"]
+  },
+  "reference": {
+    "cpu_counterpart": "source/lib/src/tabulate.cc",
+    "notes": "Sequential neighbor loop with table index caching. Simple memory access pattern."
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "id": "triton_env_mat_fwd",
+  "source": "triton",
+  "source_path": "deepmd/kernels/triton/env_mat.py",
+  "source_lang": "triton",
+  "status": "pending",
+  "risk": "medium",
+  "summary": "Fused smooth environment matrix forward: per-center program, BLOCK_N neighbor lanes. Computes relative vector from nlist gather, smooth switch s(L) (quintic or exponential), normalized env quartet s(L)/(L+p) and s(L)*d/(L+p)^2 with per-type affine normalization (mean/std). RADIAL constexpr selects 1-channel radial-only mode. Padding slots masked (nlist<0, switch=0, diff=0). C constexpr = 1 or 4.",
+  "triton_constructs": {
+    "tl.dot": false,
+    "tl.load_store_masks": true,
+    "tl.sum_reductions": false,
+    "tl.atomic_add": false,
+    "autotune_configs": false,
+    "block_pointers": false,
+    "num_warps": null,
+    "num_stages": null,
+    "tl.constexpr": ["C", "RADIAL", "USE_EXP", "BLOCK_N"],
+    "libdevice": false
+  },
+  "io_spec": {
+    "inputs": ["coord (nf,nall,3)", "nlist (nf,nloc,nnei)", "atype (nf,nloc)", "mean (ntypes,nnei,C)", "std (ntypes,nnei,C)"],
+    "outputs": ["env (nf,nloc,nnei,C)", "diff (nf,nloc,nnei,3)", "sw (nf,nloc,nnei)"],
+    "launch_grid": "(nf*nloc,)",
+    "block_sizes": {"BLOCK_N": "next_pow2(nnei)"}
+  },
+  "reference_hint": "_env_mat_reference in env_mat.py"
+}

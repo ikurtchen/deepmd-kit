@@ -1,0 +1,60 @@
+{
+  "id": "env_mat_fill_nei_iter",
+  "source": "cuda",
+  "source_path": "source/lib/src/gpu/prod_env_mat.cu",
+  "source_lang": "cuda",
+  "status": "migrated",
+  "risk": "medium",
+  "cuda_libs": [],
+  "algorithm": {
+    "summary": "Fill neighbor type iteration boundaries from sorted key array. For each row, scans sorted keys and records the first position where each neighbor type appears, storing into nei_iter_dev (row-major, sec_size entries per row). Keys are uint64 packed (type in top 7 bits), so type changes are detected via decode.",
+    "data_layout": "key sorted copy (nrows, max_nbor_size), nei_iter_dev (nrows, sec_size).",
+    "parallel_strategy": "dim3 grid(nrows, (max_nbor_size+LEN-1)/LEN), dim3 block(LEN, 1)."
+  },
+  "cuda_constructs": {
+    "shared_memory": false,
+    "warp_shuffles": false,
+    "atomics": false,
+    "intrinsics": [],
+    "dynamic_shared_memory": false
+  },
+  "io_spec": {
+    "inputs": [
+      {
+        "name": "key",
+        "dtype": "FPTYPE (uint64 reinterp)",
+        "shape": "(nrows, max_nbor_size)"
+      },
+      {
+        "name": "max_nbor_size",
+        "dtype": "int"
+      },
+      {
+        "name": "sec_size",
+        "dtype": "int"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "nei_iter_dev",
+        "dtype": "int",
+        "shape": "(nrows, sec_size)"
+      }
+    ],
+    "template_params": [
+      "FPTYPE"
+    ]
+  },
+  "reference": {
+    "cpu_counterpart": "source/lib/src/prod_env_mat.cc",
+    "notes": "Depends on sorted key layout from CUB sort. The type-decoding logic must match encoding_nbor_info exactly."
+  },
+  "target_style": "plain-sycl",
+  "sycl_impl": "source/lib/src/gpu/prod_env_mat_sycl.cpp",
+  "unit_test": {
+    "path": "source/lib/tests/env_mat2_sycl_test.cpp",
+    "result": "pass",
+    "tolerance": "exact int match",
+    "evidence": "test-env_mat_fill_nei_iter-20260806T154158Z-f22220"
+  }
+}

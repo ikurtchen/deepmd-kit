@@ -1,0 +1,1 @@
+{"run_id": "test-1786192779", "env": "env-d3bf9108", "kind": "test", "kernel": "env_mat2", "label": "integrate", "timestamp": "2026-08-08T12:39:39+00:00", "command": ".sycl/scripts/run.sh exec source /opt/intel/oneapi/setvars.sh > /dev/null 2>&1 && cd /workspace/deepmd-kit && ONEAPI_DEVICE_SELECTOR=level_zero:gpu /tmp/sycl_tests/test_env_mat2 2>&1 | tail -5", "status": "pass"}

@@ -1,0 +1,37 @@
+{
+  "id": "force_grad_c",
+  "source": "cuda",
+  "source_path": "source/lib/src/gpu/prod_force_grad.cu",
+  "source_lang": "cuda",
+  "status": "pending",
+  "risk": "medium",
+  "cuda_libs": [],
+  "algorithm": {
+    "summary": "Force gradient w.r.t. center atom (backward pass). For each center atom, loads its 3-component grad into shared memory, then each thread computes the dot product of grad with env_deriv (3-element dot over spatial directions) for its assigned descriptor element. 2D grid: blockIdx.x = center, blockIdx.y = descrpt batch.",
+    "data_layout": "grad (nrows, 3), env_deriv (nrows, ndescrpt*3), grad_net output (nrows, ndescrpt).",
+    "parallel_strategy": "dim3 grid(nframes*nloc, (ndescrpt+TPB-1)/TPB), dim3 block(TPB, 1)."
+  },
+  "cuda_constructs": {
+    "shared_memory": true,
+    "warp_shuffles": false,
+    "atomics": false,
+    "intrinsics": [],
+    "dynamic_shared_memory": false,
+    "__syncthreads": true
+  },
+  "io_spec": {
+    "inputs": [
+      {"name": "grad", "dtype": "FPTYPE", "shape": "(nrows, 3)"},
+      {"name": "env_deriv", "dtype": "FPTYPE", "shape": "(nrows, ndescrpt*3)"},
+      {"name": "ndescrpt", "dtype": "int"}
+    ],
+    "outputs": [
+      {"name": "grad_net", "dtype": "FPTYPE", "shape": "(nrows, ndescrpt)", "inout": "subtracts"}
+    ],
+    "template_params": ["FPTYPE"]
+  },
+  "reference": {
+    "cpu_counterpart": "source/lib/src/prod_force_grad.cc",
+    "notes": "Shared memory holds only 3 elements (grad_one[3]), minimal. Dot product per descriptor element."
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "id": "triton_env_mat_c_fwd",
+  "source": "triton",
+  "source_path": "deepmd/kernels/triton/env_mat.py",
+  "source_lang": "triton",
+  "status": "pending",
+  "risk": "medium",
+  "summary": "Compact (graph-native, slot-free) environment matrix forward: per-edge, edge_vec given directly (no neighbor gather). Per-type stats indexed by center atom type only. Smooth switch (quintic only). Output env (E,4) and sw (E,) zeroed on padding edges. BLOCK_E=256 edges per program.",
+  "triton_constructs": {
+    "tl.dot": false,
+    "tl.load_store_masks": true,
+    "tl.sum_reductions": false,
+    "tl.atomic_add": false,
+    "autotune_configs": false,
+    "block_pointers": false,
+    "num_warps": null,
+    "num_stages": null,
+    "tl.constexpr": ["BLOCK_E"],
+    "libdevice": false
+  },
+  "io_spec": {
+    "inputs": ["edge_vec (E,3)", "center_type (E,)", "edge_mask (E,)", "mean (ntypes,4)", "std (ntypes,4)"],
+    "outputs": ["env (E,4)", "sw (E,)"],
+    "launch_grid": "(cdiv(n_edge, 256),)",
+    "block_sizes": {"BLOCK_E": 256}
+  },
+  "reference_hint": "_edge_env_mat_reference in env_mat.py"
+}

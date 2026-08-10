@@ -1,0 +1,32 @@
+{
+  "id": "dpa1_compress_zero",
+  "source": "cuda",
+  "source_path": "source/op/pt/dpa1_graph_compress_kernel.cuh",
+  "source_lang": "cuda",
+  "status": "pending",
+  "risk": "low",
+  "cuda_libs": [],
+  "algorithm": {
+    "summary": "Zero-padding utility for compressed descriptor buffers. Clears padding entries in output/workspace tensors before the main computation to ensure clean initialization for edge-aligned buffers.",
+    "data_layout": "Flat buffer with padding regions.",
+    "parallel_strategy": "1D grid over allocated capacity, threads zero their assigned elements."
+  },
+  "cuda_constructs": {
+    "shared_memory": false,
+    "warp_shuffles": false,
+    "atomics": false,
+    "intrinsics": [],
+    "dynamic_shared_memory": false
+  },
+  "io_spec": {
+    "inputs": [],
+    "outputs": [
+      {"name": "buffer", "dtype": "float", "shape": "various", "inout": "zero-filled"}
+    ],
+    "template_params": []
+  },
+  "reference": {
+    "cpu_counterpart": "torch zero_() or memset",
+    "notes": "Trivial memset-like kernel, only exists as CUDA kernel for pipelining within cudaGraph captures."
+  }
+}

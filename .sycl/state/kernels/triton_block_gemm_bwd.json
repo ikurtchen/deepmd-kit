@@ -1,0 +1,28 @@
+{
+  "id": "triton_block_gemm_bwd",
+  "source": "triton",
+  "source_path": "deepmd/kernels/triton/sezm/so2_block_gemm.py",
+  "source_lang": "triton",
+  "status": "pending",
+  "risk": "high",
+  "summary": "Block-diagonal GEMM backward (activation gradient): GX = GO @ W^T per diagonal block. Contraction over block's NLEN output axis. Weight pre-transposed to (F,N,K) for coalesced loads. BM=128, BN=64, BK=32, 8 warps, 3 stages. tl.dot with IEEE fp32. Opt-in (_TRITON_BACKWARD=False by default to avoid peak memory inflation from Inductor slice clones).",
+  "triton_constructs": {
+    "tl.dot": true,
+    "tl.load_store_masks": true,
+    "tl.sum_reductions": false,
+    "tl.atomic_add": false,
+    "autotune_configs": false,
+    "block_pointers": false,
+    "num_warps": 8,
+    "num_stages": 3,
+    "tl.constexpr": ["BM", "BN", "BK", "KLEN", "NLEN"],
+    "libdevice": false
+  },
+  "io_spec": {
+    "inputs": ["grad_out (F,E,N)", "weight_t (F,N,K)"],
+    "outputs": ["grad_x (F,E,K)"],
+    "launch_grid": "(cdiv(n_edge,BM) * (KLEN//BN), n_focus) per block",
+    "block_sizes": {"BM": 128, "BN": 64, "BK": 32}
+  },
+  "reference_hint": "_block_diag_gemm_bwd_reference (per-block bmm grad_out @ W^T)"
+}

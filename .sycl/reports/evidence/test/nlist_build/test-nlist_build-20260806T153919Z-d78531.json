@@ -1,0 +1,35 @@
+{
+  "schema": "sycl-agent/run-record",
+  "run_id": "test-nlist_build-20260806T153919Z-d78531",
+  "class": "test",
+  "subject": "nlist_build",
+  "label": "migrate",
+  "phase": "migrate",
+  "ts": "2026-08-06T15:39:19Z",
+  "duration_s": 0.005,
+  "command": ".sycl/scripts/run.sh\\ exec\\ \\'cd\\ /workspace/deepmd-kit\\ \\&\\&\\ ONEAPI_DEVICE_SELECTOR=level_zero:gpu\\ /tmp/test_nlist2\\'",
+  "via": "local",
+  "runner": {
+    "mode": "local"
+  },
+  "env_fingerprint": "env-88c2a2c1",
+  "commit": "95cd8e52",
+  "dirty": true,
+  "exit_code": 127,
+  "verdict": "fail",
+  "log": "evidence/test/nlist_build/test-nlist_build-20260806T153919Z-d78531.log",
+  "log_sha256": "5b1cf3f3df30375bce18fd470f0fce3c80f1ed0e9079ad5f5732fba647e7be1d",
+  "log_bytes": 152,
+  "log_truncated": false,
+  "artifacts": [],
+  "measurements": {
+    "reference": "cpu-oracle, nlist2_sycl_test.cpp build_nlist_cpu_ref",
+    "tolerance": {
+      "source": "source/lib/tests/nlist2_sycl_test.cpp"
+    },
+    "shape": "nloc=5,nall=8,nframes=1",
+    "dtype": "fp32",
+    "seed": 123
+  },
+  "extracted": {}
+}

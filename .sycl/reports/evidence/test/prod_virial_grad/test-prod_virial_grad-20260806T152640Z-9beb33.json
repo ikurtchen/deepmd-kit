@@ -1,0 +1,36 @@
+{
+  "schema": "sycl-agent/run-record",
+  "run_id": "test-prod_virial_grad-20260806T152640Z-9beb33",
+  "class": "test",
+  "subject": "prod_virial_grad",
+  "label": "migrate",
+  "phase": "migrate",
+  "ts": "2026-08-06T15:26:42Z",
+  "duration_s": 2.195,
+  "command": "ONEAPI_DEVICE_SELECTOR=level_zero:gpu\\ /tmp/test_virial_grad",
+  "via": "run.sh test",
+  "runner": {
+    "mode": "remote",
+    "host": "10.239.98.41",
+    "workdir": "/workspace/deepmd-kit"
+  },
+  "env_fingerprint": "env-88c2a2c1",
+  "commit": "95cd8e52",
+  "dirty": true,
+  "exit_code": 0,
+  "verdict": "pass",
+  "log": "evidence/test/prod_virial_grad/test-prod_virial_grad-20260806T152640Z-9beb33.log",
+  "log_sha256": "15dddb8c23cbfcc936c6510779e9231bc9b4404e6c78d433d158e8444deb43d0",
+  "log_bytes": 742,
+  "log_truncated": false,
+  "artifacts": [],
+  "measurements": {
+    "reference": "CUDA prod_virial_grad.cu",
+    "tolerance": {
+      "rtol": 1e-05,
+      "atol": 1e-07,
+      "source": "gelu_sycl_test.cpp"
+    }
+  },
+  "extracted": {}
+}

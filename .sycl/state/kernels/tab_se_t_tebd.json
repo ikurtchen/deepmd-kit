@@ -1,0 +1,37 @@
+{
+  "id": "tab_se_t_tebd",
+  "source": "cuda",
+  "source_path": "source/lib/src/gpu/tabulate.cu",
+  "source_lang": "cuda",
+  "status": "pending",
+  "risk": "high",
+  "cuda_libs": [],
+  "algorithm": {
+    "summary": "Tabulate fusion SE_T_TEBD forward (type-embedding-aware variant). Grid-stride loop over total_work = nloc * nnei_i * nnei_j. Each thread processes multiple (atom, i, j) tuples. For each, reads xx, determines table_idx, then serial loop over last_layer_size to compute polynomial output and write 4D output: (block_idx, ii, jj, idx). Preserves full neighbor tensor structure unlike SE_T which collapses to (nloc, last_layer_size).",
+    "data_layout": "em_x (nloc, nnei_i*nnei_j) flat. out (nloc, nnei_i, nnei_j, last_layer_size) 4D - flat access with 3D index computation.",
+    "parallel_strategy": "<<<(total_work+TPB-1)/TPB, TPB>>>: grid-stride loop, TPB=256."
+  },
+  "cuda_constructs": {
+    "shared_memory": false,
+    "warp_shuffles": false,
+    "atomics": false,
+    "intrinsics": [],
+    "dynamic_shared_memory": false
+  },
+  "io_spec": {
+    "inputs": [
+      {"name": "table", "dtype": "FPTYPE"},
+      {"name": "em_x", "dtype": "FPTYPE", "shape": "(nloc * nnei_i * nnei_j)"},
+      {"name": "em", "dtype": "FPTYPE", "shape": "(nloc, nnei_i, nnei_j)"},
+      {"name": "table_info", "dtype": "FPTYPE", "shape": "5"}
+    ],
+    "outputs": [
+      {"name": "out", "dtype": "FPTYPE", "shape": "(nloc, nnei_i, nnei_j, last_layer_size)", "notes": "4D flat"}
+    ],
+    "template_params": ["FPTYPE", "MTILE", "KTILE"]
+  },
+  "reference": {
+    "cpu_counterpart": "source/lib/src/tabulate.cc",
+    "notes": "Grid-stride loop pattern. 4D index decomposition requires careful i64 arithmetic. locate_xx_se_t_tebd is same logic as se_t but separate function."
+  }
+}

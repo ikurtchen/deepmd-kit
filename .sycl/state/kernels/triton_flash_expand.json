@@ -1,0 +1,28 @@
+{
+  "id": "triton_flash_expand",
+  "source": "triton",
+  "source_path": "deepmd/kernels/triton/sezm/flash_atten.py",
+  "source_lang": "triton",
+  "status": "pending",
+  "risk": "medium",
+  "summary": "Flash attention edge-block backward variant (_flash_bwd_block_kernel): processes BLOCK_E edges per program with channels kept as vector axis. Replaces per-edge kernel's cross-lane tl.sum serialized reduction chains with batched axis-1 reductions of (BLOCK_E, CP) tiles. Padded to next_pow2(C_wide) lanes. Engages only on swept-and-winning (C_wide, lmax) keys from flash_bwd_block_config; otherwise uses per-edge kernel.",
+  "triton_constructs": {
+    "tl.dot": false,
+    "tl.load_store_masks": true,
+    "tl.sum_reductions": true,
+    "tl.atomic_add": false,
+    "autotune_configs": false,
+    "block_pointers": false,
+    "num_warps": "flash_bwd_block_config warp",
+    "num_stages": "flash_bwd_block_config stage",
+    "tl.constexpr": ["L", "CF", "CW", "CP", "HEAD_DIM", "NHEAD", "BLOCK_E"],
+    "libdevice": false
+  },
+  "io_spec": {
+    "inputs": ["grad_pre_gate (N,D,C)", "x_local", "wigner_dt", "rescale", "alpha", "dst"],
+    "outputs": ["grad_x_local", "grad_wigner", "grad_alpha"],
+    "launch_grid": "(cdiv(n_edge, BLOCK_E),)",
+    "block_sizes": {"BLOCK_E": "from config"}
+  },
+  "reference_hint": "_flash_atten_backward_reference"
+}

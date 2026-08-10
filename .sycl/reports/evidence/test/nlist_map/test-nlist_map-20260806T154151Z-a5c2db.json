@@ -1,0 +1,34 @@
+{
+  "schema": "sycl-agent/run-record",
+  "run_id": "test-nlist_map-20260806T154151Z-a5c2db",
+  "class": "test",
+  "subject": "nlist_map",
+  "label": "migrate",
+  "phase": "migrate",
+  "ts": "2026-08-06T15:41:54Z",
+  "duration_s": 2.208,
+  "command": "ONEAPI_DEVICE_SELECTOR=level_zero:gpu\\ /tmp/test_nlist2",
+  "via": "run.sh test",
+  "runner": {
+    "mode": "remote",
+    "host": "10.239.98.41",
+    "workdir": "/workspace/deepmd-kit"
+  },
+  "env_fingerprint": "env-88c2a2c1",
+  "commit": "95cd8e52",
+  "dirty": true,
+  "exit_code": 0,
+  "verdict": "pass",
+  "log": "evidence/test/nlist_map/test-nlist_map-20260806T154151Z-a5c2db.log",
+  "log_sha256": "502b5acdbd983f77b7d6482e1909edd53215e4ffcaa9abb9355d01f2fd49c8e4",
+  "log_bytes": 737,
+  "log_truncated": false,
+  "artifacts": [],
+  "measurements": {
+    "reference": "cpu-oracle",
+    "tolerance": {
+      "source": "source/lib/tests/nlist2_sycl_test.cpp"
+    }
+  },
+  "extracted": {}
+}

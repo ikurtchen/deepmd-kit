@@ -1,0 +1,1 @@
+{"run_id": "bench-1786192866", "env": "env-d3bf9108", "kind": "bench", "kernel": "nlist", "label": "baseline", "timestamp": "2026-08-08T12:41:06+00:00", "command": ".sycl/scripts/run.sh exec source /opt/intel/oneapi/setvars.sh > /dev/null 2>&1 && cd /workspace/deepmd-kit && ONEAPI_DEVICE_SELECTOR=level_zero:gpu /tmp/bench_nlist 2>&1 | tail -10", "status": "recorded"}

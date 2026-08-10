@@ -1,0 +1,25 @@
+{
+  "id": "eforce_reduce_node",
+  "source": "cuda",
+  "source_path": "source/op/pt/edge_force_virial.cu",
+  "source_lang": "cuda",
+  "status": "migrated",
+  "risk": "medium",
+  "cuda_libs": [],
+  "sycl_impl": "source/op/pt/edge_force_virial_sycl.cpp",
+  "target_style": "plain-sycl",
+  "algorithm": {
+    "summary": "Node virial to per-frame partial reduction: shared memory reductions, double-precision accumulators, grid-stride task loop over frames * 9 * partial_count."
+  },
+  "reference": {
+    "kind": "cpu-oracle",
+    "notes": "Manual CPU reference in test_edge_force_virial.cpp"
+  },
+  "unit_test": {
+    "path": "source/op/pt/test_edge_force_virial.cpp",
+    "result": "pass",
+    "tolerance": "rtol=1e-9, atol=1e-10 (fp64 accumulation)",
+    "tolerance_source": "self"
+  },
+  "unit_test.evidence": "test-eforce-20260806T160042Z-d1da05"
+}

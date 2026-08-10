@@ -1,0 +1,42 @@
+{
+  "id": "tab_se_a_grad",
+  "source": "cuda",
+  "source_path": "source/lib/src/gpu/tabulate.cu",
+  "source_lang": "cuda",
+  "status": "pending",
+  "risk": "high",
+  "cuda_libs": [],
+  "algorithm": {
+    "summary": "Tabulate fusion SE_A backward pass (gradient). KTILE * WARP_SIZE threads per block, organized as KTILE warps each of WARP_SIZE lanes. Each warp owns one neighbor in a tiled loop over nnei. For each active neighbor, lanes cooperatively evaluate the polynomial and its gradient across last_layer_size, accumulating dot products of dy with res and em with dy into thread-local sums, then warp_reduce (shuffle down) to produce per-neighbor outputs dy_dem and dy_dem_x. Optional CACHE_DY (dy in dynamic shared memory) when shared memory permits.",
+    "data_layout": "dy (nloc, MTILE, last_layer_size), dy_dem_x (nloc, nnei), dy_dem (nloc, nnei, MTILE), dy_dtwo (nloc, nnei, last_layer_size).",
+    "parallel_strategy": "<<<nloc, KK*WARP_SIZE, dynamic_shared_mem>>>: KK=4 warps (128 threads per block), each warp processes KTILE=4 neighbors per tile iteration."
+  },
+  "cuda_constructs": {
+    "shared_memory": true,
+    "warp_shuffles": true,
+    "atomics": false,
+    "intrinsics": ["__shfl_down_sync (warp_reduce)", "__shfl_sync (warp_idx read)"],
+    "dynamic_shared_memory": true,
+    "__syncthreads": true,
+    "__syncwarp": true
+  },
+  "io_spec": {
+    "inputs": [
+      {"name": "table", "dtype": "FPTYPE", "shape": "(ntable, last_layer_size, 6)"},
+      {"name": "em_x", "dtype": "FPTYPE", "shape": "(nloc, nnei)"},
+      {"name": "em", "dtype": "FPTYPE", "shape": "(nloc, nnei, MTILE)"},
+      {"name": "two_embed", "dtype": "FPTYPE", "shape": "(nloc, nnei, last_layer_size)", "nullable": true},
+      {"name": "dy", "dtype": "FPTYPE", "shape": "(nloc, MTILE, last_layer_size)"}
+    ],
+    "outputs": [
+      {"name": "dy_dem_x", "dtype": "FPTYPE", "shape": "(nloc, nnei)"},
+      {"name": "dy_dem", "dtype": "FPTYPE", "shape": "(nloc, nnei, MTILE)"},
+      {"name": "dy_dtwo", "dtype": "FPTYPE", "shape": "(nloc, nnei, last_layer_size)", "nullable": true}
+    ],
+    "template_params": ["FPTYPE", "MTILE", "KTILE", "CACHE_DY"]
+  },
+  "reference": {
+    "cpu_counterpart": "source/lib/src/tabulate.cc",
+    "notes": "Heavily uses warp shuffles for reduction. warp_reduce does iterative __shfl_down_sync. GpuSyncThreads is __syncwarp on CUDA, __syncthreads on ROCm (safety for non-uniform control flow). The CACHE_DY template parameter controls whether dy is staged in dynamic shared memory or read from global. CUDA opt-in shared memory path checks cudaDeviceGetProperties for limits."
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "id": "triton_vp_sig_bwd",
+  "source": "triton",
+  "source_path": "deepmd/kernels/triton/sezm/so2_value_path.py",
+  "source_lang": "triton",
+  "status": "pending",
+  "risk": "medium",
+  "summary": "Gate sigmoid backward: compute grad_alpha = sum(grad_out * x_local) / alpha per edge and focus. Per-edge scalar computation over full (3*L+1)*CF row — sums over all channels. BLOCK_M-edge tiles, focus-parallel. Launch config from gate_config.",
+  "triton_constructs": {
+    "tl.dot": false,
+    "tl.load_store_masks": true,
+    "tl.sum_reductions": true,
+    "tl.atomic_add": false,
+    "autotune_configs": false,
+    "block_pointers": false,
+    "num_warps": "gate_config warp",
+    "num_stages": "gate_config stage",
+    "tl.constexpr": ["L", "CF", "BLOCK_M"],
+    "libdevice": false
+  },
+  "io_spec": {
+    "inputs": ["grad_out (E,F,ROW)", "x_local (E,F,ROW)", "alpha (E,F)"],
+    "outputs": ["grad_alpha (E,F)"],
+    "launch_grid": "(cdiv(n_edge, BLOCK_M), n_focus)",
+    "block_sizes": {"BLOCK_M": "gate_config"}
+  },
+  "reference_hint": "_mixing_stack_backward_reference grad_alpha computation"
+}

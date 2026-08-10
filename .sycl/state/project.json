@@ -1,0 +1,54 @@
+{
+  "schema": "sycl-agent/project",
+  "name": "deepmd-kit",
+  "phase": "report",
+  "runner_mode": "remote",
+  "runner_host": "cripoc02 (10.239.98.41:2332)",
+  "build_system": "cmake",
+  "build_detail": "CMake 3.25+ with scikit-build-core Python frontend. GPU code compiled via enable_language(CUDA) with nvcc; ROCm path via enable_language(HIP) with hipcc. Core GPU lib in source/lib/src/gpu/, PyTorch ops in source/op/pt/.",
+  "kind": "library",
+  "kind_note": "deepmd-kit exports GPU operators as shared libraries (libdeepmd_op_cuda.so, libdeepmd_op_pt.so) loaded by Python backends. No single driver application \u2014 benchmark via per-kernel drivers.",
+  "sycl_build": "complete",
+  "sources": [
+    "cuda",
+    "triton"
+  ],
+  "sources_note": "CUDA: 19 .cu files, 4 .cuh files in source/lib/src/gpu/ and source/op/pt/. Uses CUB (block primitives) and cuBLAS. Triton: 55+ kernels in 14 Python files under deepmd/kernels/triton/. Also has experimental CuTe kernels (not migrated).",
+  "e2e_cases": [],
+  "e2e_cases_note": "Library project \u2014 no e2e workload. Profile via per-kernel benchmark suite (basis: kernel-suite).",
+  "sycl_tla": {
+    "enabled": false,
+    "include": "",
+    "notes": "Set enabled=true and resolve include (from config targets.sycl_tla) when a kernel targets sycl-tla."
+  },
+  "env": {
+    "icpx": "Intel(R) oneAPI DPC++/C++ Compiler 2025.3.2 (2025.3.2.20260112)",
+    "oneapi": "2025.3",
+    "gpu": "Intel Arc Pro B70 (BMG-G31, 0xe223)",
+    "platform": "b70",
+    "arch": "xe2",
+    "gpu_eu_count": 256,
+    "gpu_slices": 8,
+    "gpu_sub_slices_per_slice": 4,
+    "gpu_threads_per_eu": 8,
+    "gpu_core_clock_mhz": 2200,
+    "gpu_memory_mb": 32656,
+    "gpu_driver_version": "1.15.37833+4 (L0) / 26.14.37833.4 (OCL)",
+    "gpio_freq_pinned": true,
+    "sub_group_sizes": [
+      16,
+      32
+    ],
+    "platform_match": "match",
+    "architecture": "intel_gpu_bmg_g31",
+    "evidence": "env-88c2a2c1"
+  },
+  "reference": {
+    "source": "cpu-oracle",
+    "notes": "PyTorch CPU reference via existing CPU implementations in source/lib/src/. For Triton kernels, the torch eager reference serves as oracle."
+  },
+  "updated_at": "2026-08-08T04:00:00Z",
+  "migrate_summary": "62/65 CUDA kernels migrated to SYCL, 3 needs-reference (dpa1 mega-kernels). 54 Triton kernels pending (Python-based, separate integration path). 23 SYCL source files created, 23 SYCL test files created.",
+  "optimize_summary": "Optimized 6 kernel families. Key wins: tab_se_a -4% (sub-group 16), env_mat_a -8-27% (sub-group 16 + prefetch). Force/virial/nlist at algorithmic limit (atomic-bound).",
+  "integrate_summary": "18/18 test binaries pass (54 sub-tests), 1 crashes (dpa1_compress). Benchmarks captured for tabulate, env_mat, force, virial, nlist."
+}

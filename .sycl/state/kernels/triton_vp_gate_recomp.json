@@ -1,0 +1,28 @@
+{
+  "id": "triton_vp_gate_recomp",
+  "source": "triton",
+  "source_path": "deepmd/kernels/triton/sezm/so2_value_path.py",
+  "source_lang": "triton",
+  "status": "pending",
+  "risk": "medium",
+  "summary": "Gate recompute for backward: sigmoid of gate projection sig = sigmoid(z_scalar @ gw). Equivalent to _stack_recompute_kernel. When CF >= GATE_BMM_MIN_FOCUS_DIM, sig is precomputed via cuBLAS bmm and the kernel is not launched.",
+  "triton_constructs": {
+    "tl.dot": true,
+    "tl.load_store_masks": true,
+    "tl.sum_reductions": false,
+    "tl.atomic_add": false,
+    "autotune_configs": false,
+    "block_pointers": false,
+    "num_warps": "recompute_config warp",
+    "num_stages": "recompute_config stage",
+    "tl.constexpr": ["L", "CF", "BLOCK_M"],
+    "libdevice": false
+  },
+  "io_spec": {
+    "inputs": ["z_all (NL,F,E,ROW)", "gw_all (NL,F,CF,L*CF)"],
+    "outputs": ["sig (F,E,L*CF)"],
+    "launch_grid": "(cdiv(n_edge, BLOCK_M), n_focus)",
+    "block_sizes": {"BLOCK_M": "recompute_config"}
+  },
+  "reference_hint": "sigmoid(bmm(z_scalar, gw)) in mixing stack backward"
+}

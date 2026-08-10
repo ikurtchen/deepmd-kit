@@ -1,0 +1,22 @@
+{
+  "project": "deepmd-kit",
+  "target": {
+    "platform": "b70",
+    "gpu": "Intel Arc Pro B70",
+    "arch": "Xe2 (Battlemage)",
+    "die": "BMG-G31",
+    "aot_device": "bmg-g31",
+    "sub_group_size": 16,
+    "simd_width": 16,
+    "remote": {
+      "host": "10.239.98.41",
+      "port": 2332,
+      "user": "root",
+      "identity_file": "/home/kurt/.ssh/id_rsa"
+    }
+  },
+  "dtype_tolerance": {
+    "fp32": {"rtol": 1e-5, "atol": 1e-6},
+    "fp64": {"rtol": 1e-12, "atol": 1e-12}
+  }
+}

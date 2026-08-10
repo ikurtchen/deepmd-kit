@@ -1,0 +1,39 @@
+{
+  "schema": "sycl-agent/run-record",
+  "run_id": "test-region_phys2inter-20260806T150526Z-d5c956",
+  "class": "test",
+  "subject": "region_phys2inter",
+  "label": "migrate",
+  "phase": "migrate",
+  "ts": "2026-08-06T15:05:28Z",
+  "duration_s": 2.215,
+  "command": "icpx\\ -fsycl\\ -O3\\ -I\\ source/lib/include\\ -I\\ source/lib/src/gpu\\ source/lib/tests/region_sycl_test.cpp\\ source/lib/src/gpu/region_sycl.cpp\\ -o\\ /tmp/test_region\\ \\&\\&\\ /tmp/test_region",
+  "via": "run.sh test",
+  "runner": {
+    "mode": "remote",
+    "host": "10.239.98.41",
+    "workdir": "/workspace/deepmd-kit"
+  },
+  "env_fingerprint": "env-88c2a2c1",
+  "commit": "95cd8e52",
+  "dirty": true,
+  "exit_code": 127,
+  "verdict": "fail",
+  "log": "evidence/test/region_phys2inter/test-region_phys2inter-20260806T150526Z-d5c956.log",
+  "log_sha256": "7d6cded4f270c124f4a0962afae5884748b0b2e3f3ff62de7610f354e4ea3f38",
+  "log_bytes": 1082,
+  "log_truncated": false,
+  "artifacts": [],
+  "measurements": {
+    "reference": "cpu oracle: phys2Inter_cpu from region.cuh math",
+    "tolerance": {
+      "rtol": 1e-05,
+      "atol": 1e-06,
+      "source": "gelu_sycl_test.cpp:allclose"
+    },
+    "shape": "n=3",
+    "dtype": "fp64",
+    "seed": 0
+  },
+  "extracted": {}
+}

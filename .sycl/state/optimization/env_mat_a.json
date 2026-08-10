@@ -1,0 +1,56 @@
+{
+  "id": "env_mat_a",
+  "kernel": "env_mat_a_sycl",
+  "description": "Angular environment matrix computation with spline switch function (12 derivatives, 4 components per neighbor)",
+  "source_file": "source/lib/src/gpu/prod_env_mat_sycl.cpp",
+  "bench_file": "source/lib/tests/bench_env_sycl.cpp",
+  "test_file": "source/lib/tests/env_mat_a_sycl_test.cpp",
+  "target_platform": "b70",
+  "baseline": {
+    "commit": "HEAD",
+    "bench_data": {
+      "medium_128": {"median_ms": 0.0191, "shape": "nframes=1,nloc=64,nnei=64"},
+      "medium_256": {"median_ms": 0.0291, "shape": "nframes=1,nloc=128,nnei=128"},
+      "large_512": {"median_ms": 0.0587, "shape": "nframes=1,nloc=256,nnei=256"},
+      "large_2frm_512": {"median_ms": 0.1055, "shape": "nframes=2,nloc=256,nnei=256"},
+      "xl_1024": {"median_ms": 0.2014, "shape": "nframes=1,nloc=512,nnei=512"}
+    },
+    "env": "env-cbe2d8d3",
+    "dtype": "fp64"
+  },
+  "best": {"commit": "HEAD+2", "median_ms": 0.1860, "shape": "xl_1024"},
+  "optimized": {
+    "medium_128": {"median_ms": 0.0150, "speedup": 1.27, "speedup_pct": 27.3},
+    "medium_256": {"median_ms": 0.0229, "speedup": 1.27, "speedup_pct": 27.0},
+    "large_512": {"median_ms": 0.0581, "speedup": 1.01, "speedup_pct": 1.0},
+    "large_2frm_512": {"median_ms": 0.1008, "speedup": 1.05, "speedup_pct": 4.7},
+    "xl_1024": {"median_ms": 0.1860, "speedup": 1.08, "speedup_pct": 8.3}
+  },
+  "trials": [
+    {
+      "id": 1,
+      "hypothesis": "Add [[sycl::reqd_sub_group_size(16)]] — the compute-heavy loop benefits from native SIMD16 for rsqrt/sqrt and FMA chains",
+      "bottleneck_class": "compute-bound",
+      "status": "kept",
+      "result": {
+        "best_improvement": "medium_128: 0.0191 -> 0.0154 (-19.4%), medium_256: 0.0291 -> 0.0232 (-20.3%), large_2frm_512: 0.1055 -> 0.1010 (-4.3%), xl_1024: 0.2014 -> 0.1864 (-7.4%)",
+        "speedup_ratio": 1.19,
+        "note": "Clear win on small-to-medium shapes. The SIMD16 requirement helps the compiler generate tighter code for the complex spline/deriv FMA chain."
+      }
+    },
+    {
+      "id": 2,
+      "hypothesis": "Prefetch switch-function parameters (inv_delta_r, avg/std base pointers) into registers before the hot neighbor loop",
+      "bottleneck_class": "compute-bound",
+      "status": "kept",
+      "combination": true,
+      "result": {
+        "best_improvement": "medium_128: 0.0154 -> 0.0150 (-2.6%), larger shapes near noise",
+        "speedup_ratio": 1.03,
+        "note": "Marginal additional gain on top of trial 1. Below 3% threshold on most shapes, but no regression anywhere. Kept as a micro-optimization."
+      }
+    }
+  ],
+  "stop_reason": "diminishing-returns",
+  "notes": "After 2 trials, combined speedup of 27% on medium, 8% on largest. All gains <3% on last trial. Remaining optimization vectors (vec4, unrolling) would interact poorly with the sub_group_size constraint and the fp64 data type."
+}

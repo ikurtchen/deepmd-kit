@@ -1,0 +1,28 @@
+{
+  "id": "triton_env_mat_c_bwd",
+  "source": "triton",
+  "source_path": "deepmd/kernels/triton/env_mat.py",
+  "source_lang": "triton",
+  "status": "pending",
+  "risk": "medium",
+  "summary": "Compact environment matrix backward: closed-form d env / d edge_vec per edge. edge_vec is the autograd leaf — no scatter needed, each edge writes its own gradient row. g_sw cotangent folds into radial coefficient as g_sw * s'(L). Uses inverse-length guard to keep padding edges finite. BLOCK_E=256.",
+  "triton_constructs": {
+    "tl.dot": false,
+    "tl.load_store_masks": true,
+    "tl.sum_reductions": false,
+    "tl.atomic_add": false,
+    "autotune_configs": false,
+    "block_pointers": false,
+    "num_warps": null,
+    "num_stages": null,
+    "tl.constexpr": ["BLOCK_E"],
+    "libdevice": false
+  },
+  "io_spec": {
+    "inputs": ["edge_vec", "center_type", "edge_mask", "std", "genv (E,4)", "gsw (E,)"],
+    "outputs": ["gedge (E,3)"],
+    "launch_grid": "(cdiv(n_edge, 256),)",
+    "block_sizes": {"BLOCK_E": 256}
+  },
+  "reference_hint": "_edge_env_mat_grad_reference in env_mat.py"
+}

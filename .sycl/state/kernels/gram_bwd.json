@@ -1,0 +1,25 @@
+{
+  "id": "gram_bwd",
+  "source": "cuda",
+  "source_path": "source/op/pt/dpa1_graph_common.cuh",
+  "source_lang": "cuda",
+  "status": "migrated",
+  "risk": "medium",
+  "cuda_libs": [],
+  "sycl_impl": "source/op/pt/gram_sycl.cpp",
+  "target_style": "plain-sycl",
+  "algorithm": {
+    "summary": "Gram matrix backward: per-node CTA reverse contraction of upstream Gram gradient back to per-node moment gradient (dgr). Shared memory staging of gr and d_grrg."
+  },
+  "reference": {
+    "kind": "cpu-oracle",
+    "notes": "Manual CPU reference in test_gram.cpp"
+  },
+  "unit_test": {
+    "path": "source/op/pt/test_gram.cpp",
+    "result": "pass",
+    "tolerance": "rtol=1e-3, atol=1e-6 (fp32 contraction, BASIS_DIM=4,9)",
+    "tolerance_source": "self"
+  },
+  "unit_test.evidence": "test-gram-20260806T160042Z-1c583c"
+}

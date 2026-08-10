@@ -1,0 +1,37 @@
+{
+  "id": "tab_se_t",
+  "source": "cuda",
+  "source_path": "source/lib/src/gpu/tabulate.cu",
+  "source_lang": "cuda",
+  "status": "pending",
+  "risk": "high",
+  "cuda_libs": [],
+  "algorithm": {
+    "summary": "Tabulate fusion SE_T forward: nested nnei_i x nnei_j neighbor loop. For each center atom, each thread (channel) iterates over all (i,j) pairs, reads xx = em_x[i*nnei_j+j], does table lookup, evaluates fifth-order polynomial, and accumulates tmp * res. Output is sum of tmp*res per channel per atom.",
+    "data_layout": "out (nloc, last_layer_size). em_x (nloc, nnei_i*nnei_j). em is NOT used (passed but ignored).",
+    "parallel_strategy": "<<<nloc, last_layer_size>>>: one thread per output channel."
+  },
+  "cuda_constructs": {
+    "shared_memory": false,
+    "warp_shuffles": false,
+    "atomics": false,
+    "intrinsics": [],
+    "dynamic_shared_memory": false
+  },
+  "io_spec": {
+    "inputs": [
+      {"name": "table", "dtype": "FPTYPE", "shape": "(ntable, last_layer_size, 6)"},
+      {"name": "em_x", "dtype": "FPTYPE", "shape": "(nloc, nnei_i*nnei_j)"},
+      {"name": "em", "dtype": "FPTYPE", "shape": "(nloc, nnei_i*nnei_j)", "notes": "unused"},
+      {"name": "table_info", "dtype": "FPTYPE", "shape": "5"}
+    ],
+    "outputs": [
+      {"name": "out", "dtype": "FPTYPE", "shape": "(nloc, last_layer_size)"}
+    ],
+    "template_params": ["FPTYPE", "MTILE", "KTILE"]
+  },
+  "reference": {
+    "cpu_counterpart": "source/lib/src/tabulate.cc",
+    "notes": "Similar pattern to se_a forward but with 2D neighbor indexing. No shuffle needed (sequential per thread)."
+  }
+}

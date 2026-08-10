@@ -1,0 +1,28 @@
+{
+  "id": "triton_act_fwd",
+  "source": "triton",
+  "source_path": "deepmd/kernels/triton/dpa1/activation.py",
+  "source_lang": "triton",
+  "status": "pending",
+  "risk": "low",
+  "summary": "GELU/SiLU activation forward, element-wise fused with bias + identity. Inlined inside se_conv/edge_conv kernels as activation() helper; ACT constexpr selects tanh(0) via libdevice.tanh or silu(1) via z * sigmoid(z). No tl.dot. Smooth activations for differentiable forces.",
+  "triton_constructs": {
+    "tl.dot": false,
+    "tl.load_store_masks": false,
+    "tl.sum_reductions": false,
+    "tl.atomic_add": false,
+    "autotune_configs": false,
+    "block_pointers": false,
+    "num_warps": null,
+    "num_stages": null,
+    "tl.constexpr": ["ACT"],
+    "libdevice": "tanh"
+  },
+  "io_spec": {
+    "inputs": ["z (any shape) scalar tensor"],
+    "outputs": ["activation(z) same shape"],
+    "launch_grid": "inlined into parent kernel; no standalone launch",
+    "block_sizes": null
+  },
+  "reference_hint": "torch.tanh / torch.nn.functional.silu in _se_conv_reference / _edge_conv_reference"
+}

@@ -1,0 +1,1 @@
+{"run_id": "test-1786192764", "env": "env-d3bf9108", "kind": "test", "kernel": "dpa1_compress", "label": "migrate", "timestamp": "2026-08-08T12:39:24+00:00", "command": ".sycl/scripts/run.sh exec source /opt/intel/oneapi/setvars.sh > /dev/null 2>&1 && cd /workspace/deepmd-kit && ONEAPI_DEVICE_SELECTOR=level_zero:gpu /tmp/sycl_tests/test_dpa1_compress 2>&1", "status": "fail"}

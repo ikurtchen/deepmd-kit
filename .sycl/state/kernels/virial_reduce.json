@@ -1,0 +1,35 @@
+{
+  "id": "virial_reduce",
+  "source": "cuda",
+  "source_path": "source/lib/src/gpu/prod_virial.cu",
+  "source_lang": "cuda",
+  "status": "pending",
+  "risk": "medium",
+  "cuda_libs": [],
+  "algorithm": {
+    "summary": "Reduce per-atom virial to global virial. 9 blocks (one per virial component), TPB threads each. Each block uses grid-stride loop over all atoms: data[tid] accumulates atom_virial[atom * 9 + bid], then a shared memory tree reduction (halving stride). Thread 0 writes result to virial[bid].",
+    "data_layout": "atom_virial (nall, 9), virial output (9).",
+    "parallel_strategy": "<<<9, TPB>>>: one block per virial component (xx, xy, xz, yx, yy, yz, zx, zy, zz)."
+  },
+  "cuda_constructs": {
+    "shared_memory": true,
+    "warp_shuffles": false,
+    "atomics": false,
+    "intrinsics": [],
+    "dynamic_shared_memory": false,
+    "__syncthreads": true
+  },
+  "io_spec": {
+    "inputs": [
+      {"name": "atom_virial", "dtype": "FPTYPE", "shape": "(nall, 9)"}
+    ],
+    "outputs": [
+      {"name": "virial", "dtype": "FPTYPE", "shape": "9"}
+    ],
+    "template_params": ["FPTYPE", "THREADS_PER_BLOCK"]
+  },
+  "reference": {
+    "cpu_counterpart": "source/lib/src/prod_virial.cc",
+    "notes": "Standard parallel reduction. TPB = 256. 9 independent reductions (one per component)."
+  }
+}

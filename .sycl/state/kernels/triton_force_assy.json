@@ -1,0 +1,28 @@
+{
+  "id": "triton_force_assy",
+  "source": "triton",
+  "source_path": "deepmd/kernels/triton/sezm/force_assembly.py",
+  "source_lang": "triton",
+  "status": "pending",
+  "risk": "low",
+  "summary": "Segmented force/virial assembly from per-edge energy gradients. Two CSR segment-reduction passes per atom: destination pass (FORCE_SIGN=+1, ACCUMULATE=False) and source pass (FORCE_SIGN=-1, ACCUMULATE=True). 12 output scalars (3 force + 9 virial) accumulate in float64 registers, outer product recomputed on the fly — no (E,9) materialized. Contention-free segmented reduction replaces row-atomic scatter. 1 warp, 2 stages.",
+  "triton_constructs": {
+    "tl.dot": false,
+    "tl.load_store_masks": true,
+    "tl.sum_reductions": true,
+    "tl.atomic_add": false,
+    "autotune_configs": false,
+    "block_pointers": false,
+    "num_warps": 1,
+    "num_stages": 2,
+    "tl.constexpr": ["FORCE_SIGN", "ACCUMULATE"],
+    "libdevice": false
+  },
+  "io_spec": {
+    "inputs": ["g (E,3)", "edge_vec (E,3)", "dst_order (E,)", "dst_row_ptr (N+1,)", "src_order (E,)", "src_row_ptr (N+1,)"],
+    "outputs": ["force (N_ext,3)", "virial (N_ext,9)"],
+    "launch_grid": "(n_ext,) x 2 passes",
+    "block_sizes": null
+  },
+  "reference_hint": "_force_assembly_reference (index_add scatter)"
+}

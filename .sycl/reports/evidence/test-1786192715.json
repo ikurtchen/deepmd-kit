@@ -1,0 +1,1 @@
+{"run_id": "test-1786192715", "env": "env-d3bf9108", "kind": "test", "kernel": "tabulate", "label": "migrate", "timestamp": "2026-08-08T12:38:35+00:00", "command": ".sycl/scripts/run.sh exec cd /workspace/deepmd-kit && ONEAPI_DEVICE_SELECTOR=level_zero:gpu /tmp/sycl_tests/test_tabulate", "status": "fail"}

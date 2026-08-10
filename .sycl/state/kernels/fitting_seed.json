@@ -1,0 +1,25 @@
+{
+  "id": "fitting_seed",
+  "source": "cuda",
+  "source_path": "source/op/pt/graph_fitting.cu",
+  "source_lang": "cuda",
+  "status": "migrated",
+  "risk": "medium",
+  "cuda_libs": [],
+  "sycl_impl": "source/op/pt/graph_fitting_sycl.cpp",
+  "target_style": "plain-sycl",
+  "algorithm": {
+    "summary": "Backward seed kernel: broadcast scalar d_e[n] (fp64 upstream) into dh = d_e * w_head^T. float4 lane."
+  },
+  "reference": {
+    "kind": "cpu-oracle",
+    "notes": "Manual CPU reference in test_graph_fitting.cpp"
+  },
+  "unit_test": {
+    "path": "source/op/pt/test_graph_fitting.cpp",
+    "result": "pass",
+    "tolerance": "rtol=1e-6, atol=1e-5 (fp32 accumulation from fp64 upstream)",
+    "tolerance_source": "self"
+  },
+  "unit_test.evidence": "test-fitting-20260806T160041Z-682e4a"
+}

@@ -1,0 +1,28 @@
+{
+  "id": "triton_env_mat_force",
+  "source": "triton",
+  "source_path": "deepmd/kernels/triton/env_mat.py",
+  "source_lang": "triton",
+  "status": "pending",
+  "risk": "medium",
+  "summary": "Closed-form force backward (atomic scatter): alias for _env_mat_bwd_kernel — d env / d d Jacobian scattered atomically to neighbor (+grad) and center (-sum) coordinates. Uses tl.atomic_add for both neighbor and center contributions.",
+  "triton_constructs": {
+    "tl.dot": false,
+    "tl.load_store_masks": true,
+    "tl.sum_reductions": true,
+    "tl.atomic_add": true,
+    "autotune_configs": false,
+    "block_pointers": false,
+    "num_warps": null,
+    "num_stages": null,
+    "tl.constexpr": ["C", "RADIAL", "USE_EXP", "BLOCK_N"],
+    "libdevice": false
+  },
+  "io_spec": {
+    "inputs": ["coord", "nlist", "atype", "std", "genv", "gdiff", "gsw"],
+    "outputs": ["grad_coord (nf,nall,3)"],
+    "launch_grid": "(nf*nloc,)",
+    "block_sizes": {"BLOCK_N": "next_pow2(nnei)"}
+  },
+  "reference_hint": "_env_mat_grad_coord_reference (scatter_add + index_add)"
+}

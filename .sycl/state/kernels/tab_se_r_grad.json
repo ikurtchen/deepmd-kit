@@ -1,0 +1,37 @@
+{
+  "id": "tab_se_r_grad",
+  "source": "cuda",
+  "source_path": "source/lib/src/gpu/tabulate.cu",
+  "source_lang": "cuda",
+  "status": "pending",
+  "risk": "high",
+  "cuda_libs": [],
+  "algorithm": {
+    "summary": "Tabulate fusion SE_R backward: KTILE * WARP_SIZE threads per block. Tiled loop over nnei (KTILE neighbors per tile), each warp owns one neighbor. Warp lanes cooperate over last_layer_size to compute polynomial5_grad * dy and reduce via warp_reduce to produce dy_dem per neighbor. No two_embed, no em_x (distance directly from em array).",
+    "data_layout": "dy (nloc, nnei, last_layer_size), dy_dem (nloc, nnei).",
+    "parallel_strategy": "<<<nloc, KK*WARP_SIZE, sizeof(FPTYPE)*MM*last_layer_size>>>: dynamic shared memory for potential future expansion."
+  },
+  "cuda_constructs": {
+    "shared_memory": true,
+    "warp_shuffles": true,
+    "atomics": false,
+    "intrinsics": ["__shfl_down_sync (warp_reduce)", "__shfl_sync (warp_idx)"],
+    "dynamic_shared_memory": true,
+    "__syncthreads": true
+  },
+  "io_spec": {
+    "inputs": [
+      {"name": "table", "dtype": "FPTYPE"},
+      {"name": "em", "dtype": "FPTYPE", "shape": "(nloc, nnei)"},
+      {"name": "dy", "dtype": "FPTYPE", "shape": "(nloc, nnei, last_layer_size)"}
+    ],
+    "outputs": [
+      {"name": "dy_dem", "dtype": "FPTYPE", "shape": "(nloc, nnei)"}
+    ],
+    "template_params": ["FPTYPE", "MTILE", "KTILE"]
+  },
+  "reference": {
+    "cpu_counterpart": "source/lib/src/tabulate.cc",
+    "notes": "Similar to tab_se_t_grad but simpler (single output, em is distance). Uses GpuSyncThreads for ROCm compatibility."
+  }
+}

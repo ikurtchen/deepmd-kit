@@ -1,0 +1,28 @@
+{
+  "id": "triton_act_bwd",
+  "source": "triton",
+  "source_path": "deepmd/kernels/triton/dpa1/activation.py",
+  "source_lang": "triton",
+  "status": "pending",
+  "risk": "low",
+  "summary": "GELU/SiLU activation backward: returns activation value and its derivative. Inlined as activation_grad() into se_conv/edge_conv backward kernels. tanh: a=tanh(z), ad=1-a*a. silu: s=sigmoid(z), a=z*s, ad=s*(1+z*(1-s)).",
+  "triton_constructs": {
+    "tl.dot": false,
+    "tl.load_store_masks": false,
+    "tl.sum_reductions": false,
+    "tl.atomic_add": false,
+    "autotune_configs": false,
+    "block_pointers": false,
+    "num_warps": null,
+    "num_stages": null,
+    "tl.constexpr": ["ACT"],
+    "libdevice": "tanh"
+  },
+  "io_spec": {
+    "inputs": ["z (any shape) scalar tensor"],
+    "outputs": ["(a, ad) tuple, both same shape as z"],
+    "launch_grid": "inlined into parent backward kernel",
+    "block_sizes": null
+  },
+  "reference_hint": "torch.tanh derivative / torch.sigmoid derivative in _se_conv_reference_backward"
+}

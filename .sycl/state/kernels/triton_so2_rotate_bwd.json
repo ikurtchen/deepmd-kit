@@ -1,0 +1,28 @@
+{
+  "id": "triton_so2_rotate_bwd",
+  "source": "triton",
+  "source_path": "deepmd/kernels/triton/sezm/so2_rotation.py",
+  "source_lang": "triton",
+  "status": "pending",
+  "risk": "medium",
+  "summary": "Rotate back forward: out[e,d,c] = sum_k W[e,d,k] * x_local[e, inv[k], c]. Uses inverse permutation inv[k] to gather Wigner rows coalesced (last axis contiguous) instead of uncoalesced column gather. GEMM (M=D, K=D, N=C) with tl.dot, IEEE fp32. Inv index maps full position k to reduced slot m where coeff_index[m]==k else -1.",
+  "triton_constructs": {
+    "tl.dot": true,
+    "tl.load_store_masks": true,
+    "tl.sum_reductions": false,
+    "tl.atomic_add": false,
+    "autotune_configs": true,
+    "block_pointers": false,
+    "num_warps": "autotuned (1-8)",
+    "num_stages": "autotuned (2-4)",
+    "tl.constexpr": ["BLOCK_M", "BLOCK_K", "BLOCK_N"],
+    "libdevice": false
+  },
+  "io_spec": {
+    "inputs": ["x_local (E,Dm,C)", "wigner (E,D,D)", "inv_index (D,)"],
+    "outputs": ["out (E,D,C)"],
+    "launch_grid": "(n_edge, cdiv(dim_full, BLOCK_M))",
+    "block_sizes": {"BLOCK_M": "autotuned", "BLOCK_K": "autotuned", "BLOCK_N": "_tile_dim(channels)"}
+  },
+  "reference_hint": "rotate_back_reference (bmm Dt_from_m @ x_local)"
+}

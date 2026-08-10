@@ -1,0 +1,44 @@
+{
+  "schema": "sycl-agent/run-record",
+  "run_id": "test-env_mat_enc_dec-20260806T150549Z-04f876",
+  "class": "test",
+  "subject": "env_mat_enc_dec",
+  "label": "migrate",
+  "phase": "migrate",
+  "ts": "2026-08-06T15:05:52Z",
+  "duration_s": 2.409,
+  "command": "/tmp/test_env_mat",
+  "via": "run.sh test",
+  "runner": {
+    "mode": "remote",
+    "host": "10.239.98.41",
+    "workdir": "/workspace/deepmd-kit"
+  },
+  "env_fingerprint": "env-88c2a2c1",
+  "commit": "95cd8e52",
+  "dirty": true,
+  "exit_code": 0,
+  "verdict": "pass",
+  "log": "evidence/test/env_mat_enc_dec/test-env_mat_enc_dec-20260806T150549Z-04f876.log",
+  "log_sha256": "2373aeeee8156d10a6cf5aaf13e5bcc88824ad732df24a729e9263d8345acb3a",
+  "log_bytes": 843,
+  "log_truncated": false,
+  "artifacts": [],
+  "measurements": {
+    "reference": "cpu oracle: encoding_nbor_info_cpu",
+    "tolerance": {
+      "rtol": 1e-05,
+      "atol": 1e-06,
+      "source": "exact integer comparison"
+    },
+    "shape": "n=10",
+    "dtype": "fp64",
+    "seed": 0
+  },
+  "extracted": {
+    "verdict_tokens": [
+      "PASS",
+      "PASS"
+    ]
+  }
+}

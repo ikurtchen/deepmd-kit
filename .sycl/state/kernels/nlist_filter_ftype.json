@@ -1,0 +1,53 @@
+{
+  "id": "nlist_filter_ftype",
+  "source": "cuda",
+  "source_path": "source/lib/src/gpu/neighbor_list.cu",
+  "source_lang": "cuda",
+  "status": "migrated",
+  "risk": "low",
+  "cuda_libs": [],
+  "algorithm": {
+    "summary": "Filter frame type: maps positive/zero ftype_in values to 0 (valid), negative values to -1 (invalid ghost atom).",
+    "data_layout": "Flat 1D arrays of length nloc.",
+    "parallel_strategy": "1D grid: (nloc + TPB - 1) / TPB blocks, one thread per atom."
+  },
+  "cuda_constructs": {
+    "shared_memory": false,
+    "warp_shuffles": false,
+    "atomics": false,
+    "intrinsics": [],
+    "dynamic_shared_memory": false
+  },
+  "io_spec": {
+    "inputs": [
+      {
+        "name": "ftype_in",
+        "dtype": "int",
+        "shape": "nloc"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "ftype_out",
+        "dtype": "int",
+        "shape": "nloc"
+      }
+    ],
+    "template_params": []
+  },
+  "reference": {
+    "cpu_counterpart": "source/lib/src/neighbor_list.cc",
+    "notes": "Trivial conditional mapping, no synchronization needed."
+  },
+  "sycl_impl": "source/lib/src/gpu/neighbor_list_sycl.cpp",
+  "unit_test": {
+    "path": "source/lib/tests/nlist_sycl_test.cpp",
+    "result": "pass",
+    "tolerance": {
+      "rtol": 1e-05,
+      "atol": 1e-06
+    },
+    "evidence": "test-nlist_filter_ftype-20260806T150549Z-5df51f"
+  },
+  "target_style": "plain-sycl"
+}

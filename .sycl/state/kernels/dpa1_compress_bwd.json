@@ -1,0 +1,36 @@
+{
+  "id": "dpa1_compress_bwd",
+  "source": "cuda",
+  "source_path": "source/op/pt/dpa1_graph_compress_kernel.cuh",
+  "source_lang": "cuda",
+  "status": "pending",
+  "risk": "high",
+  "cuda_libs": [],
+  "algorithm": {
+    "summary": "DPA1 compressed descriptor backward. Recomputes spline value/derivative (inexpensive), contracts descriptor gradient into 4 environment channels, writes each edge gradient exactly once. Warp-per-node with per-edge lane assignment mirrors forward. Runtime auto-tuned launch configs (balanced vs occupancy variants). Inference-oriented (one backward pass, no second derivative).",
+    "data_layout": "Reads upstream gradient, recomputes spline from forward parameters. Output: d_edge_vec for force/virial assembly.",
+    "parallel_strategy": "Same warp-per-node structure as forward. Edge gradients written by owning lanes."
+  },
+  "cuda_constructs": {
+    "shared_memory": true,
+    "warp_shuffles": true,
+    "atomics": false,
+    "intrinsics": ["__shfl_sync"],
+    "dynamic_shared_memory": false
+  },
+  "io_spec": {
+    "inputs": [
+      {"name": "upstream gradient", "dtype": "float"},
+      {"name": "forward spline params", "dtype": "float"},
+      {"name": "edge indices", "dtype": "int64"}
+    ],
+    "outputs": [
+      {"name": "d_edge_vec", "dtype": "float", "shape": "(n_edge, 4)"}
+    ],
+    "template_params": ["C (channel width)"]
+  },
+  "reference": {
+    "cpu_counterpart": "deepmd/kernels/triton/dpa1_compress/",
+    "notes": "Companion to dpa1_compress_fwd. Same launch tuning infrastructure."
+  }
+}

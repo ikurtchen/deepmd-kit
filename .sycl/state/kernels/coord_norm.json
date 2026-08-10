@@ -1,0 +1,68 @@
+{
+  "id": "coord_norm",
+  "source": "cuda",
+  "source_path": "source/lib/src/gpu/coord.cu",
+  "source_lang": "cuda",
+  "status": "migrated",
+  "risk": "medium",
+  "cuda_libs": [],
+  "algorithm": {
+    "summary": "Normalize atomic coordinates into the simulation box using periodic boundary conditions. Converts to internal (fractional) coordinates via phys2Inter (tensor dot product with rec_boxt), applies fmod to wrap into [0,1), then converts back to physical coordinates via inter2Phys.",
+    "data_layout": "Coordinates stored as (nall, 3) row-major. boxt and rec_boxt are 3x3 matrices (row-major).",
+    "parallel_strategy": "1D grid: (natom + TPB - 1) / TPB blocks of TPB threads. Each thread processes one atom."
+  },
+  "cuda_constructs": {
+    "shared_memory": false,
+    "warp_shuffles": false,
+    "atomics": false,
+    "intrinsics": [
+      "fmodf/fmod"
+    ],
+    "dynamic_shared_memory": false
+  },
+  "io_spec": {
+    "inputs": [
+      {
+        "name": "coord",
+        "dtype": "FPTYPE",
+        "shape": "(natom, 3)",
+        "inout": "in/out"
+      },
+      {
+        "name": "boxt",
+        "dtype": "FPTYPE",
+        "shape": "(3, 3)"
+      },
+      {
+        "name": "rec_boxt",
+        "dtype": "FPTYPE",
+        "shape": "(3, 3)"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "coord",
+        "dtype": "FPTYPE",
+        "shape": "(natom, 3)"
+      }
+    ],
+    "template_params": [
+      "FPTYPE"
+    ]
+  },
+  "reference": {
+    "cpu_counterpart": "source/lib/src/coord.cc (normalize_coord_cpu)",
+    "notes": "Coordinate math is simple but PBC wrapping uses fmod which differs between platforms."
+  },
+  "sycl_impl": "source/lib/src/gpu/coord_sycl.cpp",
+  "unit_test": {
+    "path": "source/lib/tests/coord_sycl_test.cpp",
+    "result": "pass",
+    "tolerance": {
+      "rtol": 1e-05,
+      "atol": 1e-06
+    },
+    "evidence": "test-coord_norm-20260806T150549Z-7daa8e"
+  },
+  "target_style": "plain-sycl"
+}

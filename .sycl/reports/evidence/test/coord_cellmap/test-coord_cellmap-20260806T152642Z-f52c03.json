@@ -1,0 +1,36 @@
+{
+  "schema": "sycl-agent/run-record",
+  "run_id": "test-coord_cellmap-20260806T152642Z-f52c03",
+  "class": "test",
+  "subject": "coord_cellmap",
+  "label": "migrate",
+  "phase": "migrate",
+  "ts": "2026-08-06T15:26:44Z",
+  "duration_s": 2.196,
+  "command": "ONEAPI_DEVICE_SELECTOR=level_zero:gpu\\ /tmp/test_coord2",
+  "via": "run.sh test",
+  "runner": {
+    "mode": "remote",
+    "host": "10.239.98.41",
+    "workdir": "/workspace/deepmd-kit"
+  },
+  "env_fingerprint": "env-88c2a2c1",
+  "commit": "95cd8e52",
+  "dirty": true,
+  "exit_code": 0,
+  "verdict": "pass",
+  "log": "evidence/test/coord_cellmap/test-coord_cellmap-20260806T152642Z-f52c03.log",
+  "log_sha256": "faae1075cacd7da7b0b69ffb9efc14f298f3a0ce920bad49d8eba642cf92a2e1",
+  "log_bytes": 737,
+  "log_truncated": false,
+  "artifacts": [],
+  "measurements": {
+    "reference": "CUDA coord.cu:compute_int_data,build_loc_clist,copy_coord",
+    "tolerance": {
+      "rtol": 0,
+      "atol": 0,
+      "source": "integer-exact-comparison"
+    }
+  },
+  "extracted": {}
+}

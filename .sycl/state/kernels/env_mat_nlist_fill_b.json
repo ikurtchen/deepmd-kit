@@ -1,0 +1,62 @@
+{
+  "id": "env_mat_nlist_fill_b",
+  "source": "cuda",
+  "source_path": "source/lib/src/gpu/prod_env_mat.cu",
+  "source_lang": "cuda",
+  "status": "migrated",
+  "risk": "medium",
+  "cuda_libs": [],
+  "algorithm": {
+    "summary": "Unpack sorted keys into final sec-segmented neighbor list. For each (row, sorted_col), decodes the neighbor type and index from the sorted uint64 key, computes the output position using nei_iter[type] offsets and sec cumulative ranges, and stores the neighbor index into nlist.",
+    "data_layout": "key sorted copy (nrows, max_nbor_size), nlist (nrows, nnei), sec (sec.size()) cumulative type boundaries.",
+    "parallel_strategy": "dim3 grid(nrows, (max_nbor_size+LEN-1)/LEN), dim3 block(LEN, 1)."
+  },
+  "cuda_constructs": {
+    "shared_memory": false,
+    "warp_shuffles": false,
+    "atomics": false,
+    "intrinsics": [],
+    "dynamic_shared_memory": false
+  },
+  "io_spec": {
+    "inputs": [
+      {
+        "name": "key",
+        "dtype": "FPTYPE (uint64 reinterp)",
+        "shape": "(nrows, max_nbor_size)"
+      },
+      {
+        "name": "sec",
+        "dtype": "int",
+        "shape": "sec.size()"
+      },
+      {
+        "name": "nei_iter_dev",
+        "dtype": "int",
+        "shape": "(nrows, sec.size())"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "nlist",
+        "dtype": "int",
+        "shape": "(nrows, nnei)"
+      }
+    ],
+    "template_params": [
+      "FPTYPE"
+    ]
+  },
+  "reference": {
+    "cpu_counterpart": "source/lib/src/prod_env_mat.cc",
+    "notes": "Simple scatter with type-range offset calculation. Relatively portable."
+  },
+  "target_style": "plain-sycl",
+  "sycl_impl": "source/lib/src/gpu/prod_env_mat_sycl.cpp",
+  "unit_test": {
+    "path": "source/lib/tests/nlist2_sycl_test.cpp",
+    "result": "pass",
+    "tolerance": "exact int match",
+    "evidence": "test-env_mat_nlist_fill_b-20260806T154201Z-fd3af8"
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "id": "triton_edge_conv_bwd",
+  "source": "triton",
+  "source_path": "deepmd/kernels/triton/dpa1/edge_conv.py",
+  "source_lang": "triton",
+  "status": "pending",
+  "risk": "medium",
+  "summary": "Edge convolution backward: edge-parallel gather of grad_gr[dst, k, c], recompute gg, emit dz2, dh1 (residual fold), dsw (gate), drr (4-ch env mat gradient). No atomics — each edge owns its gradient row. Padded H1 doubling fold with lo/hi gate columns. BLOCK_E edges per program.",
+  "triton_constructs": {
+    "tl.dot": false,
+    "tl.load_store_masks": true,
+    "tl.sum_reductions": true,
+    "tl.atomic_add": false,
+    "autotune_configs": false,
+    "block_pointers": false,
+    "num_warps": "same as forward",
+    "num_stages": null,
+    "tl.constexpr": ["NG", "NGP", "H1", "H1P", "RESNET_MULT", "ACT", "GATED", "BE"],
+    "libdevice": false
+  },
+  "io_spec": {
+    "inputs": ["ggr (N,4,NG)", "z2", "h1", "idt", "tt", "idx", "sw", "rr", "dst", "mask"],
+    "outputs": ["dz2 (E,NG)", "dh1 (E,H1)", "dsw (E,)", "drr (E,4)"],
+    "launch_grid": "(cdiv(E, BE),)",
+    "block_sizes": {"BE": "same as forward"}
+  },
+  "reference_hint": "_edge_conv_reference_backward in edge_conv.py"
+}

@@ -1,0 +1,1 @@
+{"run_id": "test-1786192785", "env": "env-d3bf9108", "kind": "test", "kernel": "tabulate", "label": "integrate", "timestamp": "2026-08-08T12:39:45+00:00", "command": ".sycl/scripts/run.sh exec source /opt/intel/oneapi/setvars.sh > /dev/null 2>&1 && cd /workspace/deepmd-kit && ONEAPI_DEVICE_SELECTOR=level_zero:gpu /tmp/sycl_tests/test_tabulate 2>&1 | tail -5", "status": "pass"}

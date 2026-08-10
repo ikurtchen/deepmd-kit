@@ -1,0 +1,36 @@
+{
+  "id": "force_n_a",
+  "source": "cuda",
+  "source_path": "source/lib/src/gpu/prod_force.cu",
+  "source_lang": "cuda",
+  "status": "pending",
+  "risk": "medium",
+  "cuda_libs": [],
+  "algorithm": {
+    "summary": "Force derivative w.r.t. neighbors (angular, 4-channel descriptor). 3D grid: blockIdx.x = center atom row, blockIdx.y = neighbor batch, threadIdx.x = neighbor within batch, threadIdx.y = spatial direction (0,1,2). Each thread computes force_tmp = sum over 4 descriptor channels: net_deriv * in_deriv for one direction, then atomicAdd to force[j_idx * 3 + direction].",
+    "data_layout": "force (nframes*nall, 3), nlist (nrows, nnei), net_deriv (nrows, nnei*4), in_deriv (nrows, nnei*12).",
+    "parallel_strategy": "dim3 grid(nframes*nloc, (nnei+LEN-1)/LEN), dim3 block(LEN, 3). LEN = 64."
+  },
+  "cuda_constructs": {
+    "shared_memory": false,
+    "warp_shuffles": false,
+    "atomics": true,
+    "intrinsics": ["atomicAdd"],
+    "dynamic_shared_memory": false
+  },
+  "io_spec": {
+    "inputs": [
+      {"name": "net_deriv", "dtype": "FPTYPE", "shape": "(nrows, nnei*4)"},
+      {"name": "in_deriv", "dtype": "FPTYPE", "shape": "(nrows, nnei*12)"},
+      {"name": "nlist", "dtype": "int", "shape": "(nrows, nnei)"}
+    ],
+    "outputs": [
+      {"name": "force", "dtype": "FPTYPE", "shape": "(nframes*nall, 3)", "inout": "atomicAdd"}
+    ],
+    "template_params": ["FPTYPE"]
+  },
+  "reference": {
+    "cpu_counterpart": "source/lib/src/prod_force.cc",
+    "notes": "Uses atomicAdd for force accumulation across neighbors. Multiple atoms may contribute to the same j_idx. SYCL atomic_ref<FPTYPE> should work but verify float/double atomic support."
+  }
+}

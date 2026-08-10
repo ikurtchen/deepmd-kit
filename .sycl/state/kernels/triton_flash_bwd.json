@@ -1,0 +1,28 @@
+{
+  "id": "triton_flash_bwd",
+  "source": "triton",
+  "source_path": "deepmd/kernels/triton/sezm/flash_atten.py",
+  "source_lang": "triton",
+  "status": "pending",
+  "risk": "high",
+  "summary": "Flash attention backward (per-edge): reload grad_pre_gate at edge's destination, recompute block-diagonal rotate_back from x_local/Dt, emit grad_x_local (per-focus layout), grad_Dt (structural non-zeros via tl.sum), and grad_alpha (reduced per (focus,head) group). No cross-edge accumulation — no atomics. Autotuned warp/stages keyed on C_wide. Edge-block variant (_flash_bwd_block_kernel) replaces per-edge kernel on wide channels to avoid serialized tl.sum reduction chains.",
+  "triton_constructs": {
+    "tl.dot": false,
+    "tl.load_store_masks": true,
+    "tl.sum_reductions": true,
+    "tl.atomic_add": false,
+    "autotune_configs": true,
+    "block_pointers": false,
+    "num_warps": "autotuned (1-4) or edge-block config",
+    "num_stages": "autotuned (1-2)",
+    "tl.constexpr": ["LMAX", "CF", "HEAD_DIM", "NFOCUS", "NHEAD", "BLOCK_C"],
+    "libdevice": false
+  },
+  "io_spec": {
+    "inputs": ["grad_pre_gate (N,D,C_wide)", "x_local", "wigner_dt", "rescale", "alpha", "dst"],
+    "outputs": ["grad_x_local (E,F,Dm,Cf)", "grad_wigner (E,D,D)", "grad_alpha (E,F,H)"],
+    "launch_grid": "(n_edge,) or (cdiv(n_edge, BLOCK_E),)",
+    "block_sizes": {"BLOCK_C": "_tile_dim(C_wide)", "BLOCK_E": "edge-block config when active"}
+  },
+  "reference_hint": "_flash_atten_backward_reference"
+}

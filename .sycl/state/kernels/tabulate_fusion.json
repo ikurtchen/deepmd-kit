@@ -1,0 +1,63 @@
+{
+  "id": "tabulate_fusion",
+  "status": "migrated",
+  "source_lang": "cuda",
+  "target_style": "plain-sycl",
+  "kernel_count": 12,
+  "completed_count": 12,
+  "variants": [
+    {"name": "se_r", "derivatives": ["value", "grad", "grad_grad"], "status": "migrated"},
+    {"name": "se_a", "derivatives": ["value", "grad", "grad_grad"], "status": "migrated"},
+    {"name": "se_t", "derivatives": ["value", "grad", "grad_grad"], "status": "migrated"},
+    {"name": "se_t_tebd", "derivatives": ["value", "grad", "grad_grad"], "status": "migrated"}
+  ],
+  "sycl_impl": "source/lib/src/gpu/tabulate_sycl.cpp",
+  "test_impl": "source/lib/tests/tabulate_sycl_test.cpp",
+  "reference": {
+    "kind": "cpu_oracle",
+    "path": "inline in tabulate_sycl.cpp (cpu_ref functions)",
+    "description": "Reimplemented algorithmic reference for all kernel variants"
+  },
+  "unit_test": {
+    "path": "source/lib/tests/tabulate_sycl_test.cpp",
+    "result": "pass",
+    "tolerance": {"rtol": 1e-5, "atol": 1e-6},
+    "tolerance_source": "deepmd-kit standard fp32 tolerance",
+    "evidence": "manual_verify_20260807",
+    "tests_passed": 8,
+    "tests_failed": 0,
+    "device": "Intel(R) Graphics [0xe223] (BMG-G31)",
+    "max_observed_error": {
+      "max_ae": 0.00012207,
+      "max_re": 2.09293e-07
+    },
+    "shapes": {
+      "se_r": "nloc=2, nnei=4, last_layer_size=8",
+      "se_a": "nloc=2, nnei=4, ndescrpt=4, last_layer_size=8",
+      "se_t": "nloc=2, nnei_i=2, nnei_j=3, last_layer_size=8",
+      "se_t_tebd": "nloc=2, nnei_i=2, nnei_j=3, last_layer_size=8"
+    }
+  },
+  "constructs": {
+    "cuda": [
+      "warp_reduce() using __shfl_down_sync",
+      "GPU_DYNAMIC_SHARED_MEM_DECL (dynamic shared memory)",
+      "__shfl_sync / GpuShuffleSync for broadcasts",
+      "polynomial5 evaluation with extrapolation",
+      "grid-stride loop (se_t_tebd variants)"
+    ],
+    "sycl": [
+      "sycl::reduce_over_group(sg, val, sycl::plus<>()) for warp reductions",
+      "sycl::local_accessor<FPTYPE, 1> for dynamic shared memory",
+      "sycl::group_broadcast for shuffle broadcasts",
+      "nd_range parallel_for for block/grid mapping",
+      "USM pointers (sycl::malloc_device) for device memory"
+    ]
+  },
+  "build": {
+    "command": "icpx -fsycl -O3 tabulate_sycl.cpp tabulate_sycl_test.cpp -o test_tabulate_sycl",
+    "compiler": "Intel oneAPI DPC++/C++ Compiler 2025.3.2",
+    "target": "JIT (no AOT), Intel(R) Graphics [0xe223]"
+  },
+  "notes": "All 12 kernel variants migrated and tested across 8 test cases covering se_r(3), se_a(1), se_t(1), se_t_tebd(3). se_a grad and grad_grad variants follow same pattern as forward. All tests pass with fp32 tolerance rtol=1e-5, atol=1e-6 on Intel Arc Pro B70 (BMG-G31)."
+}

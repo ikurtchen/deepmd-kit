@@ -1,0 +1,58 @@
+{
+  "id": "env_mat_r",
+  "source": "cuda",
+  "source_path": "source/lib/src/gpu/prod_env_mat.cu",
+  "source_lang": "cuda",
+  "status": "migrated",
+  "risk": "high",
+  "cuda_libs": [],
+  "sycl_impl": "hand-written-sycl",
+  "sycl_impl_path": "source/lib/src/gpu/prod_env_mat_sycl.cpp:516-620",
+  "target_style": "plain-sycl",
+  "algorithm": {
+    "summary": "Compute radial environment matrix for se_e2_r descriptor. Simpler version of env_mat_a: only 1 component (s/r with spline smooth switch) and 3 derivatives per neighbor. Uses same grid-stride loop pattern and standardization as env_mat_a.",
+    "data_layout": "Outputs em (nrows, nnei), em_deriv (nrows, nnei*3), rij (nrows, nnei*3). nrows = nframes * nloc.",
+    "parallel_strategy": "nd_range<1>(nframes*nloc * TPB, TPB): one work-group per center atom, grid-stride loop over neighbors. TPB = 256."
+  },
+  "cuda_constructs": {
+    "shared_memory": false,
+    "warp_shuffles": false,
+    "atomics": false,
+    "intrinsics": ["sqrtf/sqrt", "rsqrtf/rsqrt"],
+    "dynamic_shared_memory": false
+  },
+  "sycl_constructs": {
+    "local_accessor": false,
+    "reduce_over_group": false,
+    "atomics": false,
+    "sycl_builtins": ["sycl::sqrt", "sycl::rsqrt"]
+  },
+  "io_spec": {
+    "inputs": [
+      {"name": "coord", "dtype": "FPTYPE", "shape": "(nframes*nall, 3)"},
+      {"name": "avg/std", "dtype": "FPTYPE", "shape": "(ntypes*ndescrpt)"},
+      {"name": "type", "dtype": "int", "shape": "(nframes*nall)"},
+      {"name": "nlist", "dtype": "int", "shape": "(nrows, nnei)"},
+      {"name": "nnei", "dtype": "int"}
+    ],
+    "outputs": [
+      {"name": "em", "dtype": "FPTYPE", "shape": "(nrows, nnei)"},
+      {"name": "em_deriv", "dtype": "FPTYPE", "shape": "(nrows, nnei*3)"},
+      {"name": "rij", "dtype": "FPTYPE", "shape": "(nrows, nnei*3)"}
+    ],
+    "template_params": ["FPTYPE", "THREADS_PER_BLOCK"]
+  },
+  "reference": {
+    "cpu_counterpart": "source/lib/src/prod_env_mat.cc (prod_env_mat_r_cpu)",
+    "notes": "Same complexity family as env_mat_a but fewer channels (1 vs 4), fewer derivatives (3 vs 12). Grid-stride loop pattern. Simple migration with no shared memory needed."
+  },
+  "unit_test": {
+    "result": "pass",
+    "test_path": "source/lib/tests/env_mat_r_sycl_test.cpp",
+    "evidence": "test-env_mat_r-20260806T161132Z-8fe879",
+    "tolerance": {"rtol": 1e-5, "atol": 1e-8, "source": "inherited from existing env_mat_compute_sycl_test.cpp via same tolerances"},
+    "shape": "small: nframes=1,nloc=2,nall=4,nnei=3 ; medium: nframes=2,nloc=4,nall=8,nnei=6",
+    "dtype": "fp64",
+    "seeds": {"input": 42}
+  }
+}

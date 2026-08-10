@@ -1,0 +1,39 @@
+{
+  "schema": "sycl-agent/run-record",
+  "run_id": "test-gram-20260806T160013Z-201d5d",
+  "class": "test",
+  "subject": "gram",
+  "label": "migrate",
+  "phase": "migrate",
+  "ts": "2026-08-06T16:00:15Z",
+  "duration_s": 2.225,
+  "command": "bash\\ .sycl/scripts/run.sh\\ exec\\ \\'cd\\ /workspace/deepmd-kit\\ \\&\\&\\ /tmp/test_gram\\'",
+  "via": "run.sh test",
+  "runner": {
+    "mode": "remote",
+    "host": "10.239.98.41",
+    "workdir": "/workspace/deepmd-kit"
+  },
+  "env_fingerprint": "env-88c2a2c1",
+  "commit": "95cd8e52",
+  "dirty": true,
+  "exit_code": 127,
+  "verdict": "fail",
+  "log": "evidence/test/gram/test-gram-20260806T160013Z-201d5d.log",
+  "log_sha256": "2b7bcd07a5e4c50d3b0b1430017e4e9a88ad392f4ff0b23db7e02f92bc0cfa40",
+  "log_bytes": 884,
+  "log_truncated": false,
+  "artifacts": [],
+  "measurements": {
+    "reference": "cpu-oracle, fp32 accum",
+    "tolerance": {
+      "rtol": 0.001,
+      "atol": 1e-06,
+      "source": "self"
+    },
+    "shape": "n_node=10,ng=64,axis=4,BASIS_DIM=4/9",
+    "dtype": "fp32",
+    "seed": 42
+  },
+  "extracted": {}
+}

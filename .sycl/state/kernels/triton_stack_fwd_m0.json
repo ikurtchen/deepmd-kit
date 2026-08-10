@@ -1,0 +1,28 @@
+{
+  "id": "triton_stack_fwd_m0",
+  "source": "triton",
+  "source_path": "deepmd/kernels/triton/sezm/so2_stack_fp16x3.py",
+  "source_lang": "triton",
+  "status": "pending",
+  "risk": "high",
+  "summary": "fp16x3 m=0 block GEMM forward: z = u[:,:M0] @ W0 via three tl.dot passes with split-fp16 activation (prescale 2^-4) and pre-split fp16 weights (tail 2^11-scaled). Separate head/tail accumulators merged after k-loop — avoids absorbing tails into head partial sums. Epilogue: 2^4 head + 2^4*2^-11 tail unscale. Config from stack_fp16x3_configs sweep. sycl-tla candidate.",
+  "triton_constructs": {
+    "tl.dot": true,
+    "tl.load_store_masks": true,
+    "tl.sum_reductions": false,
+    "tl.atomic_add": false,
+    "autotune_configs": false,
+    "block_pointers": false,
+    "num_warps": "configs[0] w0_warps",
+    "num_stages": "configs[0] w0_stages",
+    "tl.constexpr": ["L", "CF", "EPILOGUE", "V_EDGE_MAJOR", "APPLY_ALPHA", "BLOCK_M", "BLOCK_N", "BLOCK_K"],
+    "libdevice": false
+  },
+  "io_spec": {
+    "inputs": ["u (F,E,ROW) fp32", "wh (NL,F,M0,M0) fp16 head", "wl (NL,F,M0,M0) fp16 tail"],
+    "outputs": ["z or v (F,E,ROW) fp32"],
+    "launch_grid": "(cdiv(n_edge,BM)*cdiv(M0,BN), n_focus)",
+    "block_sizes": "from configs[0]"
+  },
+  "reference_hint": "_mixing_stack_reference (bmm u @ w0, fp32 comparison)"
+}

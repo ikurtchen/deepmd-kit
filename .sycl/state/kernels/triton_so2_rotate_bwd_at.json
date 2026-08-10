@@ -1,0 +1,28 @@
+{
+  "id": "triton_so2_rotate_bwd_at",
+  "source": "triton",
+  "source_path": "deepmd/kernels/triton/sezm/so2_rotation.py",
+  "source_lang": "triton",
+  "status": "pending",
+  "risk": "medium",
+  "summary": "Rotate back backward dw: grad_W[e,d,k] = sum_c grad_out[e,d,c] * x_local[e, inv[k], c]. Coalesced Wigner column reads (dense W rows in backward), scatter x_local via inv index. GEMM (M=D, K=C, N=D) with tl.dot, IEEE fp32. Columns k not selected by coeff_index receive zero (inv[k] < 0).",
+  "triton_constructs": {
+    "tl.dot": true,
+    "tl.load_store_masks": true,
+    "tl.sum_reductions": false,
+    "tl.atomic_add": false,
+    "autotune_configs": true,
+    "block_pointers": false,
+    "num_warps": "autotuned (1-8)",
+    "num_stages": "autotuned (2-4)",
+    "tl.constexpr": ["BLOCK_M", "BLOCK_K", "BLOCK_N"],
+    "libdevice": false
+  },
+  "io_spec": {
+    "inputs": ["grad_out (E,D,C)", "x_local (E,Dm,C)", "inv_index (D,)"],
+    "outputs": ["grad_wigner (E,D,D) dense block written"],
+    "launch_grid": "(n_edge, cdiv(dim_full, BLOCK_M))",
+    "block_sizes": {"BLOCK_M": "autotuned", "BLOCK_K": "autotuned", "BLOCK_N": "_tile_dim(dim_full)"}
+  },
+  "reference_hint": "_rotate_back_bwd_eager (bmm grad_out @ x_local^T, index_copy_ scatter)"
+}

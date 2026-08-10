@@ -1,0 +1,61 @@
+{
+  "id": "env_mat_i_idx",
+  "source": "cuda",
+  "source_path": "source/lib/src/gpu/prod_env_mat.cu",
+  "source_lang": "cuda",
+  "status": "migrated",
+  "risk": "low",
+  "cuda_libs": [],
+  "algorithm": {
+    "summary": "Build inverse index map for fast neighbor list row access. For each (frame_idx, atom_idx) pair, sets i_idx[frame_idx * nloc + ilist[idx]] = idx. This maps the per-frame nlist row back to the linear neighbor list index.",
+    "data_layout": "ilist (nframes*nloc) -> i_idx (nframes*nloc).",
+    "parallel_strategy": "1D grid: (nframes*nloc + LEN - 1) / LEN blocks, one thread per entry."
+  },
+  "cuda_constructs": {
+    "shared_memory": false,
+    "warp_shuffles": false,
+    "atomics": false,
+    "intrinsics": [],
+    "dynamic_shared_memory": false
+  },
+  "io_spec": {
+    "inputs": [
+      {
+        "name": "nloc",
+        "dtype": "int"
+      },
+      {
+        "name": "nframes",
+        "dtype": "int"
+      },
+      {
+        "name": "ilist",
+        "dtype": "int",
+        "shape": "(nframes*nloc)"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "i_idx",
+        "dtype": "int",
+        "shape": "(nframes*nloc)"
+      }
+    ],
+    "template_params": []
+  },
+  "reference": {
+    "cpu_counterpart": "source/lib/src/prod_env_mat.cc",
+    "notes": "Simple index remapping, trivially portable."
+  },
+  "sycl_impl": "source/lib/src/gpu/prod_env_mat_sycl.cpp",
+  "unit_test": {
+    "path": "source/lib/tests/env_mat_sycl_test.cpp",
+    "result": "pass",
+    "tolerance": {
+      "rtol": 1e-05,
+      "atol": 1e-06
+    },
+    "evidence": "test-env_mat_enc_dec-20260806T150549Z-04f876"
+  },
+  "target_style": "plain-sycl"
+}

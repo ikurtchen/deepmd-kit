@@ -1,0 +1,44 @@
+{
+  "id": "pair_table",
+  "source": "cuda",
+  "source_path": "source/op/pt/dpa1_graph_descriptor.cu",
+  "source_lang": "cuda",
+  "status": "migrated",
+  "risk": "low",
+  "cuda_libs": [],
+  "sycl_impl": "source/op/pt/pair_table_sycl.cpp",
+  "target_style": "plain-sycl",
+  "algorithm": {
+    "summary": "Precompute per-type-pair layer-1 pre-activation table. Folds type-embedding rows of W1 (and b1) into a per-pair table indexed by (ct * ntypes + nt) for two-side pairs or nt for one-side. Each thread handles one (pair, output_channel) entry: computes acc = b1[o] + sum_t tebd[nt, t] * w1[1+t, o] (+ tebd[ct, t] * w1[1+tebd_dim+t, o] for two-side). Uses fmaf for accuracy.",
+    "data_layout": "pair_table (n_pairs, N1) row-major. tebd (ntypes, tebd_dim). w1 (1+tebd_dim*(one_side?1:2), N1). b1 (N1) optional.",
+    "parallel_strategy": "1D grid: (n_pairs*N1 + 255)/256 blocks of 256 threads, one thread per (pair, channel)."
+  },
+  "cuda_constructs": {
+    "shared_memory": false,
+    "warp_shuffles": false,
+    "atomics": false,
+    "intrinsics": ["fmaf (fused multiply-add)"],
+    "dynamic_shared_memory": false
+  },
+  "io_spec": {
+    "inputs": [
+      {"name": "tebd", "dtype": "float", "shape": "(ntypes, tebd_dim)"},
+      {"name": "w1", "dtype": "float", "shape": "(1 + tebd_dim*(one_side?1:2), N1)"},
+      {"name": "b1", "dtype": "float", "shape": "N1", "nullable": true}
+    ],
+    "outputs": [
+      {"name": "pair_table", "dtype": "float", "shape": "(n_pairs, N1)"}
+    ]
+  },
+  "reference": {
+    "kind": "cpu-oracle",
+    "notes": "Manual CPU reference with same FMA accumulation in test_pair_table.cpp"
+  },
+  "unit_test": {
+    "path": "source/op/pt/test_pair_table.cpp",
+    "result": "pass",
+    "tolerance": "rtol=1e-4, atol=1e-6",
+    "tolerance_source": "self"
+  },
+  "unit_test.evidence": "test-pair_table-20260806T160041Z-f94b34"
+}

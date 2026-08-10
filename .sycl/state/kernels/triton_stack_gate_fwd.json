@@ -1,0 +1,28 @@
+{
+  "id": "triton_stack_gate_fwd",
+  "source": "triton",
+  "source_path": "deepmd/kernels/triton/sezm/so2_stack_fp16x3.py",
+  "source_lang": "triton",
+  "status": "pending",
+  "risk": "high",
+  "summary": "fp16x3 gate forward: reuses _stack_gate_kernel from so2_value_path. Gate sigmoid evaluation and m=0 finish on the fp16x3 path — gate projection is small and stays fp32. Gate kernel is shared between fp32 and fp16x3 stacks (only GEMMs differ).",
+  "triton_constructs": {
+    "tl.dot": true,
+    "tl.load_store_masks": true,
+    "tl.sum_reductions": false,
+    "tl.atomic_add": false,
+    "autotune_configs": false,
+    "block_pointers": false,
+    "num_warps": "gate_config warp",
+    "num_stages": "gate_config stage",
+    "tl.constexpr": ["L", "CF", "SIG_IN", "BLOCK_M"],
+    "libdevice": false
+  },
+  "io_spec": {
+    "inputs": ["u", "z_all", "gw_all", "sig (precomputed or output)"],
+    "outputs": ["v (F,E,ROW)", "sig (F,E,L*CF)"],
+    "launch_grid": "(cdiv(n_edge, gate_bm), n_focus)",
+    "block_sizes": {"BLOCK_M": "gate_bm"}
+  },
+  "reference_hint": "_stack_gate_kernel (shared with fp32 path)"
+}

@@ -1,0 +1,28 @@
+{
+  "id": "triton_vp_fwd",
+  "source": "triton",
+  "source_path": "deepmd/kernels/triton/sezm/so2_value_path.py",
+  "source_lang": "triton",
+  "status": "pending",
+  "risk": "high",
+  "summary": "Value path forward: rotate-to-local + radial degree mixing fused. Phase 1: block-diagonal Wigner rotation from source node features over structural non-zeros only (register loop over l, j). Phase 2: low-rank degree mixing (RANK constexpr) with channel basis fold, or degree-wise multiply (RANK=0). Output focus-major (F,E,ROW). Channels vectorized to next_pow2(C_wide). sycl-tla candidate for rotation GEMM.",
+  "triton_constructs": {
+    "tl.dot": false,
+    "tl.load_store_masks": true,
+    "tl.sum_reductions": true,
+    "tl.atomic_add": false,
+    "autotune_configs": false,
+    "block_pointers": false,
+    "num_warps": "resolved via rotate_mix_fwd_config",
+    "num_stages": "resolved via rotate_mix_fwd_config",
+    "tl.constexpr": ["L", "CF", "CW", "BC", "RANK"],
+    "libdevice": false
+  },
+  "io_spec": {
+    "inputs": ["x (N,D,C_wide)", "src (E,)", "wigner (E,D,D)", "kc (E,KSZ*RANK)", "cb (RANK,C_wide)"],
+    "outputs": ["u (F,E,ROW) focus-major"],
+    "launch_grid": "(n_edge,)",
+    "block_sizes": {"BC": "next_pow2(C_wide)"}
+  },
+  "reference_hint": "_rotate_mix_reference in so2_value_path.py"
+}

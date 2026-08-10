@@ -1,0 +1,28 @@
+{
+  "id": "triton_muon_sym",
+  "source": "triton",
+  "source_path": "deepmd/pt/optimizer/hybrid_muon.py",
+  "source_lang": "triton",
+  "status": "pending",
+  "risk": "high",
+  "summary": "Symmetric matmul y = x @ x^T for Newton-Schulz orthogonalization in Muon optimizer. Exploits symmetry — upper triangle only, lower mirrored. tl.dot with permuted b for transpose. Autotuned over BLOCK_SIZE_M x BLOCK_SIZE_K (32/64/128 x 32/64), 4/8 warps, 3-5 stages. GROUP_SIZE_M=8 for swizzle. Output dtype matches input (bf16). sycl-tla candidate — K-loop with tl.dot.",
+  "triton_constructs": {
+    "tl.dot": true,
+    "tl.load_store_masks": true,
+    "tl.sum_reductions": false,
+    "tl.atomic_add": false,
+    "autotune_configs": true,
+    "block_pointers": false,
+    "num_warps": "autotuned (4,8)",
+    "num_stages": "autotuned (3-5)",
+    "tl.constexpr": ["BLOCK_SIZE_M", "BLOCK_SIZE_K", "GROUP_SIZE_M"],
+    "libdevice": false
+  },
+  "io_spec": {
+    "inputs": ["x (M,K) contig fp32/bf16"],
+    "outputs": ["y (M,M) symmetric = x @ x^T"],
+    "launch_grid": "(cdiv(M,BM)*cdiv(M,BM),) — upper triangle only, skip pid_m > pid_n",
+    "block_sizes": {"BLOCK_SIZE_M": "autotuned", "BLOCK_SIZE_K": "autotuned"}
+  },
+  "reference_hint": "x @ x.T (plain fp32 matmul) — used in Newton-Schulz within _flash_newton_schulz_orth"
+}

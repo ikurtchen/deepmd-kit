@@ -1,0 +1,28 @@
+{
+  "id": "triton_vp_bwd",
+  "source": "triton",
+  "source_path": "deepmd/kernels/triton/sezm/so2_value_path.py",
+  "source_lang": "triton",
+  "status": "pending",
+  "risk": "high",
+  "summary": "Value path backward (per-edge): recompute rotation from x/W in registers, form per-edge node gradient gxe (dense (E,D,CW), reduced by segment sum outside kernel), Wigner gradient gw, and kernel gradient gkc. Phase 1: kernel gradient (radial product or low-rank contraction). Phase 2: rotation backward with g_local formed on the fly. RANK constexpr. sycl-tla candidate.",
+  "triton_constructs": {
+    "tl.dot": false,
+    "tl.load_store_masks": true,
+    "tl.sum_reductions": true,
+    "tl.atomic_add": false,
+    "autotune_configs": false,
+    "block_pointers": false,
+    "num_warps": "rot_mix_bwd_config (1-2)",
+    "num_stages": "rot_mix_bwd_config (2)",
+    "tl.constexpr": ["L", "CF", "CW", "BC", "RANK"],
+    "libdevice": false
+  },
+  "io_spec": {
+    "inputs": ["gu (F,E,ROW)", "x (N,D,CW)", "src", "wigner", "kc", "cb"],
+    "outputs": ["gxe (E,D,CW)", "gw (E,D,D)", "gkc (same as kc)"],
+    "launch_grid": "(n_edge,)",
+    "block_sizes": {"BC": "next_pow2(CW)"}
+  },
+  "reference_hint": "_rotate_mix_backward_reference"
+}

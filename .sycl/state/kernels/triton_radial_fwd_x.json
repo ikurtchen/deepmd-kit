@@ -1,0 +1,28 @@
+{
+  "id": "triton_radial_fwd_x",
+  "source": "triton",
+  "source_path": "deepmd/kernels/triton/sezm/radial_mix.py",
+  "source_lang": "triton",
+  "status": "pending",
+  "risk": "medium",
+  "summary": "Radial mixing fwd grad_x block: computes grad_x[i] = sum_r cb[r] * sum_o K_r[o,i] * grad_out[o] for one diagonal block. Three disjoint coefficient blocks, no atomics — plain stores. RANK constexpr, channels vectorized.",
+  "triton_constructs": {
+    "tl.dot": false,
+    "tl.load_store_masks": true,
+    "tl.sum_reductions": true,
+    "tl.atomic_add": false,
+    "autotune_configs": true,
+    "block_pointers": false,
+    "num_warps": "autotuned (1-4)",
+    "num_stages": "autotuned (1-2)",
+    "tl.constexpr": ["COEFF0", "COMPACT0", "NUM_L", "RANK"],
+    "libdevice": false
+  },
+  "io_spec": {
+    "inputs": ["grad_out (E,reduced_dim,C)", "compact", "channel_basis"],
+    "outputs": ["grad_x_local (E,reduced_dim,C)"],
+    "launch_grid": "(n_edge,) as part of _radial_mix_bwd_kernel",
+    "block_sizes": {"BLOCK_C": "_tile_dim(channels)"}
+  },
+  "reference_hint": "_radial_mix_backward_reference grad_x_local block"
+}

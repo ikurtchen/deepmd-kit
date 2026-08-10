@@ -1,0 +1,63 @@
+{
+  "id": "nlist_fill",
+  "source": "cuda",
+  "source_path": "source/lib/src/gpu/neighbor_list.cu",
+  "source_lang": "cuda",
+  "status": "migrated",
+  "risk": "medium",
+  "cuda_libs": [],
+  "algorithm": {
+    "summary": "Fill per-atom neighbor list from temp sorted buffer. Uses nei_order (prefix-sum positions) to scatter valid neighbors from temp_nlist into compact per-atom firstneigh arrays. Non-sentinel (-1) entries are placed at their prefix-sum destination.",
+    "data_layout": "temp_nlist (nrows, mem_size), nei_order (nrows, mem_size), firstneigh (array of per-row int pointers).",
+    "parallel_strategy": "dim3 grid(nrows, (nall+TPB-1)/TPB), dim3 block(1, TPB). Same pattern as build_nlist; one thread per neighbor entry."
+  },
+  "cuda_constructs": {
+    "shared_memory": false,
+    "warp_shuffles": false,
+    "atomics": false,
+    "intrinsics": [],
+    "dynamic_shared_memory": false
+  },
+  "io_spec": {
+    "inputs": [
+      {
+        "name": "temp_nlist",
+        "dtype": "int",
+        "shape": "(nrows, mem_size)"
+      },
+      {
+        "name": "nei_order",
+        "dtype": "int",
+        "shape": "(nrows, mem_size)"
+      },
+      {
+        "name": "mem_size",
+        "dtype": "int"
+      },
+      {
+        "name": "nall",
+        "dtype": "int"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "firstneigh",
+        "dtype": "int**",
+        "shape": "array of per-row int* pointers"
+      }
+    ],
+    "template_params": []
+  },
+  "reference": {
+    "cpu_counterpart": "source/lib/src/neighbor_list.cc",
+    "notes": "Uses int** (array of device pointers), which requires special handling in SYCL (USM or multi_ptr)."
+  },
+  "target_style": "plain-sycl",
+  "sycl_impl": "source/lib/src/gpu/neighbor_list_sycl.cpp",
+  "unit_test": {
+    "path": "source/lib/tests/nlist2_sycl_test.cpp",
+    "result": "pass",
+    "tolerance": "exact int match",
+    "evidence": "test-nlist_fill-20260806T154149Z-1b2bb5"
+  }
+}

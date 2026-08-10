@@ -1,0 +1,28 @@
+{
+  "id": "triton_so2_mix_bwd",
+  "source": "triton",
+  "source_path": "deepmd/kernels/triton/sezm/so2_rotation.py",
+  "source_lang": "triton",
+  "status": "pending",
+  "risk": "medium",
+  "summary": "Block-diagonal rotate-to-local backward (fused): scatters grad_x[src, l^2+j, :] += sum_m W[l^2+l+m, l^2+j] * grad_out[(l,m), :] via atomic_add and writes grad_W[l^2+l+m, l^2+j] = sum_c grad_out[(l,m),c] * x[l^2+j,c]. Structural non-zeros only. Per edge, fully unrolled.",
+  "triton_constructs": {
+    "tl.dot": false,
+    "tl.load_store_masks": true,
+    "tl.sum_reductions": true,
+    "tl.atomic_add": true,
+    "autotune_configs": true,
+    "block_pointers": false,
+    "num_warps": "autotuned (1-4)",
+    "num_stages": "autotuned (1-2)",
+    "tl.constexpr": ["LMAX", "BLOCK_C"],
+    "libdevice": false
+  },
+  "io_spec": {
+    "inputs": ["grad_out (E,3*lmax+1,C)", "x (N,D,C)", "src (E,)", "wigner (E,D,D)"],
+    "outputs": ["grad_x (N,D,C) atomic-scattered", "grad_wigner (E,D,D)"],
+    "launch_grid": "(n_edge,)",
+    "block_sizes": {"BLOCK_C": "_tile_dim(channels)"}
+  },
+  "reference_hint": "_launch_bd_to_local_bwd"
+}

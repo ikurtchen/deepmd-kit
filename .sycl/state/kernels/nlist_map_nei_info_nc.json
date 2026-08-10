@@ -1,0 +1,59 @@
+{
+  "id": "nlist_map_nei_info_nc",
+  "source": "cuda",
+  "source_path": "source/lib/src/gpu/neighbor_list.cu",
+  "source_lang": "cuda",
+  "status": "migrated",
+  "risk": "medium",
+  "cuda_libs": [],
+  "algorithm": {
+    "summary": "Map neighbor info without atom reindex (noconvert variant): fills ntype and nmask from type array using nlist values directly, without reindexing through nlist_map. Sentinel neighbors get ntype=ntypes.",
+    "data_layout": "Same as map_nei_info but skips the nlist_map lookup step.",
+    "parallel_strategy": "dim3 grid(nloc, (nnei+TPB-1)/TPB), dim3 block(1, TPB)."
+  },
+  "cuda_constructs": {
+    "shared_memory": false,
+    "warp_shuffles": false,
+    "atomics": false,
+    "intrinsics": [],
+    "dynamic_shared_memory": false
+  },
+  "io_spec": {
+    "inputs": [
+      {
+        "name": "nlist",
+        "dtype": "int",
+        "shape": "(nloc, nnei)"
+      },
+      {
+        "name": "type",
+        "dtype": "int"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "ntype",
+        "dtype": "int",
+        "shape": "(nloc, nnei)"
+      },
+      {
+        "name": "nmask",
+        "dtype": "bool",
+        "shape": "(nloc, nnei)"
+      }
+    ],
+    "template_params": []
+  },
+  "reference": {
+    "cpu_counterpart": "source/lib/src/neighbor_list.cc",
+    "notes": "Simpler than map_nei_info (no remapping)."
+  },
+  "target_style": "plain-sycl",
+  "sycl_impl": "source/lib/src/gpu/neighbor_list_sycl.cpp",
+  "unit_test": {
+    "path": "source/lib/tests/nlist2_sycl_test.cpp",
+    "result": "pass",
+    "tolerance": "exact int match",
+    "evidence": "test-nlist_map_nei_info_nc-20260806T154156Z-d6c386"
+  }
+}

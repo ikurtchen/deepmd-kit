@@ -1,0 +1,29 @@
+{
+  "id": "eforce_edge",
+  "source": "cuda",
+  "source_path": "source/op/pt/edge_force_virial.cu",
+  "source_lang": "cuda",
+  "status": "migrated",
+  "risk": "medium",
+  "cuda_libs": [],
+  "sycl_impl": "source/op/pt/edge_force_virial_sycl.cpp",
+  "target_style": "plain-sycl",
+  "algorithm": {
+    "summary": "Edge force/virial assembly: warp-per-node reduction over destination and source CSR views. Sub-group shuffle reduce for 3 force + 9 virial components. No global atomics on hot path."
+  },
+  "cuda_constructs": {
+    "warp_shuffles": true,
+    "sycl_mapping": "shift_group_left sub-group reduction, per-node write from lane 0 only"
+  },
+  "reference": {
+    "kind": "cpu-oracle",
+    "notes": "Manual CPU reference in test_edge_force_virial.cpp"
+  },
+  "unit_test": {
+    "path": "source/op/pt/test_edge_force_virial.cpp",
+    "result": "pass",
+    "tolerance": "rtol=1e-3, atol=1e-6 (warp-level fp32 reduction, non-associative)",
+    "tolerance_source": "self"
+  },
+  "unit_test.evidence": "test-eforce-20260806T160042Z-d1da05"
+}

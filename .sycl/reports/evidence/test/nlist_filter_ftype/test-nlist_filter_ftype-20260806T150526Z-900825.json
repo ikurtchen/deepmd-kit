@@ -1,0 +1,39 @@
+{
+  "schema": "sycl-agent/run-record",
+  "run_id": "test-nlist_filter_ftype-20260806T150526Z-900825",
+  "class": "test",
+  "subject": "nlist_filter_ftype",
+  "label": "migrate",
+  "phase": "migrate",
+  "ts": "2026-08-06T15:05:28Z",
+  "duration_s": 2.221,
+  "command": "icpx\\ -fsycl\\ -O3\\ -I\\ source/lib/include\\ -I\\ source/lib/src/gpu\\ source/lib/tests/nlist_sycl_test.cpp\\ source/lib/src/gpu/neighbor_list_sycl.cpp\\ -o\\ /tmp/test_nlist\\ \\&\\&\\ /tmp/test_nlist",
+  "via": "run.sh test",
+  "runner": {
+    "mode": "remote",
+    "host": "10.239.98.41",
+    "workdir": "/workspace/deepmd-kit"
+  },
+  "env_fingerprint": "env-88c2a2c1",
+  "commit": "95cd8e52",
+  "dirty": true,
+  "exit_code": 127,
+  "verdict": "fail",
+  "log": "evidence/test/nlist_filter_ftype/test-nlist_filter_ftype-20260806T150526Z-900825.log",
+  "log_sha256": "97910970284d285c9dbf191c867a1731c85b38698e0ad3a001a5e109fb69c348",
+  "log_bytes": 1090,
+  "log_truncated": false,
+  "artifacts": [],
+  "measurements": {
+    "reference": "cpu oracle: element-wise conditional mapping",
+    "tolerance": {
+      "rtol": 1e-05,
+      "atol": 1e-06,
+      "source": "exact integer comparison"
+    },
+    "shape": "nloc=10",
+    "dtype": "int32",
+    "seed": 0
+  },
+  "extracted": {}
+}

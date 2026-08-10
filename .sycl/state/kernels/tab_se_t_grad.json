@@ -1,0 +1,39 @@
+{
+  "id": "tab_se_t_grad",
+  "source": "cuda",
+  "source_path": "source/lib/src/gpu/tabulate.cu",
+  "source_lang": "cuda",
+  "status": "pending",
+  "risk": "high",
+  "cuda_libs": [],
+  "algorithm": {
+    "summary": "Tabulate fusion SE_T backward: KTILE * WARP_SIZE threads per block organized as KTILE warps with WARP_SIZE lanes. dy is cached in dynamic shared memory. Outer loop over nnei_i, inner tiled loop over nnei_j (KTILE neighbors per tile). Each warp owns one neighbor jj. Lanes cooperatively evaluate polynomial and accumulate dy * res and dy * xx * res_grad, then warp_reduce to produce per-pair outputs dy_dem and dy_dem_x.",
+    "data_layout": "dy (nloc, last_layer_size), dy_dem_x/dy_dem (nloc, nnei_i*nnei_j) flat.",
+    "parallel_strategy": "<<<nloc, KK*WARP_SIZE, sizeof(FPTYPE)*last_layer_size>>>: dynamic shared memory for dy cache."
+  },
+  "cuda_constructs": {
+    "shared_memory": true,
+    "warp_shuffles": true,
+    "atomics": false,
+    "intrinsics": ["__shfl_down_sync (warp_reduce)", "__shfl_sync (warp_idx read)"],
+    "dynamic_shared_memory": true,
+    "__syncthreads": true
+  },
+  "io_spec": {
+    "inputs": [
+      {"name": "table", "dtype": "FPTYPE"},
+      {"name": "em_x", "dtype": "FPTYPE", "shape": "(nloc, nnei_i*nnei_j)"},
+      {"name": "em", "dtype": "FPTYPE"},
+      {"name": "dy", "dtype": "FPTYPE", "shape": "(nloc, last_layer_size)"}
+    ],
+    "outputs": [
+      {"name": "dy_dem_x", "dtype": "FPTYPE", "shape": "(nloc, nnei_i*nnei_j)"},
+      {"name": "dy_dem", "dtype": "FPTYPE", "shape": "(nloc, nnei_i*nnei_j)"}
+    ],
+    "template_params": ["FPTYPE", "MTILE", "KTILE"]
+  },
+  "reference": {
+    "cpu_counterpart": "source/lib/src/tabulate.cc",
+    "notes": "Same warp_reduce pattern as tab_se_a_grad but simpler (no two_embed or repeat_count). Uses GpuSyncThreads for ROCm uniformity."
+  }
+}

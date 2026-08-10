@@ -1,0 +1,28 @@
+{
+  "id": "triton_stack_bwd_m1",
+  "source": "triton",
+  "source_path": "deepmd/kernels/triton/sezm/so2_stack_fp16x3.py",
+  "source_lang": "triton",
+  "status": "pending",
+  "risk": "high",
+  "summary": "fp16x3 |m|=1 block backward GEMM: g_u = residual + gz @ W1^T. Same 3-tl.dot scheme. IS_M1=1 selects offset M0 for columns M0:M0+M1. Residual add and optional alpha fold. sycl-tla candidate.",
+  "triton_constructs": {
+    "tl.dot": true,
+    "tl.load_store_masks": true,
+    "tl.sum_reductions": false,
+    "tl.atomic_add": false,
+    "autotune_configs": false,
+    "block_pointers": false,
+    "num_warps": "configs[3] w1_warps",
+    "num_stages": "configs[3] w1_stages",
+    "tl.constexpr": ["L", "CF", "IS_M1", "G_EDGE_MAJOR", "FOLD_ALPHA", "RES_IS_GZ", "BLOCK_M", "BLOCK_N", "BLOCK_K"],
+    "libdevice": false
+  },
+  "io_spec": {
+    "inputs": ["gz", "residual", "w1h_t", "w1l_t", "alpha"],
+    "outputs": ["g_u (F,E,ROW)"],
+    "launch_grid": "(cdiv(n_edge,BM)*cdiv(M1,BN), n_focus)",
+    "block_sizes": "from configs[3]"
+  },
+  "reference_hint": "mixing stack backward bmm gz @ W1^T"
+}

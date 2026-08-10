@@ -2,3 +2,11 @@
 {"ts": "2026-08-06T14:24:43Z", "phase": "inventory", "total": 0, "migrated": 0, "optimized": 0, "skipped": 0, "needs_reference": 0, "pending": 0}
 {"ts": "2026-08-06T14:45:39Z", "phase": "inventory", "total": 119, "migrated": 0, "optimized": 0, "skipped": 0, "needs_reference": 0, "pending": 119}
 {"ts": "2026-08-06T14:52:49Z", "phase": "migrate", "total": 119, "migrated": 3, "optimized": 0, "skipped": 0, "needs_reference": 0, "pending": 116}
+{"ts": "2026-08-06T15:06:54Z", "phase": "migrate", "total": 119, "migrated": 11, "optimized": 0, "skipped": 0, "needs_reference": 0, "pending": 108}
+{"ts": "2026-08-06T16:02:12Z", "phase": "migrate", "total": 119, "migrated": 34, "optimized": 0, "skipped": 0, "needs_reference": 0, "pending": 85}
+{"ts": "2026-08-06T16:02:23Z", "phase": "migrate", "total": 119, "migrated": 45, "optimized": 0, "skipped": 0, "needs_reference": 0, "pending": 74}
+{"ts": "2026-08-08T03:26:39Z", "phase": "integrate", "total": 119, "migrated": 62, "optimized": 0, "skipped": 0, "needs_reference": 3, "pending": 54}
+{"ts": "2026-08-08T04:46:54Z", "phase": "done", "total": 119, "migrated": 62, "optimized": 0, "skipped": 0, "needs_reference": 3, "pending": 54}
+{"ts": "2026-08-09T13:57:01Z", "phase": "report", "total": 119, "migrated": 62, "optimized": 0, "skipped": 0, "needs_reference": 3, "pending": 54}
+{"ts": "2026-08-09T13:58:34Z", "phase": "report", "total": 119, "migrated": 62, "optimized": 0, "skipped": 0, "needs_reference": 3, "pending": 54}
+{"ts": "2026-08-09T13:59:02Z", "phase": "report", "total": 119, "migrated": 62, "optimized": 0, "skipped": 0, "needs_reference": 3, "pending": 54}

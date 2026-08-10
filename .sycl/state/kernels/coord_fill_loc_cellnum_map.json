@@ -1,0 +1,37 @@
+{
+  "id": "coord_fill_loc_cellnum_map",
+  "source": "cuda",
+  "source_path": "source/lib/src/gpu/coord.cu",
+  "source_lang": "cuda",
+  "status": "pending",
+  "risk": "medium",
+  "cuda_libs": [],
+  "algorithm": {
+    "summary": "Count atoms in each local cell. For each cell, iterates over all local atoms and counts those whose idx_cellmap_noshift matches, building temp_idx_order (per-atom order within cell) and loc_cellnum_map (per-cell atom count).",
+    "data_layout": "idx_cellmap_noshift (nloc), loc_cellnum_map (loc_cellnum), temp_idx_order (nloc).",
+    "parallel_strategy": "1D grid: one thread per local cell, O(nloc) sequential inner loop per thread."
+  },
+  "cuda_constructs": {
+    "shared_memory": false,
+    "warp_shuffles": false,
+    "atomics": false,
+    "intrinsics": [],
+    "dynamic_shared_memory": false
+  },
+  "io_spec": {
+    "inputs": [
+      {"name": "idx_cellmap_noshift", "dtype": "int", "shape": "nloc"},
+      {"name": "nloc", "dtype": "int"},
+      {"name": "loc_cellnum", "dtype": "int"}
+    ],
+    "outputs": [
+      {"name": "temp_idx_order", "dtype": "int", "shape": "nloc"},
+      {"name": "loc_cellnum_map", "dtype": "int", "shape": "loc_cellnum"}
+    ],
+    "template_params": []
+  },
+  "reference": {
+    "cpu_counterpart": "source/lib/src/coord.cc",
+    "notes": "O(nloc * loc_cellnum) per-thread scan, could be accelerated with atomics but works correctly as-is."
+  }
+}

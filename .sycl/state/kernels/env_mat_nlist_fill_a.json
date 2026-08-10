@@ -1,0 +1,64 @@
+{
+  "id": "env_mat_nlist_fill_a",
+  "source": "cuda",
+  "source_path": "source/lib/src/gpu/prod_env_mat.cu",
+  "source_lang": "cuda",
+  "status": "migrated",
+  "risk": "high",
+  "cuda_libs": ["cub"],
+  "sycl_impl": "hand-written-sycl",
+  "sycl_impl_path": "source/lib/src/gpu/prod_env_mat_sycl.cpp:249-361",
+  "target_style": "plain-sycl",
+  "algorithm": {
+    "summary": "Fill and sort neighbor list keys. Phase 1 (format_nlist_fill_a): per-atom threads compute distance, encode (type|dist|index) into uint64 keys, and write to key buffer. Phase 2 (BlockSortKernel): per-atom work-group cooperative LSB radix sort in local memory replaces CUB BlockRadixSort. Multiple MAX_NBOR_SIZE variants: 256, 512, 1024, 2048, 4096.",
+    "data_layout": "key buffer shape (nframes*nloc, MAX_NBOR_SIZE). coord/type indexed by (frame*nall + atom). firstneigh provides per-row neighbor indices.",
+    "parallel_strategy": "Fill: nd_range<2>(nrows, (MAX_NBOR_SIZE+255)/256*256). Sort: nd_range<1>(nrows * BLOCK_THREADS, BLOCK_THREADS). Work-group radix sort: 64-bit LSB radix sort with local histograms via scan/reduce_over_group."
+  },
+  "cuda_constructs": {
+    "shared_memory": true,
+    "warp_shuffles": false,
+    "atomics": false,
+    "intrinsics": ["__builtin_trap (error checking)"],
+    "dynamic_shared_memory": false,
+    "cub_constructs": [
+      "cub::BlockLoad<uint64, BLOCK_THREADS, ITEMS_PER_THREAD, BLOCK_LOAD_WARP_TRANSPOSE>",
+      "cub::BlockRadixSort<uint64, BLOCK_THREADS, ITEMS_PER_THREAD>",
+      "cub::StoreDirectStriped"
+    ],
+    "__syncthreads": true
+  },
+  "sycl_constructs": {
+    "local_accessor": true,
+    "reduce_over_group": true,
+    "exclusive_scan_over_group": true,
+    "sub_group_collectives": true,
+    "atomics": false
+  },
+  "io_spec": {
+    "inputs": [
+      {"name": "coord", "dtype": "FPTYPE", "shape": "(nframes*nall, 3)"},
+      {"name": "type", "dtype": "int", "shape": "(nframes*nall)"},
+      {"name": "numneigh", "dtype": "int", "shape": "(nframes*nloc)"},
+      {"name": "firstneigh", "dtype": "int**"},
+      {"name": "rcut", "dtype": "float"},
+      {"name": "i_idx", "dtype": "int", "shape": "(nframes*nloc)"},
+      {"name": "MAX_NBOR_SIZE", "dtype": "int (256/512/1024/2048/4096)"}
+    ],
+    "outputs": [
+      {"name": "key", "dtype": "uint_64", "shape": "(nframes*nloc, MAX_NBOR_SIZE) + sorted copy"}
+    ],
+    "template_params": ["FPTYPE"]
+  },
+  "reference": {
+    "cpu_counterpart": "source/lib/src/prod_env_mat.cc",
+    "notes": "CUB BlockRadixSort replaced by work-group cooperative LSB radix sort in local memory. Uses sycl::reduce_over_group + exclusive_scan_over_group for histogram prefix sums. 64 passes (one per bit), 2x local memory for ping-pong. The packed uint64 key encoding is preserved exactly for correctness."
+  },
+  "unit_test": {
+    "result": "pass",
+    "test_path": "source/lib/tests/env_mat_sort_sycl_test.cpp",
+    "evidence": "test-env_mat_nlist_fill_a-20260806T161110Z-213437",
+    "tolerance": {"kind": "exact", "note": "uint64 exact equality check"},
+    "shape": "max_nbor=[256,512,1024,2048,4096], nrows=4",
+    "seeds": {"input": 42, "data": null}
+  }
+}

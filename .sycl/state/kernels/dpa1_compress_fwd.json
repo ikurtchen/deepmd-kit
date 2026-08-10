@@ -1,0 +1,37 @@
+{
+  "id": "dpa1_compress_fwd",
+  "source": "cuda",
+  "source_path": "source/op/pt/dpa1_graph_compress_kernel.cuh",
+  "source_lang": "cuda",
+  "status": "pending",
+  "risk": "high",
+  "cuda_libs": [],
+  "algorithm": {
+    "summary": "DPA1 compressed descriptor forward. A warp owns one center node. Widths 16-64 use two 16-lane sub-warps on alternating edges; each lane evaluates one or more spline channels. Wider tables use one edge per warp for register pressure control. The node moment (4xNG) and its Gram contraction (NC) are computed in the same kernel. Specialized per channel width (c8 through c256, though typically c8-c64) with balanced (2 CTA/SM) and occupancy (4 CTA/SM) launch variants. Runtime auto-tuner selects variant per device.",
+    "data_layout": "Per-node spline basis with per-edge radius interpolation. Output: compressed descriptor and node moment matrix.",
+    "parallel_strategy": "Warp-per-node. Sub-warp edge assignment for lower widths. Tuned launch configs selected by device-family benchmark at first uncaptured call."
+  },
+  "cuda_constructs": {
+    "shared_memory": true,
+    "warp_shuffles": true,
+    "atomics": false,
+    "intrinsics": ["__shfl_sync (sub-warp communication)", "warp shuffle for moment reduction"],
+    "dynamic_shared_memory": false
+  },
+  "io_spec": {
+    "inputs": [
+      {"name": "spline table", "dtype": "float", "shape": "per basis spline coefficients"},
+      {"name": "edge radii/indices", "dtype": "float/int64"},
+      {"name": "type pairs", "dtype": "int"}
+    ],
+    "outputs": [
+      {"name": "compressed descriptor", "dtype": "float", "shape": "(N, compressed_dim)"},
+      {"name": "moment matrix", "dtype": "float", "shape": "(N, 4, NG)"}
+    ],
+    "template_params": ["C (channel width)"]
+  },
+  "reference": {
+    "cpu_counterpart": "deepmd/kernels/triton/dpa1_compress/",
+    "notes": "Complex with spline evaluation, sub-warp edge striping, in-kernel Gram contraction. Per-channel compilation (c8/c16/c32/c64/c128/c256 .cu files). Runtime auto-tuning adds launch configuration selection overhead. 1168-line template header."
+  }
+}

@@ -1,0 +1,59 @@
+{
+  "id": "env_mat_a",
+  "source": "cuda",
+  "source_path": "source/lib/src/gpu/prod_env_mat.cu",
+  "source_lang": "cuda",
+  "status": "migrated",
+  "risk": "high",
+  "cuda_libs": [],
+  "sycl_impl": "hand-written-sycl",
+  "sycl_impl_path": "source/lib/src/gpu/prod_env_mat_sycl.cpp:363-514",
+  "target_style": "plain-sycl",
+  "algorithm": {
+    "summary": "Compute angular environment matrix for se_e2_a descriptor. For each center atom (per frame), computes 4 environment components per neighbor: (s/r, s*x/r^2, s*y/r^2, s*z/r^2) with fifth-order spline smooth switch (spline5_switch) on [rmin, rmax]. Each component has 3 spatial derivatives (12 total per neighbor). Results are standardized with type-wise avg and std. Uses grid-stride loop for thread-to-neighbor mapping.",
+    "data_layout": "Outputs em (nrows, nnei*4), em_deriv (nrows, nnei*12), rij (nrows, nnei*3). nrows = nframes * nloc.",
+    "parallel_strategy": "nd_range<1>(nframes*nloc * TPB, TPB): one work-group per center atom. Grid-stride loop: each work-item handles nnei/TPB neighbors in a strided pattern. TPB = 256."
+  },
+  "cuda_constructs": {
+    "shared_memory": false,
+    "warp_shuffles": false,
+    "atomics": false,
+    "intrinsics": ["sqrtf/sqrt", "rsqrtf/rsqrt"],
+    "dynamic_shared_memory": false
+  },
+  "sycl_constructs": {
+    "local_accessor": false,
+    "reduce_over_group": false,
+    "atomics": false,
+    "sycl_builtins": ["sycl::sqrt", "sycl::rsqrt"]
+  },
+  "io_spec": {
+    "inputs": [
+      {"name": "coord", "dtype": "FPTYPE", "shape": "(nframes*nall, 3)"},
+      {"name": "avg/std", "dtype": "FPTYPE", "shape": "(ntypes*ndescrpt)"},
+      {"name": "type", "dtype": "int", "shape": "(nframes*nall)"},
+      {"name": "nlist", "dtype": "int", "shape": "(nrows, nnei)"},
+      {"name": "nnei", "dtype": "int"},
+      {"name": "rmin/rmax", "dtype": "float"}
+    ],
+    "outputs": [
+      {"name": "em", "dtype": "FPTYPE", "shape": "(nrows, nnei*4)"},
+      {"name": "em_deriv", "dtype": "FPTYPE", "shape": "(nrows, nnei*12)"},
+      {"name": "rij", "dtype": "FPTYPE", "shape": "(nrows, nnei*3)"}
+    ],
+    "template_params": ["FPTYPE", "THREADS_PER_BLOCK"]
+  },
+  "reference": {
+    "cpu_counterpart": "source/lib/src/prod_env_mat.cc (prod_env_mat_a_cpu)",
+    "notes": "Complex kernel with ~12 spatial derivative components computed per neighbor, spline smooth switch, standardization. High register pressure. The grid-stride loop pattern distributes neighbors across work-items in the work-group. Fixed bug: row_descript_deriv was pointing to em instead of em_deriv."
+  },
+  "unit_test": {
+    "result": "pass",
+    "test_path": "source/lib/tests/env_mat_a_sycl_test.cpp",
+    "evidence": "test-env_mat_a-20260806T161124Z-dddb81",
+    "tolerance": {"rtol": 1e-5, "atol": 1e-8, "source": "inherited from existing env_mat_compute_sycl_test.cpp via same tolerances"},
+    "shape": "small: nframes=1,nloc=2,nall=4,nnei=3 ; medium: nframes=2,nloc=4,nall=8,nnei=6",
+    "dtype": "fp64",
+    "seeds": {"input": 42}
+  }
+}

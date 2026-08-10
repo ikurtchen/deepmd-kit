@@ -1,0 +1,28 @@
+{
+  "id": "triton_vp_gate_fwd",
+  "source": "triton",
+  "source_path": "deepmd/kernels/triton/sezm/so2_value_path.py",
+  "source_lang": "triton",
+  "status": "pending",
+  "risk": "high",
+  "summary": "Gate forward in mixing stack: m=0 block GEMM u[:,:M0] @ W0 via tl.dot (IEEE fp32) with BLOCK_M/BLOCK_N/BLOCK_K tile (M0=(lmax+1)*CF). Per-focus, per-layer. Tiled row-parallel over edges. Gate evaluation merges into separate kernel (_stack_gate_kernel) that applies silu to l=0 scalars and sigmoid-gated activations for l>=1 rows.",
+  "triton_constructs": {
+    "tl.dot": true,
+    "tl.load_store_masks": true,
+    "tl.sum_reductions": false,
+    "tl.atomic_add": false,
+    "autotune_configs": false,
+    "block_pointers": false,
+    "num_warps": 4,
+    "num_stages": 2,
+    "tl.constexpr": ["L", "CF", "EPILOGUE", "V_EDGE_MAJOR", "APPLY_ALPHA", "BLOCK_M", "BLOCK_N", "BLOCK_K"],
+    "libdevice": false
+  },
+  "io_spec": {
+    "inputs": ["u (F,E,ROW)", "w0 (NL,F,M0,M0)"],
+    "outputs": ["z (NL,F,E,ROW) raw pre-activations, stored per-layer"],
+    "launch_grid": "(cdiv(n_edge,BM)*cdiv(M0,BN), n_focus)",
+    "block_sizes": {"BM": 64, "BN": 64, "BK": 32}
+  },
+  "reference_hint": "_mixing_stack_reference (bmm u @ w0)"
+}

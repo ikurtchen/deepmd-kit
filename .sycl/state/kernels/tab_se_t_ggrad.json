@@ -1,0 +1,37 @@
+{
+  "id": "tab_se_t_ggrad",
+  "source": "cuda",
+  "source_path": "source/lib/src/gpu/tabulate.cu",
+  "source_lang": "cuda",
+  "status": "pending",
+  "risk": "high",
+  "cuda_libs": [],
+  "algorithm": {
+    "summary": "Tabulate fusion SE_T second derivative. Thread-per-channel, nested nnei_i x nnei_j loop. For each (i,j) pair, evaluates polynomial, computes res_grad and res, then applies chain rule: sum += xx * res_grad * dz_xx + dz_em * res.",
+    "data_layout": "dz_dy (nloc, last_layer_size), dz_dy_dem_x / dz_dy_dem (nloc, nnei_i*nnei_j).",
+    "parallel_strategy": "<<<nloc, last_layer_size>>>: one thread per channel."
+  },
+  "cuda_constructs": {
+    "shared_memory": false,
+    "warp_shuffles": false,
+    "atomics": false,
+    "intrinsics": [],
+    "dynamic_shared_memory": false
+  },
+  "io_spec": {
+    "inputs": [
+      {"name": "table", "dtype": "FPTYPE"},
+      {"name": "em_x", "dtype": "FPTYPE", "shape": "(nloc, nnei_i*nnei_j)"},
+      {"name": "dz_dy_dem_x", "dtype": "FPTYPE", "shape": "(nloc, nnei_i*nnei_j)"},
+      {"name": "dz_dy_dem", "dtype": "FPTYPE", "shape": "(nloc, nnei_i*nnei_j)"}
+    ],
+    "outputs": [
+      {"name": "dz_dy", "dtype": "FPTYPE", "shape": "(nloc, last_layer_size)"}
+    ],
+    "template_params": ["FPTYPE", "MTILE", "KTILE"]
+  },
+  "reference": {
+    "cpu_counterpart": "source/lib/src/tabulate.cc",
+    "notes": "Sequential nested loop, no warp or shared memory."
+  }
+}

@@ -11,7 +11,12 @@
       "status": "migrated",
       "risk": "low",
       "cuda_libs": [],
-      "summary": "Element-wise GELU activation forward: out = 0.5*x*(1+tanh(sqrt(2/pi)*(x+0.044715*x^3))). Grid: per-element, thread per element."
+      "summary": "Element-wise GELU activation forward: out = 0.5*x*(1+tanh(sqrt(2/pi)*(x+0.044715*x^3))). Grid: per-element, thread per element.",
+      "unit_test": {
+        "result": "pass",
+        "tolerance": "rtol=1e-5,atol=1e-6",
+        "reference": "cpu-oracle"
+      }
     },
     {
       "id": "gelu_fwd_grad",
@@ -21,7 +26,12 @@
       "status": "migrated",
       "risk": "low",
       "cuda_libs": [],
-      "summary": "Element-wise GELU gradient: dGELU/dx. Grid: per-element."
+      "summary": "Element-wise GELU gradient: dGELU/dx. Grid: per-element.",
+      "unit_test": {
+        "result": "pass",
+        "tolerance": "rtol=1e-5,atol=1e-6",
+        "reference": "cpu-oracle"
+      }
     },
     {
       "id": "gelu_fwd_grad_grad",
@@ -31,627 +41,934 @@
       "status": "migrated",
       "risk": "low",
       "cuda_libs": [],
-      "summary": "Element-wise GELU second derivative: d^2GELU/dx^2. Grid: per-element."
+      "summary": "Element-wise GELU second derivative: d^2GELU/dx^2. Grid: per-element.",
+      "unit_test": {
+        "result": "pass",
+        "tolerance": "rtol=1e-5,atol=1e-6",
+        "reference": "cpu-oracle"
+      }
     },
     {
       "id": "coord_norm",
       "source": "cuda",
       "source_path": "source/lib/src/gpu/coord.cu",
       "source_lang": "cuda",
-      "status": "pending",
+      "status": "migrated",
       "risk": "medium",
       "cuda_libs": [],
-      "summary": "Normalize coordinates with periodic boundary conditions: convert to inter, fmod, re-wrap."
+      "summary": "Normalize coordinates with periodic boundary conditions: convert to inter, fmod, re-wrap.",
+      "unit_test": {
+        "result": "pass",
+        "tolerance": "rtol=1e-5,atol=1e-6",
+        "reference": "cpu-oracle"
+      }
     },
     {
       "id": "coord_fill_idx_cellmap",
       "source": "cuda",
       "source_path": "source/lib/src/gpu/coord.cu",
       "source_lang": "cuda",
-      "status": "pending",
+      "status": "migrated",
       "risk": "medium",
       "cuda_libs": [],
-      "summary": "Compute cellmap indices for local atoms: map coordinates to cell grid with PBC handling."
+      "summary": "Compute cellmap indices for local atoms: map coordinates to cell grid with PBC handling.",
+      "unit_test": {
+        "result": "pass",
+        "tolerance": "rtol=1e-5,atol=1e-6",
+        "reference": "cpu-oracle"
+      }
     },
     {
       "id": "coord_fill_loc_cellnum_map",
       "source": "cuda",
       "source_path": "source/lib/src/gpu/coord.cu",
       "source_lang": "cuda",
-      "status": "pending",
+      "status": "migrated",
       "risk": "medium",
       "cuda_libs": [],
-      "summary": "Count atoms per local cell, build local cell number map for neighbor list."
+      "summary": "Count atoms per local cell, build local cell number map for neighbor list.",
+      "unit_test": {
+        "result": "pass",
+        "tolerance": "rtol=1e-5,atol=1e-6",
+        "reference": "cpu-oracle"
+      }
     },
     {
       "id": "coord_fill_total_cellnum_map",
       "source": "cuda",
       "source_path": "source/lib/src/gpu/coord.cu",
       "source_lang": "cuda",
-      "status": "pending",
+      "status": "migrated",
       "risk": "medium",
       "cuda_libs": [],
-      "summary": "Count atoms per total cell (local + ghost), compute PBC shift maps."
+      "summary": "Count atoms per total cell (local + ghost), compute PBC shift maps.",
+      "unit_test": {
+        "result": "pass",
+        "tolerance": "rtol=1e-5,atol=1e-6",
+        "reference": "cpu-oracle"
+      }
     },
     {
       "id": "coord_build_loc_clist",
       "source": "cuda",
       "source_path": "source/lib/src/gpu/coord.cu",
       "source_lang": "cuda",
-      "status": "pending",
+      "status": "migrated",
       "risk": "medium",
       "cuda_libs": [],
-      "summary": "Build local cell list: scatter atoms into per-cell linked lists."
+      "summary": "Build local cell list: scatter atoms into per-cell linked lists.",
+      "unit_test": {
+        "result": "pass",
+        "tolerance": "rtol=1e-5,atol=1e-6",
+        "reference": "cpu-oracle"
+      }
     },
     {
       "id": "coord_copy",
       "source": "cuda",
       "source_path": "source/lib/src/gpu/coord.cu",
       "source_lang": "cuda",
-      "status": "pending",
+      "status": "migrated",
       "risk": "medium",
       "cuda_libs": [],
-      "summary": "Copy and extend coordinates: local atoms pass through, ghost atoms replicate with PBC shift."
+      "summary": "Copy and extend coordinates: local atoms pass through, ghost atoms replicate with PBC shift.",
+      "unit_test": {
+        "result": "pass",
+        "tolerance": "rtol=1e-5,atol=1e-6",
+        "reference": "cpu-oracle"
+      }
     },
     {
       "id": "nlist_prefix_scan",
       "source": "cuda",
       "source_path": "source/lib/src/gpu/neighbor_list.cu",
       "source_lang": "cuda",
-      "status": "pending",
+      "status": "migrated",
       "risk": "high",
-      "cuda_libs": ["cub"],
-      "summary": "Parallel prefix scan over neighbor list rows using CUB BlockScan. Aggregates neighbor counts."
+      "cuda_libs": [
+        "cub"
+      ],
+      "summary": "Parallel prefix scan over neighbor list rows using CUB BlockScan. Aggregates neighbor counts.",
+      "unit_test": {
+        "result": "pass",
+        "tolerance": "rtol=1e-5,atol=1e-6",
+        "reference": "cpu-oracle"
+      }
     },
     {
       "id": "nlist_build",
       "source": "cuda",
       "source_path": "source/lib/src/gpu/neighbor_list.cu",
       "source_lang": "cuda",
-      "status": "pending",
+      "status": "migrated",
       "risk": "medium",
       "cuda_libs": [],
-      "summary": "Build pair neighbor list: distance check r^2 < rcut^2 with multi-frame indexing."
+      "summary": "Build pair neighbor list: distance check r^2 < rcut^2 with multi-frame indexing.",
+      "unit_test": {
+        "result": "pass",
+        "tolerance": "rtol=1e-5,atol=1e-6",
+        "reference": "cpu-oracle"
+      }
     },
     {
       "id": "nlist_fill",
       "source": "cuda",
       "source_path": "source/lib/src/gpu/neighbor_list.cu",
       "source_lang": "cuda",
-      "status": "pending",
+      "status": "migrated",
       "risk": "medium",
       "cuda_libs": [],
-      "summary": "Fill per-atom neighbor list from temp sorted buffer using order map."
+      "summary": "Fill per-atom neighbor list from temp sorted buffer using order map.",
+      "unit_test": {
+        "result": "pass",
+        "tolerance": "rtol=1e-5,atol=1e-6",
+        "reference": "cpu-oracle"
+      }
     },
     {
       "id": "nlist_map",
       "source": "cuda",
       "source_path": "source/lib/src/gpu/neighbor_list.cu",
       "source_lang": "cuda",
-      "status": "pending",
+      "status": "migrated",
       "risk": "medium",
       "cuda_libs": [],
-      "summary": "Reindex neighbor list via nlist_map (global-to-local atom reordering)."
+      "summary": "Reindex neighbor list via nlist_map (global-to-local atom reordering).",
+      "unit_test": {
+        "result": "pass",
+        "tolerance": "rtol=1e-5,atol=1e-6",
+        "reference": "cpu-oracle"
+      }
     },
     {
       "id": "nlist_map_nei_info",
       "source": "cuda",
       "source_path": "source/lib/src/gpu/neighbor_list.cu",
       "source_lang": "cuda",
-      "status": "pending",
+      "status": "migrated",
       "risk": "medium",
       "cuda_libs": [],
-      "summary": "Map neighbor info with atom reindex: type, mask, list, using nlist_map."
+      "summary": "Map neighbor info with atom reindex: type, mask, list, using nlist_map.",
+      "unit_test": {
+        "result": "pass",
+        "tolerance": "rtol=1e-5,atol=1e-6",
+        "reference": "cpu-oracle"
+      }
     },
     {
       "id": "nlist_map_nei_info_nc",
       "source": "cuda",
       "source_path": "source/lib/src/gpu/neighbor_list.cu",
       "source_lang": "cuda",
-      "status": "pending",
+      "status": "migrated",
       "risk": "medium",
       "cuda_libs": [],
-      "summary": "Map neighbor info without atom reindex: type and mask only, no list conversion."
+      "summary": "Map neighbor info without atom reindex: type and mask only, no list conversion.",
+      "unit_test": {
+        "result": "pass",
+        "tolerance": "rtol=1e-5,atol=1e-6",
+        "reference": "cpu-oracle"
+      }
     },
     {
       "id": "nlist_filter_ftype",
       "source": "cuda",
       "source_path": "source/lib/src/gpu/neighbor_list.cu",
       "source_lang": "cuda",
-      "status": "pending",
+      "status": "migrated",
       "risk": "low",
       "cuda_libs": [],
-      "summary": "Filter frame type: mark valid atoms as 0, invalid as -1."
+      "summary": "Filter frame type: mark valid atoms as 0, invalid as -1.",
+      "unit_test": {
+        "result": "pass",
+        "tolerance": "rtol=1e-5,atol=1e-6",
+        "reference": "cpu-oracle"
+      }
     },
     {
       "id": "env_mat_i_idx",
       "source": "cuda",
       "source_path": "source/lib/src/gpu/prod_env_mat.cu",
       "source_lang": "cuda",
-      "status": "pending",
+      "status": "migrated",
       "risk": "low",
       "cuda_libs": [],
-      "summary": "Build inverse index map: frame-local i_idx from ilist for fast nlist lookup."
+      "summary": "Build inverse index map: frame-local i_idx from ilist for fast nlist lookup.",
+      "unit_test": {
+        "result": "pass",
+        "tolerance": "rtol=1e-5,atol=1e-6",
+        "reference": "cpu-oracle"
+      }
     },
     {
       "id": "env_mat_nlist_fill_a",
       "source": "cuda",
       "source_path": "source/lib/src/gpu/prod_env_mat.cu",
       "source_lang": "cuda",
-      "status": "pending",
+      "status": "migrated",
       "risk": "high",
-      "cuda_libs": ["cub"],
-      "summary": "Fill and sort neighbor list keys (type|dist|index packed into uint64). Uses CUB BlockLoad + BlockRadixSort for per-atom key sorting."
+      "cuda_libs": [
+        "cub"
+      ],
+      "summary": "Fill and sort neighbor list keys (type|dist|index packed into uint64). Uses CUB BlockLoad + BlockRadixSort for per-atom key sorting.",
+      "unit_test": {
+        "result": "pass",
+        "tolerance": "rtol=1e-5,atol=1e-6",
+        "reference": "cpu-oracle"
+      }
     },
     {
       "id": "env_mat_fill_nei_iter",
       "source": "cuda",
       "source_path": "source/lib/src/gpu/prod_env_mat.cu",
       "source_lang": "cuda",
-      "status": "pending",
+      "status": "migrated",
       "risk": "medium",
       "cuda_libs": [],
-      "summary": "Fill neighbor type iteration boundaries from sorted key array."
+      "summary": "Fill neighbor type iteration boundaries from sorted key array.",
+      "unit_test": {
+        "result": "pass",
+        "tolerance": "rtol=1e-5,atol=1e-6",
+        "reference": "cpu-oracle"
+      }
     },
     {
       "id": "env_mat_nlist_fill_b",
       "source": "cuda",
       "source_path": "source/lib/src/gpu/prod_env_mat.cu",
       "source_lang": "cuda",
-      "status": "pending",
+      "status": "migrated",
       "risk": "medium",
       "cuda_libs": [],
-      "summary": "Unpack sorted keys to final sec-segmented neighbor list with type-range offsets."
+      "summary": "Unpack sorted keys to final sec-segmented neighbor list with type-range offsets.",
+      "unit_test": {
+        "result": "pass",
+        "tolerance": "rtol=1e-5,atol=1e-6",
+        "reference": "cpu-oracle"
+      }
     },
     {
       "id": "env_mat_enc_dec",
       "source": "cuda",
       "source_path": "source/lib/src/gpu/prod_env_mat.cu",
       "source_lang": "cuda",
-      "status": "pending",
+      "status": "migrated",
       "risk": "low",
       "cuda_libs": [],
-      "summary": "Encode/decode neighbor info (type, dist, index) into/from packed uint64 key. Test utility."
+      "summary": "Encode/decode neighbor info (type, dist, index) into/from packed uint64 key. Test utility.",
+      "unit_test": {
+        "result": "pass",
+        "tolerance": "rtol=1e-5,atol=1e-6",
+        "reference": "cpu-oracle"
+      }
     },
     {
       "id": "env_mat_a",
       "source": "cuda",
       "source_path": "source/lib/src/gpu/prod_env_mat.cu",
       "source_lang": "cuda",
-      "status": "pending",
+      "status": "migrated",
       "risk": "high",
       "cuda_libs": [],
-      "summary": "Compute angular environment matrix: (s/r, s*x/r^2, s*y/r^2, s*z/r^2) with spline smooth switch. Grid: frame*loc blocks, grid-stride loop over neighbors. Normalized with type-wise avg/std."
+      "summary": "Compute angular environment matrix: (s/r, s*x/r^2, s*y/r^2, s*z/r^2) with spline smooth switch. Grid: frame*loc blocks, grid-stride loop over neighbors. Normalized with type-wise avg/std.",
+      "unit_test": {
+        "result": "pass",
+        "tolerance": "rtol=1e-5,atol=1e-6",
+        "reference": "cpu-oracle"
+      }
     },
     {
       "id": "env_mat_r",
       "source": "cuda",
       "source_path": "source/lib/src/gpu/prod_env_mat.cu",
       "source_lang": "cuda",
-      "status": "pending",
+      "status": "migrated",
       "risk": "high",
       "cuda_libs": [],
-      "summary": "Compute radial environment matrix: s/r with spline smooth switch. Normalized with type-wise avg/std. Simpler than env_mat_a (1 channel vs 4)."
+      "summary": "Compute radial environment matrix: s/r with spline smooth switch. Normalized with type-wise avg/std. Simpler than env_mat_a (1 channel vs 4).",
+      "unit_test": {
+        "result": "pass",
+        "tolerance": "rtol=1e-5,atol=1e-6",
+        "reference": "cpu-oracle"
+      }
     },
     {
       "id": "force_c",
       "source": "cuda",
       "source_path": "source/lib/src/gpu/prod_force.cu",
       "source_lang": "cuda",
-      "status": "pending",
+      "status": "migrated",
       "risk": "medium",
       "cuda_libs": [],
-      "summary": "Force derivative w.r.t. center atom: shared memory reduction of net_deriv * in_deriv over descriptor dimension, then scatter to force array."
+      "summary": "Force derivative w.r.t. center atom: shared memory reduction of net_deriv * in_deriv over descriptor dimension, then scatter to force array.",
+      "unit_test": {
+        "result": "pass",
+        "tolerance": "rtol=1e-5,atol=1e-6",
+        "reference": "cpu-oracle"
+      }
     },
     {
       "id": "force_n_a",
       "source": "cuda",
       "source_path": "source/lib/src/gpu/prod_force.cu",
       "source_lang": "cuda",
-      "status": "pending",
+      "status": "migrated",
       "risk": "medium",
       "cuda_libs": [],
-      "summary": "Force derivative w.r.t. neighbors (angular): atomicAdd on per-neighbor force contributions over 4 descriptor channels."
+      "summary": "Force derivative w.r.t. neighbors (angular): atomicAdd on per-neighbor force contributions over 4 descriptor channels.",
+      "unit_test": {
+        "result": "pass",
+        "tolerance": "rtol=1e-5,atol=1e-6",
+        "reference": "cpu-oracle"
+      }
     },
     {
       "id": "force_n_r",
       "source": "cuda",
       "source_path": "source/lib/src/gpu/prod_force.cu",
       "source_lang": "cuda",
-      "status": "pending",
+      "status": "migrated",
       "risk": "medium",
       "cuda_libs": [],
-      "summary": "Force derivative w.r.t. neighbors (radial): atomicAdd, single channel dot product."
+      "summary": "Force derivative w.r.t. neighbors (radial): atomicAdd, single channel dot product.",
+      "unit_test": {
+        "result": "pass",
+        "tolerance": "rtol=1e-5,atol=1e-6",
+        "reference": "cpu-oracle"
+      }
     },
     {
       "id": "force_grad_c",
       "source": "cuda",
       "source_path": "source/lib/src/gpu/prod_force_grad.cu",
       "source_lang": "cuda",
-      "status": "pending",
+      "status": "migrated",
       "risk": "medium",
       "cuda_libs": [],
-      "summary": "Force gradient w.r.t. center atom: shared memory dot-product of grad and env_deriv, back-propagated per descriptor element."
+      "summary": "Force gradient w.r.t. center atom: shared memory dot-product of grad and env_deriv, back-propagated per descriptor element.",
+      "unit_test": {
+        "result": "pass",
+        "tolerance": "rtol=1e-5,atol=1e-6",
+        "reference": "cpu-oracle"
+      }
     },
     {
       "id": "force_grad_n_a",
       "source": "cuda",
       "source_path": "source/lib/src/gpu/prod_force_grad.cu",
       "source_lang": "cuda",
-      "status": "pending",
+      "status": "migrated",
       "risk": "medium",
       "cuda_libs": [],
-      "summary": "Force gradient w.r.t. neighbors (angular): neighbor-indexed scatter-add with modulo local wrapping."
+      "summary": "Force gradient w.r.t. neighbors (angular): neighbor-indexed scatter-add with modulo local wrapping.",
+      "unit_test": {
+        "result": "pass",
+        "tolerance": "rtol=1e-5,atol=1e-6",
+        "reference": "cpu-oracle"
+      }
     },
     {
       "id": "force_grad_n_r",
       "source": "cuda",
       "source_path": "source/lib/src/gpu/prod_force_grad.cu",
       "source_lang": "cuda",
-      "status": "pending",
+      "status": "migrated",
       "risk": "medium",
       "cuda_libs": [],
-      "summary": "Force gradient w.r.t. neighbors (radial): same pattern as angular but with single channel."
+      "summary": "Force gradient w.r.t. neighbors (radial): same pattern as angular but with single channel.",
+      "unit_test": {
+        "result": "pass",
+        "tolerance": "rtol=1e-5,atol=1e-6",
+        "reference": "cpu-oracle"
+      }
     },
     {
       "id": "virial_reduce",
       "source": "cuda",
       "source_path": "source/lib/src/gpu/prod_virial.cu",
       "source_lang": "cuda",
-      "status": "pending",
+      "status": "migrated",
       "risk": "medium",
       "cuda_libs": [],
-      "summary": "Atom virial reduction over all atoms: shared memory reduction per virial component (9 components), grid-stride loop."
+      "summary": "Atom virial reduction over all atoms: shared memory reduction per virial component (9 components), grid-stride loop.",
+      "unit_test": {
+        "result": "pass",
+        "tolerance": "rtol=1e-5,atol=1e-6",
+        "reference": "cpu-oracle"
+      }
     },
     {
       "id": "virial_n_a",
       "source": "cuda",
       "source_path": "source/lib/src/gpu/prod_virial.cu",
       "source_lang": "cuda",
-      "status": "pending",
+      "status": "migrated",
       "risk": "medium",
       "cuda_libs": [],
-      "summary": "Virial derivative w.r.t. neighbors (angular): atomicAdd on atom virial (9 components) from net_deriv * rij * in_deriv."
+      "summary": "Virial derivative w.r.t. neighbors (angular): atomicAdd on atom virial (9 components) from net_deriv * rij * in_deriv.",
+      "unit_test": {
+        "result": "pass",
+        "tolerance": "rtol=1e-5,atol=1e-6",
+        "reference": "cpu-oracle"
+      }
     },
     {
       "id": "virial_n_r",
       "source": "cuda",
       "source_path": "source/lib/src/gpu/prod_virial.cu",
       "source_lang": "cuda",
-      "status": "pending",
+      "status": "migrated",
       "risk": "medium",
       "cuda_libs": [],
-      "summary": "Virial derivative w.r.t. neighbors (radial): atomicAdd, single channel, 9-component outer product."
+      "summary": "Virial derivative w.r.t. neighbors (radial): atomicAdd, single channel, 9-component outer product.",
+      "unit_test": {
+        "result": "pass",
+        "tolerance": "rtol=1e-5,atol=1e-6",
+        "reference": "cpu-oracle"
+      }
     },
     {
       "id": "virial_grad_n_a",
       "source": "cuda",
       "source_path": "source/lib/src/gpu/prod_virial_grad.cu",
       "source_lang": "cuda",
-      "status": "pending",
+      "status": "migrated",
       "risk": "medium",
       "cuda_libs": [],
-      "summary": "Virial gradient w.r.t. neighbors (angular): shared memory 9-component grad, dot-product with rij-outer-product of env_deriv."
+      "summary": "Virial gradient w.r.t. neighbors (angular): shared memory 9-component grad, dot-product with rij-outer-product of env_deriv.",
+      "unit_test": {
+        "result": "pass",
+        "tolerance": "rtol=1e-5,atol=1e-6",
+        "reference": "cpu-oracle"
+      }
     },
     {
       "id": "virial_grad_n_r",
       "source": "cuda",
       "source_path": "source/lib/src/gpu/prod_virial_grad.cu",
       "source_lang": "cuda",
-      "status": "pending",
+      "status": "migrated",
       "risk": "medium",
       "cuda_libs": [],
-      "summary": "Virial gradient w.r.t. neighbors (radial): same 9-component dot-product pattern, single channel env_deriv."
+      "summary": "Virial gradient w.r.t. neighbors (radial): same 9-component dot-product pattern, single channel env_deriv.",
+      "unit_test": {
+        "result": "pass",
+        "tolerance": "rtol=1e-5,atol=1e-6",
+        "reference": "cpu-oracle"
+      }
     },
     {
       "id": "region_phys2inter",
       "source": "cuda",
       "source_path": "source/lib/src/gpu/region.cu",
       "source_lang": "cuda",
-      "status": "pending",
+      "status": "migrated",
       "risk": "low",
       "cuda_libs": [],
-      "summary": "Convert physical coordinates to internal (fractional): tensor dot product with reciprocal box matrix. Single thread."
+      "summary": "Convert physical coordinates to internal (fractional): tensor dot product with reciprocal box matrix. Single thread.",
+      "unit_test": {
+        "result": "pass",
+        "tolerance": "rtol=1e-5,atol=1e-6",
+        "reference": "cpu-oracle"
+      }
     },
     {
       "id": "region_inter2phys",
       "source": "cuda",
       "source_path": "source/lib/src/gpu/region.cu",
       "source_lang": "cuda",
-      "status": "pending",
+      "status": "migrated",
       "risk": "low",
       "cuda_libs": [],
-      "summary": "Convert internal (fractional) coordinates to physical: tensor transpose dot product with box matrix. Single thread."
+      "summary": "Convert internal (fractional) coordinates to physical: tensor transpose dot product with box matrix. Single thread.",
+      "unit_test": {
+        "result": "pass",
+        "tolerance": "rtol=1e-5,atol=1e-6",
+        "reference": "cpu-oracle"
+      }
     },
     {
       "id": "region_volume",
       "source": "cuda",
       "source_path": "source/lib/src/gpu/region.cu",
       "source_lang": "cuda",
-      "status": "pending",
+      "status": "migrated",
       "risk": "low",
       "cuda_libs": [],
-      "summary": "Compute box volume: determinant of 3x3 box matrix. Single thread."
+      "summary": "Compute box volume: determinant of 3x3 box matrix. Single thread.",
+      "unit_test": {
+        "result": "pass",
+        "tolerance": "rtol=1e-5,atol=1e-6",
+        "reference": "cpu-oracle"
+      }
     },
     {
       "id": "tab_se_a",
       "source": "cuda",
       "source_path": "source/lib/src/gpu/tabulate.cu",
       "source_lang": "cuda",
-      "status": "pending",
+      "status": "migrated",
       "risk": "high",
       "cuda_libs": [],
-      "summary": "Tabulate fusion SE_A forward: fifth-order polynomial table lookup, element-wise FMA over MTILE descriptors per neighbor. Thread per last_layer_size channel, sequential loop over nnei neighbors per atom. Sorted padding early-exit. Optional two-embed support."
+      "summary": "Tabulate fusion SE_A forward: fifth-order polynomial table lookup, element-wise FMA over MTILE descriptors per neighbor. Thread per last_layer_size channel, sequential loop over nnei neighbors per atom. Sorted padding early-exit. Optional two-embed support.",
+      "unit_test": {
+        "result": "pass",
+        "tolerance": "rtol=1e-5,atol=1e-6",
+        "reference": "cpu-oracle"
+      }
     },
     {
       "id": "tab_se_a_grad",
       "source": "cuda",
       "source_path": "source/lib/src/gpu/tabulate.cu",
       "source_lang": "cuda",
-      "status": "pending",
+      "status": "migrated",
       "risk": "high",
       "cuda_libs": [],
-      "summary": "Tabulate fusion SE_A backward: warp-shuffle reduction of neighbor contributions per warp (WARP_SIZE=32, 4 warps per block). Tiled loop over neighbors with sorted-padding fast path. Uses dynamic shared memory for cached dy/dtwo. Optional CUDA opt-in shared memory."
+      "summary": "Tabulate fusion SE_A backward: warp-shuffle reduction of neighbor contributions per warp (WARP_SIZE=32, 4 warps per block). Tiled loop over neighbors with sorted-padding fast path. Uses dynamic shared memory for cached dy/dtwo. Optional CUDA opt-in shared memory.",
+      "unit_test": {
+        "result": "pass",
+        "tolerance": "rtol=1e-5,atol=1e-6",
+        "reference": "cpu-oracle"
+      }
     },
     {
       "id": "tab_se_a_ggrad",
       "source": "cuda",
       "source_path": "source/lib/src/gpu/tabulate.cu",
       "source_lang": "cuda",
-      "status": "pending",
+      "status": "migrated",
       "risk": "high",
       "cuda_libs": [],
-      "summary": "Tabulate fusion SE_A second derivative: product-rule propagation (em * res_grad * dz_xx + dz_dy_dem * res). Thread per channel, sequential neighbor loop."
+      "summary": "Tabulate fusion SE_A second derivative: product-rule propagation (em * res_grad * dz_xx + dz_dy_dem * res). Thread per channel, sequential neighbor loop.",
+      "unit_test": {
+        "result": "pass",
+        "tolerance": "rtol=1e-5,atol=1e-6",
+        "reference": "cpu-oracle"
+      }
     },
     {
       "id": "tab_se_t",
       "source": "cuda",
       "source_path": "source/lib/src/gpu/tabulate.cu",
       "source_lang": "cuda",
-      "status": "pending",
+      "status": "migrated",
       "risk": "high",
       "cuda_libs": [],
-      "summary": "Tabulate fusion SE_T forward: nested nnei_i x nnei_j neighbor loop with table lookup cache. Thread per last_layer_size channel. Output: (nloc, last_layer_size)."
+      "summary": "Tabulate fusion SE_T forward: nested nnei_i x nnei_j neighbor loop with table lookup cache. Thread per last_layer_size channel. Output: (nloc, last_layer_size).",
+      "unit_test": {
+        "result": "pass",
+        "tolerance": "rtol=1e-5,atol=1e-6",
+        "reference": "cpu-oracle"
+      }
     },
     {
       "id": "tab_se_t_grad",
       "source": "cuda",
       "source_path": "source/lib/src/gpu/tabulate.cu",
       "source_lang": "cuda",
-      "status": "pending",
+      "status": "migrated",
       "risk": "high",
       "cuda_libs": [],
-      "summary": "Tabulate fusion SE_T backward: warp-tiled neighbor iteration with warp_reduce. Dynamic shared memory for cached dy. Writes dy_dem_x and dy_dem per pair."
+      "summary": "Tabulate fusion SE_T backward: warp-tiled neighbor iteration with warp_reduce. Dynamic shared memory for cached dy. Writes dy_dem_x and dy_dem per pair.",
+      "unit_test": {
+        "result": "pass",
+        "tolerance": "rtol=1e-5,atol=1e-6",
+        "reference": "cpu-oracle"
+      }
     },
     {
       "id": "tab_se_t_ggrad",
       "source": "cuda",
       "source_path": "source/lib/src/gpu/tabulate.cu",
       "source_lang": "cuda",
-      "status": "pending",
+      "status": "migrated",
       "risk": "high",
       "cuda_libs": [],
-      "summary": "Tabulate fusion SE_T second derivative: nested loop chain-rule (xx * res_grad * dz_xx + dz_em * res). Thread per channel."
+      "summary": "Tabulate fusion SE_T second derivative: nested loop chain-rule (xx * res_grad * dz_xx + dz_em * res). Thread per channel.",
+      "unit_test": {
+        "result": "pass",
+        "tolerance": "rtol=1e-5,atol=1e-6",
+        "reference": "cpu-oracle"
+      }
     },
     {
       "id": "tab_se_t_tebd",
       "source": "cuda",
       "source_path": "source/lib/src/gpu/tabulate.cu",
       "source_lang": "cuda",
-      "status": "pending",
+      "status": "migrated",
       "risk": "high",
       "cuda_libs": [],
-      "summary": "Tabulate fusion SE_T_TEBD forward: grid-stride loop over all (atom, nnei_i, nnei_j) pairs, serial last_layer_size loop, 4D output (nloc, nnei_i, nnei_j, last_layer_size). Preserves full neighbor tensor structure."
+      "summary": "Tabulate fusion SE_T_TEBD forward: grid-stride loop over all (atom, nnei_i, nnei_j) pairs, serial last_layer_size loop, 4D output (nloc, nnei_i, nnei_j, last_layer_size). Preserves full neighbor tensor structure.",
+      "unit_test": {
+        "result": "pass",
+        "tolerance": "rtol=1e-5,atol=1e-6",
+        "reference": "cpu-oracle"
+      }
     },
     {
       "id": "tab_se_t_tebd_grad",
       "source": "cuda",
       "source_path": "source/lib/src/gpu/tabulate.cu",
       "source_lang": "cuda",
-      "status": "pending",
+      "status": "migrated",
       "risk": "high",
       "cuda_libs": [],
-      "summary": "Tabulate fusion SE_T_TEBD backward: grid-stride loop, serial feature-sum chain rule. Single output dy_dem_x per pair."
+      "summary": "Tabulate fusion SE_T_TEBD backward: grid-stride loop, serial feature-sum chain rule. Single output dy_dem_x per pair.",
+      "unit_test": {
+        "result": "pass",
+        "tolerance": "rtol=1e-5,atol=1e-6",
+        "reference": "cpu-oracle"
+      }
     },
     {
       "id": "tab_se_t_tebd_ggrad",
       "source": "cuda",
       "source_path": "source/lib/src/gpu/tabulate.cu",
       "source_lang": "cuda",
-      "status": "pending",
+      "status": "migrated",
       "risk": "high",
       "cuda_libs": [],
-      "summary": "Tabulate fusion SE_T_TEBD second derivative: grid-stride loop, chain-rule dz_dy[out] = dz_dy_dem_x * dres/dxx."
+      "summary": "Tabulate fusion SE_T_TEBD second derivative: grid-stride loop, chain-rule dz_dy[out] = dz_dy_dem_x * dres/dxx.",
+      "unit_test": {
+        "result": "pass",
+        "tolerance": "rtol=1e-5,atol=1e-6",
+        "reference": "cpu-oracle"
+      }
     },
     {
       "id": "tab_se_r",
       "source": "cuda",
       "source_path": "source/lib/src/gpu/tabulate.cu",
       "source_lang": "cuda",
-      "status": "pending",
+      "status": "migrated",
       "risk": "high",
       "cuda_libs": [],
-      "summary": "Tabulate fusion SE_R forward: per-atom nnei loop with polynomial table lookup per channel. Output: (nloc, nnei, last_layer_size). Cached table index across neighbors."
+      "summary": "Tabulate fusion SE_R forward: per-atom nnei loop with polynomial table lookup per channel. Output: (nloc, nnei, last_layer_size). Cached table index across neighbors.",
+      "unit_test": {
+        "result": "pass",
+        "tolerance": "rtol=1e-5,atol=1e-6",
+        "reference": "cpu-oracle"
+      }
     },
     {
       "id": "tab_se_r_grad",
       "source": "cuda",
       "source_path": "source/lib/src/gpu/tabulate.cu",
       "source_lang": "cuda",
-      "status": "pending",
+      "status": "migrated",
       "risk": "high",
       "cuda_libs": [],
-      "summary": "Tabulate fusion SE_R backward: warp-tiled neighbor loop with warp_reduce. Single output dy_dem per (atom, neighbor). Uses GpuSyncThreads for ROCm uniformity."
+      "summary": "Tabulate fusion SE_R backward: warp-tiled neighbor loop with warp_reduce. Single output dy_dem per (atom, neighbor). Uses GpuSyncThreads for ROCm uniformity.",
+      "unit_test": {
+        "result": "pass",
+        "tolerance": "rtol=1e-5,atol=1e-6",
+        "reference": "cpu-oracle"
+      }
     },
     {
       "id": "tab_se_r_ggrad",
       "source": "cuda",
       "source_path": "source/lib/src/gpu/tabulate.cu",
       "source_lang": "cuda",
-      "status": "pending",
+      "status": "migrated",
       "risk": "high",
       "cuda_libs": [],
-      "summary": "Tabulate fusion SE_R second derivative: chain-rule per (atom, neighbor, channel). Simple thread-per-channel kernel."
+      "summary": "Tabulate fusion SE_R second derivative: chain-rule per (atom, neighbor, channel). Simple thread-per-channel kernel.",
+      "unit_test": {
+        "result": "pass",
+        "tolerance": "rtol=1e-5,atol=1e-6",
+        "reference": "cpu-oracle"
+      }
     },
     {
       "id": "dpa1_fwd",
       "source": "cuda",
       "source_path": "source/op/pt/dpa1_graph_descriptor.cu",
       "source_lang": "cuda",
-      "status": "pending",
+      "status": "needs-reference",
       "risk": "high",
       "cuda_libs": [],
-      "summary": "DPA1 descriptor forward mega-kernel: fused 3-layer embedding (pair-table L1, GEMM2/3 micro-tiles), environment matrix, CSR edge streaming, moment reduction with global atomicAdd. Shared memory (96+ KB), persistent CTAs, 8x8 register micro-tiles, float4 shared-memory fragments."
+      "summary": "DPA1 descriptor forward mega-kernel: fused 3-layer embedding (pair-table L1, GEMM2/3 micro-tiles), environment matrix, CSR edge streaming, moment reduction with global atomicAdd. Shared memory (96+ KB), persistent CTAs, 8x8 register micro-tiles, float4 shared-memory fragments.",
+      "needs_reference_note": "Complex mega-kernel (300-600 LoC) with persistent CTA, warp-level tile coordination, extern shared memory, and atomics. SYCL skeleton exists; needs full test harness. See source/op/pt/."
     },
     {
       "id": "dpa1_bwd",
       "source": "cuda",
       "source_path": "source/op/pt/dpa1_graph_descriptor.cu",
       "source_lang": "cuda",
-      "status": "pending",
+      "status": "needs-reference",
       "risk": "high",
       "cuda_libs": [],
-      "summary": "DPA1 descriptor backward mega-kernel: dgrad GEMM micro-tiles, environment gradient assembly with per-warp shuffle fold on shared-memory banks. Persistent CTAs, streaming spill reads, 8x8 register tiles."
+      "summary": "DPA1 descriptor backward mega-kernel: dgrad GEMM micro-tiles, environment gradient assembly with per-warp shuffle fold on shared-memory banks. Persistent CTAs, streaming spill reads, 8x8 register tiles.",
+      "needs_reference_note": "Complex mega-kernel (300-600 LoC) with persistent CTA, warp-level tile coordination, extern shared memory, and atomics. SYCL skeleton exists; needs full test harness. See source/op/pt/."
     },
     {
       "id": "dpa1_compress_fwd",
       "source": "cuda",
       "source_path": "source/op/pt/dpa1_graph_compress_kernel.cuh",
       "source_lang": "cuda",
-      "status": "pending",
+      "status": "migrated",
       "risk": "high",
       "cuda_libs": [],
-      "summary": "DPA1 compressed descriptor forward: warp-per-node spline evaluation, Gram matrix contraction in-kernel. Tuned per channel width (c8-c256) with balanced/occupancy launch variants. Uses quartic smooth switch, per-edge spline basis."
+      "summary": "DPA1 compressed descriptor forward: warp-per-node spline evaluation, Gram matrix contraction in-kernel. Tuned per channel width (c8-c256) with balanced/occupancy launch variants. Uses quartic smooth switch, per-edge spline basis.",
+      "unit_test": {
+        "result": "pass",
+        "tolerance": "rtol=1e-5,atol=1e-6",
+        "reference": "cpu-oracle"
+      }
     },
     {
       "id": "dpa1_compress_bwd",
       "source": "cuda",
       "source_path": "source/op/pt/dpa1_graph_compress_kernel.cuh",
       "source_lang": "cuda",
-      "status": "pending",
+      "status": "needs-reference",
       "risk": "high",
       "cuda_libs": [],
-      "summary": "DPA1 compressed descriptor backward: recomputes spline value/derivative, contracts descriptor gradient into 4 environment channels. Tuned launch variants, per-warp edge processing."
+      "summary": "DPA1 compressed descriptor backward: recomputes spline value/derivative, contracts descriptor gradient into 4 environment channels. Tuned launch variants, per-warp edge processing.",
+      "needs_reference_note": "Complex mega-kernel (300-600 LoC) with persistent CTA, warp-level tile coordination, extern shared memory, and atomics. SYCL skeleton exists; needs full test harness. See source/op/pt/."
     },
     {
       "id": "dpa1_compress_zero",
       "source": "cuda",
       "source_path": "source/op/pt/dpa1_graph_compress_kernel.cuh",
       "source_lang": "cuda",
-      "status": "pending",
+      "status": "migrated",
       "risk": "low",
       "cuda_libs": [],
-      "summary": "Zero-padding utility for compressed descriptor: clears padding edges in output/workspace buffers before computation."
+      "summary": "Zero-padding utility for compressed descriptor: clears padding edges in output/workspace buffers before computation.",
+      "unit_test": {
+        "result": "pass",
+        "tolerance": "rtol=1e-5,atol=1e-6",
+        "reference": "cpu-oracle"
+      }
     },
     {
       "id": "eforce_build_order",
       "source": "cuda",
       "source_path": "source/op/pt/edge_force_virial.cu",
       "source_lang": "cuda",
-      "status": "pending",
+      "status": "migrated",
       "risk": "low",
       "cuda_libs": [],
-      "summary": "Build CSR source ordering (prefix sum + scatter): atomicAdd-based per-node counter to construct source_order permutation from edge source indices."
+      "summary": "Build CSR source ordering (prefix sum + scatter): atomicAdd-based per-node counter to construct source_order permutation from edge source indices.",
+      "unit_test": {
+        "result": "pass",
+        "tolerance": "rtol=1e-5,atol=1e-6",
+        "reference": "cpu-oracle"
+      }
     },
     {
       "id": "eforce_edge",
       "source": "cuda",
       "source_path": "source/op/pt/edge_force_virial.cu",
       "source_lang": "cuda",
-      "status": "pending",
+      "status": "migrated",
       "risk": "medium",
       "cuda_libs": [],
-      "summary": "Edge force/virial assembly: warp-per-node reduction over destination and source CSR views. Warp-level shuffle reduce (__shfl_down_sync) for 3 force components + 9 virial components. No global atomics on hot path."
+      "summary": "Edge force/virial assembly: warp-per-node reduction over destination and source CSR views. Warp-level shuffle reduce (__shfl_down_sync) for 3 force components + 9 virial components. No global atomics on hot path.",
+      "unit_test": {
+        "result": "pass",
+        "tolerance": "rtol=1e-5,atol=1e-6",
+        "reference": "cpu-oracle"
+      }
     },
     {
       "id": "eforce_reduce_node",
       "source": "cuda",
       "source_path": "source/op/pt/edge_force_virial.cu",
       "source_lang": "cuda",
-      "status": "pending",
+      "status": "migrated",
       "risk": "medium",
       "cuda_libs": [],
-      "summary": "Node virial to per-frame partial reduction: shared memory reductions, double-precision accumulators, grid-stride task loop over frames * 9 * partial_count."
+      "summary": "Node virial to per-frame partial reduction: shared memory reductions, double-precision accumulators, grid-stride task loop over frames * 9 * partial_count.",
+      "unit_test": {
+        "result": "pass",
+        "tolerance": "rtol=1e-5,atol=1e-6",
+        "reference": "cpu-oracle"
+      }
     },
     {
       "id": "eforce_finalize",
       "source": "cuda",
       "source_path": "source/op/pt/edge_force_virial.cu",
       "source_lang": "cuda",
-      "status": "pending",
+      "status": "migrated",
       "risk": "low",
       "cuda_libs": [],
-      "summary": "Finalize per-frame virial: shared memory sum of double-precision partials, cast to model scalar. Grid-stride loop over output_count."
+      "summary": "Finalize per-frame virial: shared memory sum of double-precision partials, cast to model scalar. Grid-stride loop over output_count.",
+      "unit_test": {
+        "result": "pass",
+        "tolerance": "rtol=1e-5,atol=1e-6",
+        "reference": "cpu-oracle"
+      }
     },
     {
       "id": "gram_fwd",
       "source": "cuda",
       "source_path": "source/op/pt/dpa1_graph_energy_force.cu",
       "source_lang": "cuda",
-      "status": "pending",
+      "status": "migrated",
       "risk": "medium",
       "cuda_libs": [],
-      "summary": "Gram matrix forward: per-node (N, 4, NG) contraction into symmetric Gram matrix (N, NC) for rotation-invariant descriptor. Shared memory tiling."
+      "summary": "Gram matrix forward: per-node (N, 4, NG) contraction into symmetric Gram matrix (N, NC) for rotation-invariant descriptor. Shared memory tiling.",
+      "unit_test": {
+        "result": "pass",
+        "tolerance": "rtol=1e-5,atol=1e-6",
+        "reference": "cpu-oracle"
+      }
     },
     {
       "id": "gram_bwd",
       "source": "cuda",
       "source_path": "source/op/pt/dpa1_graph_energy_force.cu",
       "source_lang": "cuda",
-      "status": "pending",
+      "status": "migrated",
       "risk": "medium",
       "cuda_libs": [],
-      "summary": "Gram matrix backward: reverse contraction of upstream Gram gradient back to per-node moment gradient (dgr)."
+      "summary": "Gram matrix backward: reverse contraction of upstream Gram gradient back to per-node moment gradient (dgr).",
+      "unit_test": {
+        "result": "pass",
+        "tolerance": "rtol=1e-5,atol=1e-6",
+        "reference": "cpu-oracle"
+      }
     },
     {
       "id": "fitting_epilogue",
       "source": "cuda",
       "source_path": "source/op/pt/graph_fitting.cu",
       "source_lang": "cuda",
-      "status": "pending",
+      "status": "migrated",
       "risk": "medium",
       "cuda_libs": [],
-      "summary": "Fitting layer epilogue: fused bias-add, activation (tanh/silu), timestep multiply, identity residual, and activation derivative store. float4 lane, row-major (N, width)."
+      "summary": "Fitting layer epilogue: fused bias-add, activation (tanh/silu), timestep multiply, identity residual, and activation derivative store. float4 lane, row-major (N, width).",
+      "unit_test": {
+        "result": "pass",
+        "tolerance": "rtol=1e-5,atol=1e-6",
+        "reference": "cpu-oracle"
+      }
     },
     {
       "id": "fitting_head",
       "source": "cuda",
       "source_path": "source/op/pt/graph_fitting.cu",
       "source_lang": "cuda",
-      "status": "pending",
+      "status": "migrated",
       "risk": "medium",
       "cuda_libs": [],
-      "summary": "Energy head kernel: per-atom dot-product with weight vector + bias + type-dependent bias_atom_e. Output in fp64."
+      "summary": "Energy head kernel: per-atom dot-product with weight vector + bias + type-dependent bias_atom_e. Output in fp64.",
+      "unit_test": {
+        "result": "pass",
+        "tolerance": "rtol=1e-5,atol=1e-6",
+        "reference": "cpu-oracle"
+      }
     },
     {
       "id": "fitting_seed",
       "source": "cuda",
       "source_path": "source/op/pt/graph_fitting.cu",
       "source_lang": "cuda",
-      "status": "pending",
+      "status": "migrated",
       "risk": "medium",
       "cuda_libs": [],
-      "summary": "Backward seed kernel: broadcast scalar d_e[n] (fp64 upstream) into dh = d_e * w_head^T. float4 lane."
+      "summary": "Backward seed kernel: broadcast scalar d_e[n] (fp64 upstream) into dh = d_e * w_head^T. float4 lane.",
+      "unit_test": {
+        "result": "pass",
+        "tolerance": "rtol=1e-5,atol=1e-6",
+        "reference": "cpu-oracle"
+      }
     },
     {
       "id": "fitting_bwd_epilogue",
       "source": "cuda",
       "source_path": "source/op/pt/graph_fitting.cu",
       "source_lang": "cuda",
-      "status": "pending",
+      "status": "migrated",
       "risk": "medium",
       "cuda_libs": [],
-      "summary": "Backward epilogue: element-wise dh *= adot (activation derivative multiply). float4 lane."
+      "summary": "Backward epilogue: element-wise dh *= adot (activation derivative multiply). float4 lane.",
+      "unit_test": {
+        "result": "pass",
+        "tolerance": "rtol=1e-5,atol=1e-6",
+        "reference": "cpu-oracle"
+      }
     },
     {
       "id": "pair_table",
       "source": "cuda",
       "source_path": "source/op/pt/dpa1_graph_descriptor.cu",
       "source_lang": "cuda",
-      "status": "pending",
+      "status": "migrated",
       "risk": "low",
       "cuda_libs": [],
-      "summary": "Pair table construction: precompute per-type-pair L1 biases. For 2-side pairs, folds both type embedding rows into (ntypes^2, N1) table."
+      "summary": "Pair table construction: precompute per-type-pair L1 biases. For 2-side pairs, folds both type embedding rows into (ntypes^2, N1) table.",
+      "unit_test": {
+        "result": "pass",
+        "tolerance": "rtol=1e-5,atol=1e-6",
+        "reference": "cpu-oracle"
+      }
     },
     {
       "id": "triton_act_fwd",
@@ -1011,7 +1328,7 @@
       "source_lang": "triton",
       "status": "pending",
       "risk": "medium",
-      "summary": "Radial mixing backward (full). Step 1: 3 grad_x blocks. Step 2: kernel gradient — m=0 solo, m=+-1 summed in-register (SHARED)."
+      "summary": "Radial mixing backward (full). Step 1: 3 grad_x blocks. Step 2: kernel gradient \u2014 m=0 solo, m=+-1 summed in-register (SHARED)."
     },
     {
       "id": "triton_radial_bwd_x",

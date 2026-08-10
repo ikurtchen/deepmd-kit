@@ -1,0 +1,28 @@
+{
+  "id": "triton_gemm_fp16x3",
+  "source": "triton",
+  "source_path": "deepmd/kernels/triton/dpa1/gemm_fp16x3.py",
+  "source_lang": "triton",
+  "status": "pending",
+  "risk": "high",
+  "summary": "fp16 split-compensated dense GEMM C = A @ B via two-term Ootomo split: A=A_hi+A_lo, B=B_hi+B_lo, C ~= A_hi@B_hi + A_hi@B_lo + A_lo@B_hi (dropping A_lo@B_lo, ~2^-22 relative). Three tl.dot passes with separate fp32 accumulators merged once per tile — chaining all three into one accumulator doubles error. Tails pre-scaled by 2^11. num_stages=1 pinned to avoid split-fp16 pipelining NaN. BM=64, BN=64, BK=32, 4 warps. sycl-tla candidate.",
+  "triton_constructs": {
+    "tl.dot": true,
+    "tl.load_store_masks": true,
+    "tl.sum_reductions": false,
+    "tl.atomic_add": false,
+    "autotune_configs": false,
+    "block_pointers": false,
+    "num_warps": 4,
+    "num_stages": 1,
+    "tl.constexpr": ["S", "BM", "BN", "BK"],
+    "libdevice": false
+  },
+  "io_spec": {
+    "inputs": ["A (M,K) row-major fp32", "B (K,N) row-major fp32"],
+    "outputs": ["C (M,N) fp32"],
+    "launch_grid": "(cdiv(M,BM), cdiv(N,BN))",
+    "block_sizes": {"BM": 64, "BN": 64, "BK": 32}
+  },
+  "reference_hint": "a @ b (plain fp32 matmul in _gemm_impl fallback)"
+}

@@ -1,0 +1,39 @@
+{
+  "schema": "sycl-agent/run-record",
+  "run_id": "test-eforce-20260806T160013Z-5ecb8a",
+  "class": "test",
+  "subject": "eforce",
+  "label": "migrate",
+  "phase": "migrate",
+  "ts": "2026-08-06T16:00:15Z",
+  "duration_s": 2.227,
+  "command": "bash\\ .sycl/scripts/run.sh\\ exec\\ \\'cd\\ /workspace/deepmd-kit\\ \\&\\&\\ /tmp/test_edge_force_virial\\'",
+  "via": "run.sh test",
+  "runner": {
+    "mode": "remote",
+    "host": "10.239.98.41",
+    "workdir": "/workspace/deepmd-kit"
+  },
+  "env_fingerprint": "env-88c2a2c1",
+  "commit": "95cd8e52",
+  "dirty": true,
+  "exit_code": 127,
+  "verdict": "fail",
+  "log": "evidence/test/eforce/test-eforce-20260806T160013Z-5ecb8a.log",
+  "log_sha256": "1d6b44c17d327f6761c32b1c5a0fdf0ad738f160cfe35a41b13d33221db4ed3d",
+  "log_bytes": 910,
+  "log_truncated": false,
+  "artifacts": [],
+  "measurements": {
+    "reference": "cpu-oracle, fp32 accum, double virial partials",
+    "tolerance": {
+      "rtol": 0.001,
+      "atol": 1e-06,
+      "source": "self"
+    },
+    "shape": "node_count=30,edge_count=200",
+    "dtype": "fp32",
+    "seed": 42
+  },
+  "extracted": {}
+}

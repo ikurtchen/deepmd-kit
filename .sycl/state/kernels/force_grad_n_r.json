@@ -1,0 +1,36 @@
+{
+  "id": "force_grad_n_r",
+  "source": "cuda",
+  "source_path": "source/lib/src/gpu/prod_force_grad.cu",
+  "source_lang": "cuda",
+  "status": "pending",
+  "risk": "medium",
+  "cuda_libs": [],
+  "algorithm": {
+    "summary": "Force gradient w.r.t. neighbors (radial, backward). Same pattern as force_grad_n_a but single channel: 2D grid with threadIdx.y omitted (or 1). dot product of grad[j_idx] with env_deriv[center, neighbor].",
+    "data_layout": "grad_net (nrows, nnei), env_deriv (nrows, nnei*3).",
+    "parallel_strategy": "dim3 grid((nrows+LEN-1)/LEN, nnei), dim3 block(LEN, 1)."
+  },
+  "cuda_constructs": {
+    "shared_memory": false,
+    "warp_shuffles": false,
+    "atomics": false,
+    "intrinsics": [],
+    "dynamic_shared_memory": false
+  },
+  "io_spec": {
+    "inputs": [
+      {"name": "grad", "dtype": "FPTYPE", "shape": "(nframes*nloc, 3)"},
+      {"name": "env_deriv", "dtype": "FPTYPE", "shape": "(nrows, nnei*3)"},
+      {"name": "nlist", "dtype": "int", "shape": "(nrows, nnei)"}
+    ],
+    "outputs": [
+      {"name": "grad_net", "dtype": "FPTYPE", "shape": "(nrows, nnei)", "inout": "adds"}
+    ],
+    "template_params": ["FPTYPE"]
+  },
+  "reference": {
+    "cpu_counterpart": "source/lib/src/prod_force_grad.cc",
+    "notes": "Simpler than angular version (single channel)."
+  }
+}

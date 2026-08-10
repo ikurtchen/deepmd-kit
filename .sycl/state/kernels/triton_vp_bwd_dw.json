@@ -1,0 +1,28 @@
+{
+  "id": "triton_vp_bwd_dw",
+  "source": "triton",
+  "source_path": "deepmd/kernels/triton/sezm/so2_value_path.py",
+  "source_lang": "triton",
+  "status": "pending",
+  "risk": "high",
+  "summary": "Value path backward wrt weights: reverse GEMM g_u = residual + gz @ W^T per |m| block (IS_M1 0/1). Separate launches per block so each pipelines with its own scheduled configuration. tl.dot with IEEE fp32. BM/BN/BK tile, residual add fused in. Edge-major or focus-major layout selectable.",
+  "triton_constructs": {
+    "tl.dot": true,
+    "tl.load_store_masks": true,
+    "tl.sum_reductions": false,
+    "tl.atomic_add": false,
+    "autotune_configs": false,
+    "block_pointers": false,
+    "num_warps": 4,
+    "num_stages": 2,
+    "tl.constexpr": ["L", "CF", "IS_M1", "G_EDGE_MAJOR", "FOLD_ALPHA", "RES_IS_GZ", "BLOCK_M", "BLOCK_N", "BLOCK_K"],
+    "libdevice": false
+  },
+  "io_spec": {
+    "inputs": ["gz (F|E, E|F, ROW)", "residual", "w_t (NL,F,MB,MB)", "alpha (E,F)"],
+    "outputs": ["g_u (F,E,ROW)"],
+    "launch_grid": "(cdiv(n_edge,BM)*cdiv(MB,BN), n_focus)",
+    "block_sizes": {"BM": 64, "BN": 64, "BK": 32}
+  },
+  "reference_hint": "_mixing_stack_backward_reference (bmm gz @ W^T + residual)"
+}
